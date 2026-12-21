@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
 import { saveOnboarding } from '@/data/profile';
@@ -12,7 +11,6 @@ import { useOnboarding } from './onboarding';
 /** Saves the answers and hands over to the app. `reminder` is 'HH:mm' to schedule a daily reminder, or null for none. */
 export function useFinish() {
   const db = useDb();
-  const router = useRouter();
   const { reloadProfile } = useProfile();
 
   return useCallback(
@@ -44,9 +42,8 @@ export function useFinish() {
         reminderNotificationId: notificationId,
       });
       await reloadProfile();
-      router.replace('/');
       return { reminderDenied };
     },
-    [db, reloadProfile, router],
+    [db, reloadProfile],
   );
 }

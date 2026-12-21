@@ -182,3 +182,17 @@
   - The reminder uses `@react-native-community/datetimepicker` 9.2.1, the version Expo pins for SDK 58. It is a native module, so it needed a new development build.
 - Rejected: a JavaScript time wheel (more code, and it would ignore the phone's 12 or 24-hour setting).
 - Rests on: designer's feedback after first run, 2026-12-21.
+
+## 2026-12-21 · Logging flow starts, extends or undoes a period
+- Decided by: Claude (default)
+- Why: Today reads periods from the list of period starts, and the day sheet writes flow. Without a link between them, logging heavy flow would leave Today saying "No period today".
+- Defaults chosen by Claude:
+  - Light, medium or heavy flow counts as bleeding. Spotting and none do not.
+  - Bleeding logged within 10 days of the latest period's start extends that period. Later than that it starts a new one.
+  - A period made this way (source "flow") is removed again if that day's flow is set to none or spotting or the day is cleared. If bleeding is logged within 10 days after it, the period starts on that day instead.
+  - Periods from the "Period started today" button and from onboarding are never changed by a flow edit.
+  - Flow logged on a date before the latest period changes nothing yet. Calendar will need to change this, so back-filled periods count in Insights.
+  - Flow set back to none on a day inside an extended period leaves the longer length as it is.
+  - Built-in symptoms are added to the database the first time the day sheet opens. Her own symptoms are added with category "other".
+- Rejected: filling in a flow level when she presses "Period started today" (she did not choose one); a Fertility section with no table behind it.
+- Rests on: review of the first Log a day build, 2026-12-21.

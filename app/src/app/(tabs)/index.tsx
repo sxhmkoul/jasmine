@@ -6,7 +6,8 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, PrimaryButton, T, TileButton } from '@/components/ui';
-import { DetailRow, DoseCard, Header, PackStrip, QuestionCard } from '@/components/today';
+import { DetailRow, DoseCard, Header, LogGrid, PackStrip, QuestionCard } from '@/components/today';
+import { getDaySummary, type DaySummary } from '@/data/logs';
 import { getActivePill, getDoses, markDose, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getLatestPeriod, getPeriodStarts, startPeriod, undoPeriod } from '@/data/profile';
 import { useDb, useProfile } from '@/db/provider';
@@ -28,6 +29,7 @@ export default function Today() {
   const [doses, setDoses] = useState<Dose[]>([]);
   const [starts, setStarts] = useState<string[]>([]);
   const [latestLength, setLatestLength] = useState<number | null>(null);
+  const [log, setLog] = useState<DaySummary>({ flow: null, moods: [], symptoms: [], note: '' });
   const [undoFor, setUndoFor] = useState<string | null>(null);
   const [undoPeriodFor, setUndoPeriodFor] = useState<string | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,6 +41,7 @@ export default function Today() {
     setPill(active);
     setStarts(await getPeriodStarts(db));
     setLatestLength((await getLatestPeriod(db))?.lengthDays ?? null);
+    setLog(await getDaySummary(db, now));
     if (active) {
       const start = packStartFor(active.schedule, now) ?? now;
       setDoses(await getDoses(db, addDays(start, -1) < active.schedule.startDate ? active.schedule.startDate : addDays(start, -1), now));
@@ -81,6 +84,8 @@ export default function Today() {
     setUndoFor(null);
     await load();
   }
+
+  const openDay = () => router.push({ pathname: '/day', params: { date: today } });
 
   async function onPeriodStarted() {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -133,6 +138,7 @@ export default function Today() {
             <PrimaryButton p={p} label="Period started today" onPress={() => void onPeriodStarted()} />
           ) : null}
         </Card>
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={openDay} />
         {lastStart ? (
           <Card p={p}>
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Your cycle</T>
@@ -178,7 +184,9 @@ export default function Today() {
           undoVisible={undoFor === today}
           onTake={onTake}
           onUndo={() => void onUndo()}
+          onLogFlow={openDay}
         />
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={openDay} />
         {day.kind !== 'before-start' ? (
           <Card p={p}>
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>This pack</T>

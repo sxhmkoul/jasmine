@@ -88,6 +88,6 @@ export const periods = sqliteTable('periods', {
   startDate: text('start_date').primaryKey(),
   /** Days of bleeding, once known. */
   lengthDays: integer('length_days'),
-  /** 'onboarding' for a date she reported, 'logged' for one she logged. */
-  source: text('source', { enum: ['onboarding', 'logged'] }).notNull(),
+  /** 'onboarding' for a date she reported, 'logged' for the "Period started today" button, 'flow' for one made by logging flow on the day sheet. */
+  source: text('source', { enum: ['onboarding', 'logged', 'flow'] }).notNull(),
 });

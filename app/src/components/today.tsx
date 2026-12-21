@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { Platform, View } from 'react-native';
 
 import { addDays, parseYmd } from '@/domain/dates';
+import type { DaySummary } from '@/data/logs';
 import type { PillDay } from '@/domain/pill';
 import { radius, space, type Palette } from '@/theme';
 
@@ -113,7 +114,7 @@ export function QuestionCard({ p, weekday, dateLabel, onYes, onNo }: { p: Palett
   );
 }
 
-export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, onTake, onUndo }: {
+export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, onTake, onUndo, onLogFlow }: {
   p: Palette;
   day: PillDay;
   activeDays: number;
@@ -122,6 +123,7 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, 
   undoVisible: boolean;
   onTake: () => void;
   onUndo: () => void;
+  onLogFlow: () => void;
 }) {
   if (day.kind === 'before-start') {
     return (
@@ -136,6 +138,7 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, 
       <Card p={p} style={{ gap: space.xs }}>
         <T p={p} v="headline">Break day {day.dayInPhase} of {breakDays}</T>
         <T p={p} v="callout" c="ink2">No pill today.</T>
+        <PrimaryButton p={p} label="Log flow" onPress={onLogFlow} />
       </Card>
     );
   }
@@ -176,6 +179,35 @@ export function DetailRow({ p, label, value, onEdit }: { p: Palette; label: stri
             <T p={p} v="label">Edit</T>
           </Press>
         ) : null}
+      </View>
+    </View>
+  );
+}
+
+const FLOW_LABEL = { none: 'None', spotting: 'Spotting', light: 'Light', medium: 'Medium', heavy: 'Heavy' } as const;
+
+/** "Log today": four cards that open the day sheet, each showing today's value or "Tap to log". */
+export function LogGrid({ p, summary, periodDay, onOpen }: { p: Palette; summary: DaySummary; periodDay: number | null; onOpen: () => void }) {
+  const cells = [
+    { title: 'Flow', value: summary.flow ? FLOW_LABEL[summary.flow] : periodDay !== null ? `Period day ${periodDay} · add flow` : null },
+    { title: 'How I feel', value: summary.moods.join(', ') || null },
+    { title: 'Symptoms', value: summary.symptoms.join(', ') || null },
+    { title: 'Note', value: summary.note || null },
+  ];
+  return (
+    <View style={{ gap: space.xs }}>
+      <T p={p} v="headline" accessibilityRole="header">Log today</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {cells.map((c) => (
+          <Press
+            key={c.title}
+            onPress={onOpen}
+            accessibilityLabel={`${c.title}: ${c.value ?? 'not logged'}`}
+            style={{ flexBasis: '47%', flexGrow: 1, minHeight: 88, borderRadius: radius.card, padding: space.md, backgroundColor: p.card, gap: space.xxs }}>
+            <T p={p} v="label">{c.title}</T>
+            <T p={p} v="callout" c="ink2" numberOfLines={2}>{c.value ?? 'Tap to log'}</T>
+          </Press>
+        ))}
       </View>
     </View>
   );

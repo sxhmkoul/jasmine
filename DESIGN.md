@@ -276,7 +276,9 @@ A week strip on Today and a month grid in Calendar use the day states above. A l
 
 ### Day sheet
 
-A sheet with a grab handle and a close button. Sections in order: Flow (None, Spotting, Light, Medium, Heavy, each with an icon and a label), How I feel (chips: Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and Add custom), Fertility and trying to conceive (collapsed: temperature, ovulation test, cervical fluid), Note. A "Save entry" button is fixed at the bottom.
+A full-screen modal on the Still tint, titled with the day ("Today") and the full date. Sections in order: Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
+
+On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
 
 ### Chips and buttons
 

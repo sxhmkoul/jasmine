@@ -78,3 +78,45 @@ export function packStartFromDate(today: string, date: string, packLength: numbe
   if (offset < 0 || packLength < 1) return null;
   return addDays(date, Math.floor(offset / packLength) * packLength);
 }
+
+export type Flow = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
+export type PeriodAction = { type: 'start' } | { type: 'extend'; lengthDays: number } | null;
+
+/**
+ * What logging `flow` on `date` means for the list of periods.
+ * Only light, medium or heavy flow counts as bleeding; spotting and none change nothing.
+ * Flow inside the latest period changes nothing. Flow within 10 days of its start extends it
+ * (a bleed longer than the person said), and flow later than that starts a new period.
+ * A date before the latest period is left alone.
+ */
+export function periodActionForFlow(latest: { startDate: string; lengthDays: number | null } | null, date: string, flow: Flow | null): PeriodAction {
+  if (flow !== 'light' && flow !== 'medium' && flow !== 'heavy') return null;
+  if (!latest) return { type: 'start' };
+  const diff = diffDays(latest.startDate, date);
+  if (diff < 0) return null;
+  const length = latest.lengthDays ?? 5;
+  if (diff < length) return null;
+  if (diff < 10) return { type: 'extend', lengthDays: diff + 1 };
+  return { type: 'start' };
+}
+
+export type UnflowAction = { type: 'remove' } | { type: 'move'; to: string; lengthDays: number | null } | null;
+
+/**
+ * Undoes a period that logging flow created, when that flow is taken back (set to none or spotting, or the day is cleared).
+ * Only a period made from flow is touched, and only when it starts on this date.
+ * If bleeding is logged on a later day within 10 days, the period starts there instead; otherwise it is removed.
+ */
+export function periodActionForUnflow(
+  period: { startDate: string; lengthDays: number | null; source: 'onboarding' | 'logged' | 'flow' } | null,
+  date: string,
+  flow: Flow | null,
+  laterBleedingDates: readonly string[],
+): UnflowAction {
+  if (!period || period.source !== 'flow' || period.startDate !== date) return null;
+  if (flow === 'light' || flow === 'medium' || flow === 'heavy') return null;
+  const next = [...laterBleedingDates].sort().find((d) => diffDays(date, d) > 0 && diffDays(date, d) < 10);
+  if (!next) return { type: 'remove' };
+  const shift = diffDays(date, next);
+  return { type: 'move', to: next, lengthDays: period.lengthDays === null ? null : Math.max(1, period.lengthDays - shift) };
+}

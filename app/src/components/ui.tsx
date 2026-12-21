@@ -109,3 +109,19 @@ export function GhostButton({ p, label, onPress }: { p: Palette; label: string; 
     </Press>
   );
 }
+
+/** A selectable chip. Selected: chip fill, outline in the button colour and a check mark, never colour alone. */
+export function Chip({ p, label, selected, onPress, icon, role = 'checkbox' }: { p: Palette; label: string; selected: boolean; onPress: () => void; icon?: React.ReactNode; role?: 'checkbox' | 'radio' }) {
+  return (
+    <Press
+      onPress={onPress}
+      accessibilityRole={role}
+      accessibilityState={role === 'radio' ? { selected } : { checked: selected }}
+      accessibilityLabel={label}
+      style={{ minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.full, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? p.chip : p.tile, borderWidth: 1.5, borderColor: selected ? p.cta : 'transparent' }}>
+      {icon}
+      <T p={p} v="label">{label}</T>
+      {selected ? <T p={p} v="caption" style={{ fontWeight: '800' }}>✓</T> : null}
+    </Press>
+  );
+}

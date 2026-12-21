@@ -14,6 +14,7 @@ function Routes() {
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="edit-pack" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="day" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="(onboarding)" />

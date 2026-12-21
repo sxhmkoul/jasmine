@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cycleDay, cycleLengths, inPeriod, packStartFromDate, packStartFromNumber, predictNext, validPeriodStart } from './cycle.ts';
+import { cycleDay, cycleLengths, inPeriod, packStartFromDate, packStartFromNumber, periodActionForFlow, periodActionForUnflow, predictNext, validPeriodStart } from './cycle.ts';
 
 test('cycle day counts the start day as day 1', () => {
   assert.equal(cycleDay('2026-05-22', '2026-05-22'), 1);
@@ -62,4 +62,28 @@ test('pack start date', () => {
   assert.equal(packStartFromDate('2026-06-04', '2026-06-04', 28), '2026-06-04', 'first pill is today');
   assert.equal(packStartFromDate('2026-06-04', '2026-06-05', 28), null, 'a future date');
   assert.equal(packStartFromDate('2026-06-04', '2026-04-20', 28), '2026-05-18', 'older than one pack rolls forward');
+});
+
+test('logging flow decides whether a period starts, extends or stays as it is', () => {
+  const latest = { startDate: '2026-06-01', lengthDays: 5 };
+  assert.deepEqual(periodActionForFlow(null, '2026-06-01', 'medium'), { type: 'start' });
+  assert.equal(periodActionForFlow(null, '2026-06-01', 'spotting'), null, 'spotting is not a period');
+  assert.equal(periodActionForFlow(latest, '2026-06-03', 'heavy'), null, 'inside the period');
+  assert.deepEqual(periodActionForFlow(latest, '2026-06-07', 'light'), { type: 'extend', lengthDays: 7 });
+  assert.deepEqual(periodActionForFlow(latest, '2026-06-20', 'light'), { type: 'start' }, 'a new cycle');
+  assert.equal(periodActionForFlow(latest, '2026-05-20', 'heavy'), null, 'before the latest period');
+  assert.equal(periodActionForFlow(latest, '2026-06-03', null), null);
+  assert.deepEqual(periodActionForFlow({ startDate: '2026-06-01', lengthDays: null }, '2026-06-06', 'light'), { type: 'extend', lengthDays: 6 }, 'unknown length counts as 5');
+});
+
+test('taking flow back removes or moves the period it created', () => {
+  const made = { startDate: '2026-06-10', lengthDays: null, source: 'flow' as const };
+  assert.deepEqual(periodActionForUnflow(made, '2026-06-10', 'none', []), { type: 'remove' });
+  assert.deepEqual(periodActionForUnflow(made, '2026-06-10', null, []), { type: 'remove' }, 'day cleared');
+  assert.equal(periodActionForUnflow(made, '2026-06-10', 'heavy', []), null, 'still bleeding');
+  assert.deepEqual(periodActionForUnflow({ ...made, lengthDays: 5 }, '2026-06-10', 'spotting', ['2026-06-13', '2026-06-12']), { type: 'move', to: '2026-06-12', lengthDays: 3 });
+  assert.deepEqual(periodActionForUnflow(made, '2026-06-10', 'none', ['2026-06-25']), { type: 'remove' }, 'later bleeding is too far to belong to it');
+  assert.equal(periodActionForUnflow({ ...made, source: 'logged' }, '2026-06-10', 'none', []), null, 'the Period started today button is never undone by a flow change');
+  assert.equal(periodActionForUnflow({ ...made, source: 'onboarding' }, '2026-06-10', null, []), null);
+  assert.equal(periodActionForUnflow(made, '2026-06-11', 'none', []), null, 'not the start day');
 });
