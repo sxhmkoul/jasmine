@@ -80,6 +80,8 @@ export const profile = sqliteTable('profile', {
   /** 'HH:mm' of the daily reminder, or null when there is none. */
   reminderTime: text('reminder_time'),
   reminderNotificationId: text('reminder_notification_id'),
+  /** Ask for the phone's fingerprint, face or screen lock when the app opens. */
+  appLock: integer('app_lock', { mode: 'boolean' }).notNull().default(false),
   onboardedAt: integer('onboarded_at', { mode: 'timestamp_ms' }).notNull(),
 });
 

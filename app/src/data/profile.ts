@@ -1,7 +1,8 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
-import { contraception, periods, pillPacks, profile } from '@/db/schema';
+import { openPill } from '@/data/pill';
+import { periods, profile } from '@/db/schema';
 import type { PillSchedule } from '@/domain/pill';
 
 export type Profile = typeof profile.$inferSelect;
@@ -46,21 +47,7 @@ export async function saveOnboarding(db: Db, a: OnboardingAnswers): Promise<void
         .values({ startDate: a.lastPeriodStart, lengthDays: a.periodLength, source: 'onboarding' })
         .onConflictDoNothing();
     }
-    if (a.pill) {
-      // One regime at a time: close any open one, then open the new one with its first pack.
-      await tx.update(contraception).set({ endDate: a.pill.startDate }).where(and(eq(contraception.method, 'pill'), isNull(contraception.endDate)));
-      const inserted = await tx
-        .insert(contraception)
-        .values({
-          method: 'pill',
-          activeDays: a.pill.activeDays,
-          inactiveDays: a.pill.breakDays,
-          reminderTime: a.reminderTime,
-          startDate: a.pill.startDate,
-        })
-        .returning({ id: contraception.id });
-      await tx.insert(pillPacks).values({ contraceptionId: inserted[0].id, startDate: a.pill.startDate });
-    }
+    if (a.pill) await openPill(tx, { ...a.pill, reminderTime: a.reminderTime });
   });
 }
 

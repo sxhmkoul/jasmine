@@ -208,3 +208,19 @@
   - Only the current pill regime is drawn; earlier regimes do not appear.
 - Rejected: marking today as missed before the day ends; predicting a bleed for pill users from past periods.
 - Rests on: build of the Calendar screen, 2026-12-21.
+
+## 2026-12-21 · Settings, app lock and release hardening
+- Decided by: Claude (default)
+- Why: privacy is the product's main promise, so the lock, the reminder control and deleting everything come before the controls that need new data models.
+- Defaults chosen by Claude:
+  - Settings has Pill (layout, pack start), Reminder, Privacy (app lock) and Delete everything. Life events, changing what is tracked, import and encrypted export are left out until they do something.
+  - App lock locks at launch and after 5 minutes in the background, and uses the phone's fingerprint, face or PIN.
+  - Deleting everything keeps the database encryption key on the phone and removes all rows, then returns to setup.
+  - Release builds (EAS profiles preview and production) block the INTERNET permission. Development builds keep it, because the dev client loads over the network. Backup is off and the shared-storage permissions are blocked in every build.
+  - Changing the pack layout keeps logged pills on their dates and regroups them into the new packs.
+- Deferred: hiding the app's preview in the recent-apps list (needs expo-screen-capture and a rebuild). With app lock on, that preview still shows the last screen.
+  - Rejected: a typed confirmation for deleting everything.
+  - Settings can start and stop the pill, so a person is never stuck with a method they cannot change. Stopping keeps all history.
+  - Deleting everything rewrites the database file (checkpoint and VACUUM) so deleted rows are gone from it.
+  - The Gradle memory settings are on every EAS profile, so a release build does not run out of memory like the first two development builds.
+- Rests on: the security and performance audit, and the Settings section of DESIGN.md.

@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, isNull, lte, notInArray } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
-import { contraception, pillDoses, pillPacks } from '@/db/schema';
+import { contraception, pillDoses, pillPacks, profile } from '@/db/schema';
 import { packStartFor, type PillSchedule } from '@/domain/pill';
 
 export type ActivePill = { id: number; schedule: PillSchedule };
@@ -61,24 +61,25 @@ export async function undoDose(db: Db, date: string): Promise<void> {
 }
 
 /**
- * Moves the pack to a new start date, shifting every later pack with it.
- * Logged doses keep their dates and are regrouped into the packs of the new schedule.
+ * Changes the pill schedule (start date, active days, break days) and regroups logged doses into the packs of the new schedule.
  * Refuses, and changes nothing, if a logged dose would fall before the new start.
  */
-export async function setPackStart(db: Db, pill: ActivePill, newStart: string): Promise<'ok' | 'doses-before'> {
+export async function applySchedule(db: Db, pill: ActivePill, next: PillSchedule): Promise<'ok' | 'doses-before'> {
   return db.transaction(async (tx) => {
     const doses = await tx
       .select({ date: pillDoses.date })
       .from(pillDoses)
       .innerJoin(pillPacks, eq(pillDoses.packId, pillPacks.id))
       .where(eq(pillPacks.contraceptionId, pill.id));
-    if (doses.some((x) => x.date < newStart)) return 'doses-before';
+    if (doses.some((x) => x.date < next.startDate)) return 'doses-before';
 
-    await tx.update(contraception).set({ startDate: newStart }).where(eq(contraception.id, pill.id));
-    const schedule = { ...pill.schedule, startDate: newStart };
+    await tx
+      .update(contraception)
+      .set({ startDate: next.startDate, activeDays: next.activeDays, inactiveDays: next.breakDays })
+      .where(eq(contraception.id, pill.id));
     const used: number[] = [];
     for (const { date } of doses) {
-      const start = packStartFor(schedule, date) ?? newStart;
+      const start = packStartFor(next, date) ?? next.startDate;
       const found = await tx
         .select({ id: pillPacks.id })
         .from(pillPacks)
@@ -95,5 +96,42 @@ export async function setPackStart(db: Db, pill: ActivePill, newStart: string): 
       .delete(pillPacks)
       .where(used.length ? and(eq(pillPacks.contraceptionId, pill.id), notInArray(pillPacks.id, used)) : eq(pillPacks.contraceptionId, pill.id));
     return 'ok';
+  });
+}
+
+/** Moves the pack to a new start date, shifting every later pack with it. */
+export function setPackStart(db: Db, pill: ActivePill, newStart: string) {
+  return applySchedule(db, pill, { ...pill.schedule, startDate: newStart });
+}
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/**
+ * Opens a pill regime with its first pack, closing any regime still open (one at a time, so history stays intact).
+ * Runs inside the caller's transaction.
+ */
+export async function openPill(tx: Tx, p: { startDate: string; activeDays: number; breakDays: number; reminderTime: string | null }): Promise<void> {
+  await tx.update(contraception).set({ endDate: p.startDate }).where(and(eq(contraception.method, 'pill'), isNull(contraception.endDate)));
+  const inserted = await tx
+    .insert(contraception)
+    .values({ method: 'pill', activeDays: p.activeDays, inactiveDays: p.breakDays, reminderTime: p.reminderTime, startDate: p.startDate })
+    .returning({ id: contraception.id });
+  await tx.insert(pillPacks).values({ contraceptionId: inserted[0].id, startDate: p.startDate });
+}
+
+/** Starts tracking the pill from Settings. */
+export async function startPill(db: Db, p: { startDate: string; activeDays: number; breakDays: number }): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [row] = await tx.select({ reminderTime: profile.reminderTime }).from(profile).where(eq(profile.id, 1)).limit(1);
+    await openPill(tx, { ...p, reminderTime: row?.reminderTime ?? null });
+    await tx.update(profile).set({ trackMethod: true }).where(eq(profile.id, 1));
+  });
+}
+
+/** Stops the pill today. Every logged pill and pack stays in the database. */
+export async function stopPill(db: Db, pill: ActivePill, today: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.update(contraception).set({ endDate: today }).where(eq(contraception.id, pill.id));
+    await tx.update(profile).set({ trackMethod: false }).where(eq(profile.id, 1));
   });
 }

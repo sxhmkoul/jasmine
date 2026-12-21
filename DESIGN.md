@@ -307,7 +307,13 @@ Nothing is saved until the last step. Only the pill is offered as a method until
 
 ### Settings
 
-Cards for method and schedule, reminders and privacy (daily reminder, lock-screen wording, app lock), life events (Pregnancy, Pregnancy loss, Stopped contraception), and data (import, encrypted export, delete everything). Deleting everything is the only action that asks for confirmation.
+Cards on the phase tint, in order: Pill (with a pill: layout and pack start date, each with an Edit button, and Stop the pill; without one: Set up the pill), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". Layout, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
+
+App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app and the content is hidden from screen readers.
+
+Stopping the pill and deleting everything are the only actions that ask for confirmation. Delete everything removes every log, the pill schedule and the reminder, rewrites the database file so deleted rows are gone from it, and returns the app to setup.
+
+Not built yet: life events (Pregnancy, Pregnancy loss, Stopped contraception), changing what is tracked, other contraceptive methods, import, and encrypted export.
 
 ### Home-screen widget
 

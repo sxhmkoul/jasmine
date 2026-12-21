@@ -18,7 +18,7 @@ type State = {
   set: (patch: Partial<Omit<State, 'set'>>) => void;
 };
 
-export const useOnboarding = create<State>((set) => ({
+const initial: Omit<State, 'set'> = {
   trackPeriods: true,
   trackMethod: false,
   tryingToConceive: false,
@@ -31,5 +31,11 @@ export const useOnboarding = create<State>((set) => ({
   packMode: 'date',
   packStartDate: null,
   pillNumber: 1,
-  set: (patch) => set(patch),
-}));
+};
+
+export const useOnboarding = create<State>((set) => ({ ...initial, set: (patch) => set(patch) }));
+
+/** Forget everything entered during onboarding, for a fresh start after all data is deleted. */
+export function resetOnboarding() {
+  useOnboarding.setState(initial);
+}

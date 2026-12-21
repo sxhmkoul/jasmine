@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
+import { LockGate } from '@/components/lock-gate';
 import { DbProvider, useProfile } from '@/db/provider';
 
 void SplashScreen.preventAutoHideAsync();
@@ -15,6 +16,9 @@ function Routes() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="edit-pack" options={{ presentation: 'modal' }} />
         <Stack.Screen name="day" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-layout" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="start-pill" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-reminder" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="(onboarding)" />
@@ -27,7 +31,9 @@ export default function RootLayout() {
   return (
     <DbProvider>
       <StatusBar style="auto" />
-      <Routes />
+      <LockGate>
+        <Routes />
+      </LockGate>
     </DbProvider>
   );
 }

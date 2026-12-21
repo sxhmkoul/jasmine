@@ -2,18 +2,13 @@ import { useRouter } from 'expo-router';
 
 import { DatePicker } from '@/components/date-picker';
 import { Step } from '@/components/step';
-import { Card, Choice, PrimaryButton, Press, Stepper, T } from '@/components/ui';
+import { PackLayout } from '@/components/pack-layout';
+import { Card, PrimaryButton, Press, Stepper, T } from '@/components/ui';
 import { diffDays, toYmd } from '@/domain/dates';
 import { packStartFromDate, packStartFromNumber } from '@/domain/cycle';
 import { useOnboarding } from '@/onboarding';
 import { radius, space, usePalette } from '@/theme';
 import { View } from 'react-native';
-
-const PRESETS = [
-  { label: '21 active pills, 7 days off', active: 21, brk: 7 },
-  { label: '24 active pills, 4 days off', active: 24, brk: 4 },
-  { label: '28 active pills, no break', active: 28, brk: 0 },
-] as const;
 
 export default function Method() {
   const router = useRouter();
@@ -45,14 +40,7 @@ export default function Method() {
       title="Your pill pack"
       lead="Pick the layout printed on your pack, or set your own."
       footer={() => <PrimaryButton p={p} label="Continue" disabled={day === null} onPress={() => router.push('/reminder')} />}>
-      {PRESETS.map((x) => (
-        <Choice key={x.label} p={p} label={x.label} selected={a.activeDays === x.active && a.breakDays === x.brk} onPress={() => setLayout(x.active, x.brk)} />
-      ))}
-      <Card p={p} style={{ gap: space.md }}>
-        <T p={p} v="bodyStrong">Or set your own</T>
-        <Stepper p={p} label="Active pills" value={a.activeDays} unit="days" min={1} max={84} onChange={(n) => setLayout(n, a.breakDays)} />
-        <Stepper p={p} label="Days off" value={a.breakDays} unit="days" min={0} max={14} onChange={(n) => setLayout(a.activeDays, n)} />
-      </Card>
+      <PackLayout p={p} active={a.activeDays} breakDays={a.breakDays} onChange={setLayout} />
 
       <T p={p} v="headline" style={{ marginTop: space.xs }}>Where are you in this pack?</T>
       <View style={{ flexDirection: 'row', gap: space.xs }} accessibilityRole="radiogroup">
