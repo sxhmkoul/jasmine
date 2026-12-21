@@ -82,3 +82,8 @@ export async function startPeriod(db: Db, date: string, lengthDays: number | nul
 export async function undoPeriod(db: Db, date: string): Promise<void> {
   await db.delete(periods).where(eq(periods.startDate, date));
 }
+
+/** Every period, oldest first. */
+export async function getPeriods(db: Db) {
+  return db.select().from(periods).orderBy(periods.startDate);
+}

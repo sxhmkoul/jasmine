@@ -191,8 +191,20 @@
   - Bleeding logged within 10 days of the latest period's start extends that period. Later than that it starts a new one.
   - A period made this way (source "flow") is removed again if that day's flow is set to none or spotting or the day is cleared. If bleeding is logged within 10 days after it, the period starts on that day instead.
   - Periods from the "Period started today" button and from onboarding are never changed by a flow edit.
-  - Flow logged on a date before the latest period changes nothing yet. Calendar will need to change this, so back-filled periods count in Insights.
+  - Flow logged on any date counts, including dates before the latest period: within 10 days before a period's start it moves that start earlier; otherwise it makes a new period.
   - Flow set back to none on a day inside an extended period leaves the longer length as it is.
   - Built-in symptoms are added to the database the first time the day sheet opens. Her own symptoms are added with category "other".
 - Rejected: filling in a flow level when she presses "Period started today" (she did not choose one); a Fertility section with no table behind it.
 - Rests on: review of the first Log a day build, 2026-12-21.
+
+## 2026-12-21 · Calendar marks, and filling in earlier pills
+- Decided by: Claude (default)
+- Why: the Calendar had to show the pill, the bleed and the prediction without a second source of truth, and earlier days of a pack needed a way to be filled in.
+- Defaults chosen by Claude:
+  - A pill day that has passed with no record shows as missed. Today shows nothing until the day is over.
+  - A day is bleeding if it is inside a period or has light, medium or heavy flow. Spotting shows no mark.
+  - Expected bleeding is shown only without a pill schedule. On the pill, a break day carries the dash and the bleed is not predicted from cycle history.
+  - Future days cannot be opened. The day sheet gets a Pill section (Taken, Skipped) on active pill days so earlier days can be filled in; a pill marked taken on a past day has no time.
+  - Only the current pill regime is drawn; earlier regimes do not appear.
+- Rejected: marking today as missed before the day ends; predicting a bleed for pill users from past periods.
+- Rests on: build of the Calendar screen, 2026-12-21.

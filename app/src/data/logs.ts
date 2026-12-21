@@ -1,6 +1,7 @@
-import { and, desc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, lte, sql } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
+import { getDoses } from '@/data/pill';
 import { dayLogs, daySymptoms, periods, symptoms } from '@/db/schema';
 import { periodActionForFlow, periodActionForUnflow, type Flow } from '@/domain/cycle';
 import { addDays } from '@/domain/dates';
@@ -92,12 +93,14 @@ export async function saveDayLog(db: Db, date: string, log: DayLog): Promise<voi
     }
     if (empty) return;
 
-    const [latest] = await tx.select().from(periods).orderBy(desc(periods.startDate)).limit(1);
-    const action = periodActionForFlow(latest ?? null, date, log.flow);
+    const all = await tx.select().from(periods).orderBy(periods.startDate);
+    const action = periodActionForFlow(all, date, log.flow);
     if (action?.type === 'start') {
       await tx.insert(periods).values({ startDate: date, lengthDays: null, source: 'flow' }).onConflictDoNothing();
-    } else if (action?.type === 'extend' && latest) {
-      await tx.update(periods).set({ lengthDays: action.lengthDays }).where(eq(periods.startDate, latest.startDate));
+    } else if (action?.type === 'extend') {
+      await tx.update(periods).set({ lengthDays: action.lengthDays }).where(eq(periods.startDate, action.startDate));
+    } else if (action?.type === 'earlier') {
+      await tx.update(periods).set({ startDate: date, lengthDays: action.lengthDays }).where(eq(periods.startDate, action.from));
     }
   });
 }
@@ -115,3 +118,16 @@ export async function addCustomSymptom(db: Db, rawName: string): Promise<number 
   return row.id;
 }
 
+
+/** Doses and bleeding-flow days between two dates, for the calendar. */
+export async function getCalendarData(db: Db, from: string, to: string) {
+  const doses = await getDoses(db, from, to);
+  const bleeding = await db
+    .select({ date: dayLogs.date })
+    .from(dayLogs)
+    .where(and(gte(dayLogs.date, from), lte(dayLogs.date, to), inArray(dayLogs.flow, ['light', 'medium', 'heavy'])));
+  return {
+    doses: new Map(doses.map((d) => [d.date, d.status] as const)),
+    bleedingDays: new Set(bleeding.map((b) => b.date)),
+  };
+}

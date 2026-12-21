@@ -50,7 +50,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test src/domain/pill.test.ts src/domain/cycle.test.ts",
+    "test": "node --test src/domain/pill.test.ts src/domain/cycle.test.ts src/domain/calendar.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "private": true

@@ -6,9 +6,11 @@ import { TextInput, View } from 'react-native';
 import { Step } from '@/components/step';
 import { Chip, GhostButton, PrimaryButton, T } from '@/components/ui';
 import { addCustomSymptom, getDayLog, getSymptoms, saveDayLog, type Symptom } from '@/data/logs';
+import { getActivePill, getDoses, markDose, undoDose, type ActivePill } from '@/data/pill';
 import { useDb } from '@/db/provider';
 import type { Flow } from '@/domain/cycle';
 import { parseYmd, toYmd } from '@/domain/dates';
+import { pillDay } from '@/domain/pill';
 import { radius, space, type, usePalette, type Palette } from '@/theme';
 
 const FLOWS: { key: Flow; label: string; size: number; symbol: SymbolViewProps['name'] }[] = [
@@ -44,11 +46,17 @@ export default function DaySheet() {
   const [picked, setPicked] = useState<number[]>([]);
   const [note, setNote] = useState('');
   const [custom, setCustom] = useState('');
+  const [pill, setPill] = useState<ActivePill | null>(null);
+  const [dose, setDose] = useState<'taken' | 'skipped' | null>(null);
+  const [doseBefore, setDoseBefore] = useState<'taken' | 'skipped' | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     void (async () => {
-      const [list, log] = await Promise.all([getSymptoms(db), getDayLog(db, date)]);
+      const [list, log, active, doses] = await Promise.all([getSymptoms(db), getDayLog(db, date), getActivePill(db), getDoses(db, date, date)]);
+      setPill(active);
+      setDose(doses[0]?.status ?? null);
+      setDoseBefore(doses[0]?.status ?? null);
       setOptions(list);
       setFlow(log.flow);
       setPicked(log.symptomIds);
@@ -69,6 +77,10 @@ export default function DaySheet() {
 
   async function save() {
     await saveDayLog(db, date, { flow, note, symptomIds: picked });
+    if (pill && dose !== doseBefore) {
+      await undoDose(db, date);
+      if (dose) await markDose(db, pill, date, dose, dose === 'taken' && date === today ? new Date() : null);
+    }
     router.back();
   }
 
@@ -76,6 +88,7 @@ export default function DaySheet() {
   const heading = date === today ? 'Today' : parseYmd(date).toLocaleDateString([], { weekday: 'long' });
   const moods = options.filter((o) => o.category === 'mood');
   const body = options.filter((o) => o.category !== 'mood');
+  const pillIsDue = pill !== null && pillDay(pill.schedule, date).kind === 'active';
 
   return (
     <Step
@@ -87,6 +100,15 @@ export default function DaySheet() {
           <GhostButton p={p} label="Cancel" onPress={() => router.back()} />
         </>
       )}>
+      {pillIsDue ? (
+        <Section p={p} title="Pill">
+          <View style={row} accessibilityRole="radiogroup">
+            <Chip p={p} role="radio" label="Taken" selected={dose === 'taken'} onPress={() => setDose(dose === 'taken' ? null : 'taken')} />
+            <Chip p={p} role="radio" label="Skipped" selected={dose === 'skipped'} onPress={() => setDose(dose === 'skipped' ? null : 'skipped')} />
+          </View>
+        </Section>
+      ) : null}
+
       <Section p={p} title="Flow">
         <View style={row} accessibilityRole="radiogroup">
           {FLOWS.map((f) => (

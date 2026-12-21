@@ -64,16 +64,20 @@ test('pack start date', () => {
   assert.equal(packStartFromDate('2026-06-04', '2026-04-20', 28), '2026-05-18', 'older than one pack rolls forward');
 });
 
-test('logging flow decides whether a period starts, extends or stays as it is', () => {
+test('logging flow decides whether a period starts, extends, moves earlier or stays as it is', () => {
   const latest = { startDate: '2026-06-01', lengthDays: 5 };
-  assert.deepEqual(periodActionForFlow(null, '2026-06-01', 'medium'), { type: 'start' });
-  assert.equal(periodActionForFlow(null, '2026-06-01', 'spotting'), null, 'spotting is not a period');
-  assert.equal(periodActionForFlow(latest, '2026-06-03', 'heavy'), null, 'inside the period');
-  assert.deepEqual(periodActionForFlow(latest, '2026-06-07', 'light'), { type: 'extend', lengthDays: 7 });
-  assert.deepEqual(periodActionForFlow(latest, '2026-06-20', 'light'), { type: 'start' }, 'a new cycle');
-  assert.equal(periodActionForFlow(latest, '2026-05-20', 'heavy'), null, 'before the latest period');
-  assert.equal(periodActionForFlow(latest, '2026-06-03', null), null);
-  assert.deepEqual(periodActionForFlow({ startDate: '2026-06-01', lengthDays: null }, '2026-06-06', 'light'), { type: 'extend', lengthDays: 6 }, 'unknown length counts as 5');
+  assert.deepEqual(periodActionForFlow([], '2026-06-01', 'medium'), { type: 'start' });
+  assert.equal(periodActionForFlow([], '2026-06-01', 'spotting'), null, 'spotting is not a period');
+  assert.equal(periodActionForFlow([latest], '2026-06-03', 'heavy'), null, 'inside the period');
+  assert.deepEqual(periodActionForFlow([latest], '2026-06-07', 'light'), { type: 'extend', startDate: '2026-06-01', lengthDays: 7 });
+  assert.deepEqual(periodActionForFlow([latest], '2026-06-20', 'light'), { type: 'start' }, 'a new cycle');
+  assert.deepEqual(periodActionForFlow([latest], '2026-05-20', 'heavy'), { type: 'start' }, 'back-filled well before it');
+  assert.deepEqual(periodActionForFlow([latest], '2026-05-28', 'heavy'), { type: 'earlier', from: '2026-06-01', lengthDays: 9 }, 'bleeding began a few days before the logged start');
+  assert.equal(periodActionForFlow([latest], '2026-06-03', null), null);
+  assert.deepEqual(periodActionForFlow([{ startDate: '2026-06-01', lengthDays: null }], '2026-06-06', 'light'), { type: 'extend', startDate: '2026-06-01', lengthDays: 6 }, 'unknown length counts as 5');
+  const two = [{ startDate: '2026-05-01', lengthDays: 5 }, latest];
+  assert.equal(periodActionForFlow(two, '2026-05-03', 'light'), null, 'inside the earlier period');
+  assert.deepEqual(periodActionForFlow(two, '2026-05-15', 'light'), { type: 'start' }, 'between two periods');
 });
 
 test('taking flow back removes or moves the period it created', () => {

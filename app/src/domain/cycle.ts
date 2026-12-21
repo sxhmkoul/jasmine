@@ -80,23 +80,32 @@ export function packStartFromDate(today: string, date: string, packLength: numbe
 }
 
 export type Flow = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
-export type PeriodAction = { type: 'start' } | { type: 'extend'; lengthDays: number } | null;
+export type PeriodAction =
+  | { type: 'start' }
+  | { type: 'extend'; startDate: string; lengthDays: number }
+  | { type: 'earlier'; from: string; lengthDays: number | null }
+  | null;
 
 /**
- * What logging `flow` on `date` means for the list of periods.
+ * What logging `flow` on `date` means for the list of periods, wherever the date falls.
  * Only light, medium or heavy flow counts as bleeding; spotting and none change nothing.
- * Flow inside the latest period changes nothing. Flow within 10 days of its start extends it
- * (a bleed longer than the person said), and flow later than that starts a new period.
- * A date before the latest period is left alone.
+ * Flow inside a period changes nothing. Flow within 10 days after a period's start extends it (a bleed longer than
+ * the person said). Flow within 10 days before a period's start moves that start earlier. Anything else starts a new period.
  */
-export function periodActionForFlow(latest: { startDate: string; lengthDays: number | null } | null, date: string, flow: Flow | null): PeriodAction {
+export function periodActionForFlow(all: readonly { startDate: string; lengthDays: number | null }[], date: string, flow: Flow | null): PeriodAction {
   if (flow !== 'light' && flow !== 'medium' && flow !== 'heavy') return null;
-  if (!latest) return { type: 'start' };
-  const diff = diffDays(latest.startDate, date);
-  if (diff < 0) return null;
-  const length = latest.lengthDays ?? 5;
-  if (diff < length) return null;
-  if (diff < 10) return { type: 'extend', lengthDays: diff + 1 };
+  const sorted = [...all].sort((x, y) => (x.startDate < y.startDate ? -1 : 1));
+  const prev = [...sorted].reverse().find((p) => p.startDate <= date);
+  const next = sorted.find((p) => p.startDate > date);
+  if (prev) {
+    const diff = diffDays(prev.startDate, date);
+    if (diff < (prev.lengthDays ?? 5)) return null;
+    if (diff < 10) return { type: 'extend', startDate: prev.startDate, lengthDays: diff + 1 };
+  }
+  if (next) {
+    const gap = diffDays(date, next.startDate);
+    if (gap < 10) return { type: 'earlier', from: next.startDate, lengthDays: next.lengthDays === null ? null : next.lengthDays + gap };
+  }
   return { type: 'start' };
 }
 

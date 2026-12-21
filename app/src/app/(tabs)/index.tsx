@@ -13,6 +13,7 @@ import { getLatestPeriod, getPeriodStarts, startPeriod, undoPeriod } from '@/dat
 import { useDb, useProfile } from '@/db/provider';
 import { cycleDay, inPeriod, predictNext } from '@/domain/cycle';
 import { addDays, parseYmd, toYmd } from '@/domain/dates';
+import { todayPhase } from '@/domain/phase';
 import { packStartFor, pillDay, questionDate, subtitle, title, type Phase } from '@/domain/pill';
 import { space, usePalette } from '@/theme';
 
@@ -60,7 +61,7 @@ export default function Today() {
   const day = useMemo(() => (schedule ? pillDay(schedule, today) : null), [schedule, today]);
   const lastStart = starts.length ? starts[starts.length - 1] : null;
   const bleeding = lastStart !== null && inPeriod(lastStart, latestLength ?? profile?.periodLength ?? null, today);
-  const phase: Phase = day ? (day.kind !== 'before-start' ? day.phase : 'still') : bleeding ? 'rest' : 'still';
+  const phase: Phase = todayPhase({ schedule: schedule ?? null, lastPeriodStart: lastStart, periodLength: latestLength ?? profile?.periodLength ?? null, today });
   const p = usePalette(phase);
   const reduceMotion = useReducedMotion();
   const doseByDate = useMemo(() => new Map(doses.map((d) => [d.date, d])), [doses]);

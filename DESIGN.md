@@ -274,9 +274,13 @@ The Today screen has, from the top: header, date, title, subtitle, progress stri
 
 A week strip on Today and a month grid in Calendar use the day states above. A legend under the month names each mark. Tapping a day opens the day sheet. Days outside the month are in secondary text colour.
 
+### Calendar
+
+Title, then a white card holding the month (Monday first, previous and next buttons, a live title) and a legend under it. Each day shows its date and up to two marks: a pill mark (taken dot, missed ring, break dash) and a bleed mark (filled droplet for logged bleeding, dashed droplet for expected bleeding). Today is the date in a filled circle. A pill day with no record is missed once the day has passed, and shows nothing today or later. A day is logged bleeding when it is inside a period or has light, medium or heavy flow. Expected bleeding comes from the cycle prediction and is not shown on a pill schedule, where the break is the expected bleed. Tapping a past or current day opens the day sheet for it; future days cannot be tapped. The tint is the same as Today's.
+
 ### Day sheet
 
-A full-screen modal on the Still tint, titled with the day ("Today") and the full date. Sections in order: Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
+A full-screen modal on the Still tint, titled with the day ("Today") and the full date. Sections in order: Pill (Taken or Skipped, only on an active pill day, so earlier days in a pack can be filled in), Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
 
 On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
 

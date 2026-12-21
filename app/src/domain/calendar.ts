@@ -1,0 +1,63 @@
+import { diffDays } from './dates.ts';
+import { pillDay, type PillSchedule } from './pill.ts';
+
+export type DoseMark = 'taken' | 'missed' | 'break' | null;
+export type BleedMark = 'logged' | 'expected' | null;
+export type DayMarks = { dose: DoseMark; bleed: BleedMark };
+
+export type CalendarContext = {
+  today: string;
+  schedule: PillSchedule | null;
+  /** Dose records by date. */
+  doses: ReadonlyMap<string, 'taken' | 'skipped'>;
+  periods: readonly { startDate: string; lengthDays: number | null }[];
+  /** Dates with light, medium or heavy flow logged. */
+  bleedingDays: ReadonlySet<string>;
+  /** The next period as a range, or null. Not used with a pill schedule: the pack sets the bleed. */
+  prediction: { from: string; to: string } | null;
+  /** Used for a period with no length of its own. */
+  defaultPeriodLength: number;
+};
+
+/**
+ * The marks for one calendar day (DESIGN.md, "Day states").
+ * A pill day with no record is missed once the day has passed, and shows nothing today or later.
+ * Bleeding is logged for a day inside a period or with flow logged; expected only for future days in the prediction.
+ */
+export function dayMarks(date: string, c: CalendarContext): DayMarks {
+  let dose: DoseMark = null;
+  if (c.schedule) {
+    const day = pillDay(c.schedule, date);
+    if (day.kind === 'break') dose = 'break';
+    else if (day.kind === 'active') {
+      const rec = c.doses.get(date);
+      if (rec === 'taken') dose = 'taken';
+      else if (rec === 'skipped') dose = 'missed';
+      else if (date < c.today) dose = 'missed';
+    }
+  }
+
+  let bleed: BleedMark = null;
+  if (date <= c.today) {
+    const inPeriod = c.periods.some((p) => {
+      const d = diffDays(p.startDate, date);
+      return d >= 0 && d < (p.lengthDays ?? c.defaultPeriodLength);
+    });
+    if (inPeriod || c.bleedingDays.has(date)) bleed = 'logged';
+  } else if (c.prediction && date >= c.prediction.from && date <= c.prediction.to) {
+    bleed = 'expected';
+  }
+  return { dose, bleed };
+}
+
+/** The weeks of a month, Monday first, as rows of 7 dates; days outside the month are null. */
+export function monthWeeks(year: number, month: number): (string | null)[][] {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const first = new Date(year, month, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const count = new Date(year, month + 1, 0).getDate();
+  const cells: (string | null)[] = [...Array(offset).fill(null), ...Array.from({ length: count }, (_, i) => `${year}-${pad(month + 1)}-${pad(i + 1)}`)];
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+
