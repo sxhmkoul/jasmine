@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log a day — Jasmine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.64) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(97, 39, 61, 0.08),
+        0 10px 30px rgba(29, 24, 26, 0.11),
+        0 2px 8px rgba(97, 39, 61, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-light-surface-dim text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface-dim flex flex-col max-w-[390px] mx-auto pt-gutter-lg">
+
+    <!-- Sheet Container -->
+    <div class="flex-1 bg-light-surface-container-lowest rounded-t-xl shadow-[0_-4px_24px_rgba(97,39,61,0.08)] flex flex-col pb-32">
+
+      <!-- Sheet Handle & Header -->
+      <header class="px-page-margin pt-gutter-md pb-gutter-md border-b border-light-outline-variant/40 flex flex-col gap-gutter-sm">
+        <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Log Thursday, Jun 4</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Day 10 of your pill pack</p>
+          </div>
+          <!-- COMPONENT: button-icon -->
+          <a
+            href="../today/Today.html"
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            aria-label="Close log"
+            class="liquid-glass inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-rounded text-[20px]">close</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Sheet Form Content -->
+      <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+        <!-- Flow Level -->
+        <section aria-label="Flow level" class="flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Flow</h2>
+          <div id="flow-options" class="grid grid-cols-5 gap-gutter-xs">
+            <button type="button" onclick="selectFlow(this)" aria-pressed="true" class="flow-btn flex flex-col items-center justify-center gap-1 py-gutter-md px-1 rounded-DEFAULT bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 transition-colors duration-state-change">
+              <span class="material-symbols-rounded text-[18px]" aria-hidden="true">block</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">None</span>
+            </button>
+            <button type="button" onclick="selectFlow(this)" aria-pressed="false" class="flow-btn flex flex-col items-center justify-center gap-1 py-gutter-md px-1 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+              <span class="material-symbols-rounded text-[18px] text-light-secondary" aria-hidden="true">grain</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Spotting</span>
+            </button>
+            <button type="button" onclick="selectFlow(this)" aria-pressed="false" class="flow-btn flex flex-col items-center justify-center gap-1 py-gutter-md px-1 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+              <span class="material-symbols-rounded text-[18px] text-light-secondary" aria-hidden="true">water_drop</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Light</span>
+            </button>
+            <button type="button" onclick="selectFlow(this)" aria-pressed="false" class="flow-btn flex flex-col items-center justify-center gap-1 py-gutter-md px-1 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+              <span class="material-symbols-rounded text-[18px] text-light-secondary" aria-hidden="true">opacity</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Medium</span>
+            </button>
+            <button type="button" onclick="selectFlow(this)" aria-pressed="false" class="flow-btn flex flex-col items-center justify-center gap-1 py-gutter-md px-1 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+              <span class="material-symbols-rounded text-[18px] text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">water_drop</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Heavy</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Mood / How I feel -->
+        <section aria-label="How I feel" class="flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">How I feel</h2>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <!-- COMPONENT: chip-filter-selected -->
+            <button
+              data-component-id="chip-filter-selected"
+              data-component-type="chip"
+              data-component-variant="filter"
+              aria-pressed="true"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change"
+            >
+              <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Steady</span>
+            </button>
+            <!-- COMPONENT: chip-action -->
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="action"
+              aria-pressed="false"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md">Calm</span>
+            </button>
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="action"
+              aria-pressed="false"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md">Tired</span>
+            </button>
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="action"
+              aria-pressed="false"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md">Low</span>
+            </button>
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="action"
+              aria-pressed="false"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md">Irritable</span>
+            </button>
+            <button
+              data-component-id="chip-action"
+              data-component-type="chip"
+              data-component-variant="action"
+              aria-pressed="false"
+              type="button"
+              onclick="toggleChip(this)"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span data-design-text-token="label-md" class="font-label text-label-md">Energised</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Symptoms -->
+        <section aria-label="Symptoms" class="flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Symptoms</h2>
+          <div id="symptoms-list" class="flex flex-wrap gap-gutter-sm">
+            <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cramps</span>
+            </button>
+            <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Headache</span>
+            </button>
+            <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Bloating</span>
+            </button>
+            <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Acne</span>
+            </button>
+            <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Tender breasts</span>
+            </button>
+            <!-- COMPONENT: chip-with-icon -->
+            <button
+              data-component-id="chip-with-icon"
+              data-component-type="chip"
+              data-component-variant="with-icon"
+              type="button"
+              onclick="toggleCustomSymptomInput()"
+              class="inline-flex items-center gap-gutter-xs bg-light-surface-container-low text-light-primary px-gutter-md py-gutter-sm rounded-full transition-colors duration-state-change hover:bg-light-surface-container"
+            >
+              <span class="material-symbols-rounded text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Add custom</span>
+            </button>
+          </div>
+          <div id="custom-symptom-row" hidden class="flex items-center gap-gutter-sm">
+            <input
+              id="custom-symptom-input"
+              type="text"
+              placeholder="e.g. Lower back ache"
+              class="flex-1 rounded-DEFAULT border border-light-outline-variant bg-light-surface text-light-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-0"
+            />
+            <button type="button" onclick="addCustomSymptom()" class="bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm rounded-full font-label text-label-md">
+              Add
+            </button>
+          </div>
+        </section>
+
+        <!-- Trying to Conceive (Optional Disclosure) -->
+        <section aria-label="Trying to conceive" class="bg-light-surface-container-low rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <button
+            type="button"
+            onclick="toggleTtcSection()"
+            aria-expanded="false"
+            id="ttc-toggle-btn"
+            class="flex items-center justify-between w-full text-left"
+          >
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Fertility &amp; trying to conceive</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Temperature, ovulation test, cervical fluid</span>
+            </div>
+            <span id="ttc-chevron" class="material-symbols-rounded text-[20px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="ttc-fields" hidden class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-light-outline-variant/40">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="morning-temp" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Morning temperature (°C)</label>
+              <input
+                id="morning-temp"
+                type="text"
+                inputmode="decimal"
+                placeholder="36.6"
+                class="w-32 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums focus:border-light-primary focus:ring-0"
+              />
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ovulation test result</span>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Negative</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">High</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Peak</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Cervical fluid</span>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Dry</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Sticky</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Creamy</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Egg-white</button>
+                <button type="button" aria-pressed="false" onclick="toggleChip(this)" class="bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Watery</button>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Estimate — not for contraception.
+            </p>
+          </div>
+        </section>
+
+        <!-- Notes -->
+        <section aria-label="Notes" class="flex flex-col gap-gutter-xs">
+          <label for="day-notes" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Note</label>
+          <textarea
+            id="day-notes"
+            rows="3"
+            placeholder="Anything else to remember about today..."
+            class="w-full rounded-md border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-md font-body text-body-md focus:border-light-primary focus:ring-0"
+          ></textarea>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Floating Liquid Glass Save Capsule -->
+    <footer class="fixed bottom-5 left-0 right-0 max-w-[390px] mx-auto px-5 z-30 pointer-events-none">
+      <div class="liquid-glass pointer-events-auto p-1.5 rounded-full">
+        <!-- COMPONENT: button-primary -->
+        <button
+          id="save-log-btn"
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          onclick="saveEntry()"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md rounded-full font-label transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.98]"
+        >
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save entry</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function selectFlow(btn) {
+      document.querySelectorAll('.flow-btn').forEach(el => {
+        el.setAttribute('aria-pressed', 'false');
+        el.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        el.classList.add('bg-light-surface-container-low', 'text-light-on-surface');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('bg-light-surface-container-low', 'text-light-on-surface');
+      btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+    }
+
+    function toggleChip(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      if (!pressed) {
+        btn.classList.remove('bg-light-surface-container-low', 'bg-light-surface-container-lowest', 'text-light-on-surface');
+        btn.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+      } else {
+        btn.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+        btn.classList.add('bg-light-surface-container-low', 'text-light-on-surface');
+      }
+    }
+
+    function toggleCustomSymptomInput() {
+      const row = document.getElementById('custom-symptom-row');
+      row.hidden = !row.hidden;
+      if (!row.hidden) {
+        document.getElementById('custom-symptom-input').focus();
+      }
+    }
+
+    function addCustomSymptom() {
+      const input = document.getElementById('custom-symptom-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const chip = document.createElement('span');
+      chip.className = 'inline-flex items-center gap-gutter-xs bg-light-primary-container text-light-on-primary-container pl-gutter-md pr-gutter-sm py-gutter-sm rounded-full';
+      chip.innerHTML = `<span class="font-label text-label-md">${val}</span><button type="button" onclick="this.parentElement.remove()" aria-label="Remove ${val}" class="inline-flex items-center justify-center rounded-full p-0.5"><span class="material-symbols-rounded text-[16px]">close</span></button>`;
+      const list = document.getElementById('symptoms-list');
+      list.insertBefore(chip, list.lastElementChild);
+      input.value = '';
+      document.getElementById('custom-symptom-row').hidden = true;
+    }
+
+    function toggleTtcSection() {
+      const fields = document.getElementById('ttc-fields');
+      const btn = document.getElementById('ttc-toggle-btn');
+      const chevron = document.getElementById('ttc-chevron');
+      const isHidden = fields.hidden;
+      fields.hidden = !isHidden;
+      btn.setAttribute('aria-expanded', String(isHidden));
+      chevron.textContent = isHidden ? 'expand_less' : 'expand_more';
+    }
+
+    function saveEntry() {
+      const btn = document.getElementById('save-log-btn');
+      btn.innerHTML = '<span class="material-symbols-rounded text-[20px]">check</span><span class="font-label text-label-lg">Saved</span>';
+      btn.classList.remove('bg-light-primary', 'text-light-on-primary');
+      btn.classList.add('bg-success', 'text-on-success');
+    }
+  </script>
+</body>
+</html>

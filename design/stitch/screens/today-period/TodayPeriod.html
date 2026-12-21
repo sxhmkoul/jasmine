@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today (Period Cycle) — Jasmine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.64) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(97, 39, 61, 0.08),
+        0 10px 30px rgba(29, 24, 26, 0.11),
+        0 2px 8px rgba(97, 39, 61, 0.05);
+    }
+    .liquid-glass-active-pill {
+      background: linear-gradient(180deg, rgba(97, 39, 61, 0.14) 0%, rgba(97, 39, 61, 0.09) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 1px 4px rgba(97, 39, 61, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface text-light-on-surface flex flex-col max-w-[390px] mx-auto relative pb-32">
+
+    <!-- Floating Liquid Glass Top Controls -->
+    <header class="sticky top-0 z-30 px-5 pt-4 pb-2 flex items-center justify-between pointer-events-none">
+      <div class="liquid-glass pointer-events-auto inline-flex items-center gap-gutter-sm pl-2 pr-3.5 py-1.5 rounded-full">
+        <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-rounded text-[16px]">spa</span>
+        </span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Jasmine</span>
+      </div>
+      <div class="liquid-glass pointer-events-auto inline-flex items-center gap-gutter-xs text-light-on-surface px-gutter-md py-2 rounded-full">
+        <span class="material-symbols-rounded text-[15px]" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">On-device</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Cycle Status Summary Strip -->
+      <section aria-label="Cycle status" class="flex flex-col gap-gutter-xs pt-gutter-xs">
+        <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Thursday, Jun 4</p>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface text-balance">
+          Day 14 of your cycle
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Period expected Jun 18–21 · Prediction
+        </p>
+
+        <!-- Cycle Progress Strip (No hormonal pack) -->
+        <div class="mt-gutter-sm flex flex-col gap-gutter-xs" aria-label="Cycle progress: day 14 of ~29">
+          <div class="h-2 rounded-full bg-light-surface-container-high overflow-hidden flex">
+            <div class="h-full bg-light-secondary rounded-l-full" style="width: 17%;" title="Period days 1–5"></div>
+            <div class="h-full bg-light-primary rounded-r-full" style="width: 31%;" title="Cycle day 14"></div>
+          </div>
+          <div class="flex items-center justify-between text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Last period May 22–26</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">~29 day cycle</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Action Card: Log Flow / Period -->
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_4px_16px_rgba(97,39,61,0.06)] flex flex-col gap-gutter-md"
+      >
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Today's check-in</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Cycle day <span class="font-mono tabular-nums">14</span> · No contraception tracked
+            </p>
+          </div>
+          <span class="w-10 h-10 rounded-full bg-flow-tint text-on-flow-tint inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-rounded text-[20px]">water_drop</span>
+          </span>
+        </header>
+
+        <!-- Default state -->
+        <div id="flow-unlogged-state" class="flex flex-col gap-gutter-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <button
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            type="button"
+            onclick="logPeriodToday()"
+            class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md rounded-full font-label transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.98]"
+          >
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">water_drop</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Log flow</span>
+          </button>
+        </div>
+
+        <!-- Logged state -->
+        <div id="flow-logged-state" hidden class="flex items-center justify-between gap-gutter-md bg-flow-tint text-on-flow-tint rounded-md px-gutter-lg py-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">water_drop</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">
+              Period started · Light flow
+            </span>
+          </div>
+          <!-- COMPONENT: button-secondary -->
+          <button
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            onclick="undoPeriodToday()"
+            class="inline-flex items-center justify-center bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low"
+          >
+            <span data-design-text-token="label-md" class="font-label text-label-md">Undo</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Quick Log for Today -->
+      <section aria-label="Quick log for today" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Log today</h2>
+          <a href="../log-a-day/LogADay.html" class="inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-lg hover:underline">
+            <span data-design-text-token="label-lg">Full log</span>
+            <span class="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- COMPONENT: card-interactive -->
+          <a
+            href="../log-a-day/LogADay.html"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_10px_rgba(97,39,61,0.04)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-sm"
+          >
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Flow</h3>
+              <span class="material-symbols-rounded text-[20px] text-light-secondary" aria-hidden="true">water_drop</span>
+            </header>
+            <p id="tile-flow-value" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">None logged</p>
+          </a>
+
+          <!-- COMPONENT: card-interactive -->
+          <a
+            href="../log-a-day/LogADay.html"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_10px_rgba(97,39,61,0.04)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-sm"
+          >
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">How I feel</h3>
+              <span class="material-symbols-rounded text-[20px] text-light-primary" aria-hidden="true">mood</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Steady</p>
+          </a>
+
+          <!-- COMPONENT: card-interactive -->
+          <a
+            href="../log-a-day/LogADay.html"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_10px_rgba(97,39,61,0.04)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-sm"
+          >
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Symptoms</h3>
+              <span class="material-symbols-rounded text-[20px] text-light-primary" aria-hidden="true">add_circle</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tap to log</p>
+          </a>
+
+          <!-- COMPONENT: card-interactive -->
+          <a
+            href="../log-a-day/LogADay.html"
+            data-component-id="card-interactive"
+            data-component-type="card"
+            data-component-variant="interactive"
+            class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_10px_rgba(97,39,61,0.04)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change flex flex-col justify-between gap-gutter-sm"
+          >
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Note</h3>
+              <span class="material-symbols-rounded text-[20px] text-light-on-surface-variant" aria-hidden="true">edit_note</span>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Add a note</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Current Cycle Facts Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_12px_rgba(97,39,61,0.05)] flex flex-col gap-gutter-md"
+      >
+        <header class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Current cycle</h2>
+          <a href="../calendar/Calendar.html" data-design-text-token="label-md" class="font-label text-label-md text-light-primary hover:underline">Edit prediction</a>
+        </header>
+        <dl class="grid grid-cols-3 gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/40">
+          <div class="flex flex-col gap-gutter-xs">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cycle length</dt>
+            <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">28–31 d</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Last period</dt>
+            <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">May 22</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Next (est.)</dt>
+            <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">Jun 18–21</dd>
+          </div>
+        </dl>
+      </article>
+
+    </main>
+
+    <!-- Floating Liquid Glass Bottom Capsule Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-0 right-0 max-w-[390px] mx-auto px-5 z-30 pointer-events-none">
+      <ul class="liquid-glass pointer-events-auto grid grid-cols-4 p-1.5 rounded-full items-center">
+        <li>
+          <a href="../today-period/TodayPeriod.html" aria-current="page" class="liquid-glass-active-pill flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-primary">
+            <span class="material-symbols-rounded text-[21px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Today</span>
+          </a>
+        </li>
+        <li>
+          <a href="../calendar/Calendar.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Calendar</span>
+          </a>
+        </li>
+        <li>
+          <a href="../insights/Insights.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">insights</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    function logPeriodToday() {
+      document.getElementById('flow-unlogged-state').hidden = true;
+      document.getElementById('flow-logged-state').hidden = false;
+      document.getElementById('tile-flow-value').textContent = 'Light';
+    }
+
+    function undoPeriodToday() {
+      document.getElementById('flow-logged-state').hidden = true;
+      document.getElementById('flow-unlogged-state').hidden = false;
+      document.getElementById('tile-flow-value').textContent = 'None logged';
+    }
+  </script>
+</body>
+</html>

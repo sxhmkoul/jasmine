@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome &amp; Setup — Jasmine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.64) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(97, 39, 61, 0.08),
+        0 10px 30px rgba(29, 24, 26, 0.11),
+        0 2px 8px rgba(97, 39, 61, 0.05);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface text-light-on-surface flex flex-col max-w-[390px] mx-auto px-page-margin pt-gutter-xl pb-gutter-xl gap-gutter-xl">
+
+    <!-- Brand & Privacy Promise -->
+    <header class="flex flex-col gap-gutter-md">
+      <div class="liquid-glass self-start inline-flex items-center gap-gutter-sm pl-2 pr-4 py-1.5 rounded-full">
+        <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-rounded text-[18px]">spa</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Jasmine</span>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface text-balance">
+          Your data never leaves this phone.
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          No account, no sign-up, no cloud, and no ads. Everything stays encrypted on your device.
+        </p>
+      </div>
+    </header>
+
+    <!-- What do you want to track? -->
+    <section aria-label="Tracking goals" class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">What do you want to track?</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Select all that apply. You can change this anytime.</p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <button type="button" onclick="toggleGoal(this)" aria-pressed="true" class="goal-btn w-full text-left bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">water_drop</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Periods &amp; cycle</span>
+          </div>
+          <span class="material-symbols-rounded text-[20px] goal-check" aria-hidden="true">check_circle</span>
+        </button>
+
+        <button type="button" onclick="toggleGoal(this)" aria-pressed="true" class="goal-btn w-full text-left bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">medication</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">A contraceptive method</span>
+          </div>
+          <span class="material-symbols-rounded text-[20px] goal-check" aria-hidden="true">check_circle</span>
+        </button>
+
+        <button type="button" onclick="toggleGoal(this)" aria-pressed="false" class="goal-btn w-full text-left bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant/40 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-rounded text-[20px] text-light-on-surface-variant" aria-hidden="true">favorite</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Trying to conceive</span>
+          </div>
+          <span class="material-symbols-rounded text-[20px] text-light-outline-variant goal-check" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Method Setup -->
+    <section aria-label="Contraceptive method setup" class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_12px_rgba(97,39,61,0.05)] flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Method setup</h2>
+
+      <div class="flex flex-wrap gap-gutter-xs">
+        <button type="button" onclick="selectMethod(this)" aria-pressed="true" class="method-chip bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Pill</button>
+        <button type="button" onclick="selectMethod(this)" aria-pressed="false" class="method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Patch</button>
+        <button type="button" onclick="selectMethod(this)" aria-pressed="false" class="method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Ring</button>
+        <button type="button" onclick="selectMethod(this)" aria-pressed="false" class="method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Injection</button>
+        <button type="button" onclick="selectMethod(this)" aria-pressed="false" class="method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">Implant</button>
+        <button type="button" onclick="selectMethod(this)" aria-pressed="false" class="method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md">IUD</button>
+      </div>
+
+      <!-- Custom Pill Schedule -->
+      <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant/40">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="active-days" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Active days</label>
+          <input id="active-days" type="number" value="21" class="rounded-DEFAULT border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums focus:border-light-primary focus:ring-0" />
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="break-days" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Break days (0 = continuous)</label>
+          <input id="break-days" type="number" value="7" class="rounded-DEFAULT border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums focus:border-light-primary focus:ring-0" />
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="pack-start" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Pack start date</label>
+          <input id="pack-start" type="text" value="May 26" class="rounded-DEFAULT border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums focus:border-light-primary focus:ring-0" />
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="reminder-time" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Reminder time</label>
+          <input id="reminder-time" type="text" value="8:00 pm" class="rounded-DEFAULT border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums focus:border-light-primary focus:ring-0" />
+        </div>
+        <div class="flex flex-col gap-gutter-xs col-span-2">
+          <label for="late-window" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Late window</label>
+          <select id="late-window" class="rounded-DEFAULT border border-light-outline-variant/70 bg-light-surface-container-low/60 text-light-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-0">
+            <option>3 hours (progestin-only)</option>
+            <option selected>12 hours (combined pill)</option>
+            <option>24 hours</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Lock Toggle -->
+    <section aria-label="App lock" class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_12px_rgba(97,39,61,0.05)] flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-rounded text-[20px]">fingerprint</span>
+        </span>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Turn on app lock</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Open Jasmine with Face ID or fingerprint</span>
+        </div>
+      </div>
+      <button
+        id="app-lock-toggle"
+        type="button"
+        role="switch"
+        aria-checked="true"
+        aria-label="Turn on app lock"
+        onclick="toggleAppLock(this)"
+        class="w-12 h-7 rounded-full bg-light-primary p-1 transition-colors duration-state-change flex items-center justify-end shrink-0"
+      >
+        <span class="w-5 h-5 rounded-full bg-light-on-primary shadow-sm"></span>
+      </button>
+    </section>
+
+    <!-- Primary CTA -->
+    <a
+      href="../today/Today.html"
+      data-component-id="button-primary"
+      data-component-type="button"
+      data-component-variant="primary"
+      class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md rounded-full font-label transition-colors duration-state-change hover:opacity-95"
+    >
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">Start using Jasmine</span>
+    </a>
+
+  </div>
+
+  <script>
+    function toggleGoal(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      const icon = btn.querySelector('.goal-check');
+      if (!pressed) {
+        btn.className = 'goal-btn w-full text-left bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change';
+        icon.textContent = 'check_circle';
+        icon.classList.remove('text-light-outline-variant');
+      } else {
+        btn.className = 'goal-btn w-full text-left bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant/40 rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low';
+        icon.textContent = 'radio_button_unchecked';
+        icon.classList.add('text-light-outline-variant');
+      }
+    }
+
+    function selectMethod(btn) {
+      document.querySelectorAll('.method-chip').forEach(el => {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'method-chip bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs rounded-full font-label text-label-md';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'method-chip bg-light-primary-container text-light-on-primary-container ring-1 ring-light-primary/30 px-gutter-md py-gutter-xs rounded-full font-label text-label-md';
+    }
+
+    function toggleAppLock(btn) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!checked));
+      if (!checked) {
+        btn.classList.remove('bg-light-surface-container-high', 'justify-start');
+        btn.classList.add('bg-light-primary', 'justify-end');
+      } else {
+        btn.classList.remove('bg-light-primary', 'justify-end');
+        btn.classList.add('bg-light-surface-container-high', 'justify-start');
+      }
+    }
+  </script>
+</body>
+</html>

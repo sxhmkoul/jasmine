@@ -1,0 +1,341 @@
+---
+name: Jasmine
+description: A calm, private cycle companion. The screen tint follows the person's place in their schedule or cycle; day states are drawn by shape.
+colors:
+  card: "#FFFFFF"
+  tile: "#F4F2F1"
+  renew-bg: "#EAF4EE"
+  renew-ink: "#1F3A2C"
+  renew-ink2: "#4A6556"
+  renew-cta: "#2F6B4A"
+  renew-on-cta: "#FFFFFF"
+  renew-chip: "#D3EADB"
+  renew-bg-dark: "#0F1A15"
+  renew-card-dark: "#17251E"
+  renew-ink-dark: "#EAF4EE"
+  renew-ink2-dark: "#B5CCBE"
+  renew-cta-dark: "#9BD3AE"
+  renew-on-cta-dark: "#0B1410"
+  renew-chip-dark: "#1F3328"
+  glow-bg: "#FFF2E2"
+  glow-ink: "#3A2614"
+  glow-ink2: "#6B513D"
+  glow-cta: "#8A4E12"
+  glow-on-cta: "#FFFFFF"
+  glow-chip: "#FADDB9"
+  glow-bg-dark: "#1D1610"
+  glow-card-dark: "#2A2018"
+  glow-ink-dark: "#F7EEE4"
+  glow-ink2-dark: "#CDBBA9"
+  glow-cta-dark: "#F4B26C"
+  glow-on-cta-dark: "#1D1208"
+  glow-chip-dark: "#3A2A1C"
+  settle-bg: "#F0ECFA"
+  settle-ink: "#29234A"
+  settle-ink2: "#575078"
+  settle-cta: "#4E3F95"
+  settle-on-cta: "#FFFFFF"
+  settle-chip: "#DED7F5"
+  settle-bg-dark: "#14111F"
+  settle-card-dark: "#1D1930"
+  settle-ink-dark: "#F0ECFA"
+  settle-ink2-dark: "#C3BCDD"
+  settle-cta-dark: "#C2B7F0"
+  settle-on-cta-dark: "#0F0C1A"
+  settle-chip-dark: "#2A2442"
+  rest-bg: "#FBECE8"
+  rest-ink: "#3B2420"
+  rest-ink2: "#6B4A43"
+  rest-cta: "#8E3B2C"
+  rest-on-cta: "#FFFFFF"
+  rest-chip: "#F5D3CB"
+  rest-bg-dark: "#1C1110"
+  rest-card-dark: "#281918"
+  rest-ink-dark: "#FBECE8"
+  rest-ink2-dark: "#D6BAB3"
+  rest-cta-dark: "#F0A898"
+  rest-on-cta-dark: "#160B0A"
+  rest-chip-dark: "#3A2421"
+  still-bg: "#F2F1EF"
+  still-ink: "#2E2C29"
+  still-ink2: "#5B5751"
+  still-cta: "#4A4640"
+  still-on-cta: "#FFFFFF"
+  still-chip: "#E3E0DB"
+  still-bg-dark: "#151515"
+  still-card-dark: "#1F1E1D"
+  still-ink-dark: "#F2F1EF"
+  still-ink2-dark: "#C2BEB8"
+  still-cta-dark: "#D8D4CE"
+  still-on-cta-dark: "#0E0E0E"
+  still-chip-dark: "#2A2927"
+  bleed: "#B5432F"
+  bleed-dark: "#F08A78"
+  signal: "#8A4100"
+  signal-dark: "#FFC38A"
+  danger: "#A3221A"
+  danger-dark: "#FF9A8F"
+typography:
+  title:
+    fontFamily: "Allo"
+    fontSize: "34px"
+    fontWeight: 800
+    lineHeight: "40px"
+    letterSpacing: "-0.75px"
+  headline:
+    fontFamily: "Allo"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: "28px"
+    letterSpacing: "-0.3px"
+  body:
+    fontFamily: "Allo"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: "24px"
+    letterSpacing: "0px"
+  body-strong:
+    fontFamily: "Allo"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: "24px"
+    letterSpacing: "0px"
+  callout:
+    fontFamily: "Allo"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "20px"
+    letterSpacing: "0px"
+    fontFeature: "tnum"
+  label:
+    fontFamily: "Allo"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: "20px"
+    letterSpacing: "0px"
+  caption:
+    fontFamily: "Allo"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: "18px"
+    letterSpacing: "0.1px"
+    fontFeature: "tnum"
+rounded:
+  input: "12px"
+  card: "24px"
+  sheet: "32px"
+  full: "999px"
+spacing:
+  xxs: "4px"
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  screen: "20px"
+  lg: "24px"
+  xl: "32px"
+  xxl: "40px"
+components:
+  button-primary:
+    backgroundColor: "{colors.glow-cta}"
+    textColor: "{colors.glow-on-cta}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    height: "52px"
+  chip:
+    backgroundColor: "{colors.glow-chip}"
+    textColor: "{colors.glow-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    height: "40px"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.glow-ink}"
+    rounded: "{rounded.card}"
+    padding: "20px"
+---
+
+## Overview
+
+Jasmine is a calm, private tracker for periods, contraception and trying to conceive, on Android and iOS. Screens are white cards on a tinted background. The tint is the only colour that changes from day to day, and it follows the person's place in their pill pack, patch or ring cycle, injection interval or natural cycle. Day states are drawn by shape, so a colour never has to carry meaning alone.
+
+The screens are Today, Calendar, the day sheet, Insights, Settings, Welcome and setup, and a home-screen widget. The type is Allo, the layout is familiar, and the tone is quiet. A person opens the app for a few seconds, often at bedtime.
+
+## Colour
+
+### Phase tint
+
+Five tint families, each with a light and a dark set: Renew, Glow, Settle, Rest and Still. The names exist only as token names; no screen shows them as words. The tint colours the page background, the primary button, the selected chip, the active tab and filled progress. Cards stay white in light mode (`card`) and use `{phase}-card-dark` in dark mode.
+
+| Role | Light token | Dark token |
+|---|---|---|
+| Page background | `{phase}-bg` | `{phase}-bg-dark` |
+| Card | `card` | `{phase}-card-dark` |
+| Primary text | `{phase}-ink` | `{phase}-ink-dark` |
+| Secondary text | `{phase}-ink2` | `{phase}-ink2-dark` |
+| Primary button and filled progress | `{phase}-cta` | `{phase}-cta-dark` |
+| Text on the primary button | `{phase}-on-cta` | `{phase}-on-cta-dark` |
+| Selected chip, icon backing | `{phase}-chip` | `{phase}-chip-dark` |
+| Unselected chip, quick-log tile, progress track | `tile` | `{phase}-bg-dark` |
+
+Contrast, checked in all ten sets (five phases, light and dark): primary text 7:1 or more on background, card and chip; secondary text 4.5:1 or more on background, card and chip; button text 4.5:1 or more; button, filled progress and bleed marks 3:1 or more against background, card and chip; secondary text 4.5:1 or more on `tile`; signal text 4.5:1 or more on card and background.
+
+### Which phase applies
+
+Colour marks position in a schedule, never fertility. With no method there is no schedule, so only Rest and Still appear.
+
+| Situation | Phase by day |
+|---|---|
+| Pill, patch or ring with a break | Active days in thirds: Renew, Glow, Settle. Break days: Rest |
+| Pill or ring with no break | Thirds of each 28 days from the start date: Renew, Glow, Settle. No Rest |
+| Extended pack (84/7) | Active days in thirds of 84. Break days: Rest |
+| Injection | Interval in thirds: Renew, Glow, Settle |
+| Implant or IUD | Still throughout |
+| No method, regular or irregular cycle | Logged period days: Rest. All other days: Still |
+| Pregnancy, predictions paused | Still |
+| After a loss or after stopping a method, until the first logged period | Still |
+| No history yet | Still |
+
+The tint blends over the two days around a change. It never jumps.
+
+### Fixed colours
+
+These keep their meaning in every phase: `bleed` for logged bleeding, `signal` for a missed or late dose, `danger` for destructive actions. Each has a dark value. Marks drawn in these colours also differ by shape from every phase colour, because Rest's button colour is close to `bleed`.
+
+### Day states
+
+Every state has its own shape. Colour is secondary.
+
+| State | Mark |
+|---|---|
+| Dose taken | Filled dot, in the primary text colour |
+| Dose missed or late | Hollow ring in `signal` |
+| Logged bleeding | Filled droplet in `bleed` |
+| Expected bleeding | Dashed droplet outline in `bleed` |
+| Break day | Short horizontal dash in secondary text colour |
+| Fertile estimate (only when trying to conceive) | Hollow diamond in secondary text colour |
+| Today | Date inside a filled circle in the primary button colour |
+| Selected day | Ring in the primary button colour |
+
+"Prediction" is written only next to dates that are predicted: a period for irregular cycles, shown as a range. A pill break is part of the schedule and is never called a prediction. Any fertile estimate carries "Estimate — not for contraception".
+
+## Typography
+
+Allo, bundled in the app, for every string including tab labels. Numbers use tabular figures. Letter spacing tightens as size grows and stays near zero for body text. Text scales with the system text size and layouts hold at the largest setting. No label sits above a heading.
+
+| Style | Size / line | Weight | Use |
+|---|---|---|---|
+| title | 34 / 40 | 800 | Screen titles, "Day 10 of your pill pack" |
+| headline | 22 / 28 | 700 | Card titles |
+| body | 17 / 24 | 400 | Reading text |
+| body-strong | 17 / 24 | 600 | Emphasis in body |
+| callout | 15 / 20 | 400 | Card detail lines |
+| label | 15 / 20 | 600 | Buttons, chips, tab labels |
+| caption | 13 / 18 | 500 | Dates, units, legends |
+
+On iPhone the native tab bar may ignore a custom font. If it does, its labels use the system font and everything else stays Allo.
+
+## Layout and shape
+
+- Screen margin 20px. Cards 24px radius, padding 20px, 12px between cards. The day sheet has 32px top corners. Inputs 12px. Buttons and chips fully rounded.
+- Primary button 52px high, chips 40px. Every touch target is at least 44px, and targets sit 8px or more apart.
+- Header: a rounded "Jasmine" mark at the left and an "On-device" badge at the right. Under it, the date in caption, then the title.
+- Tab bar: the platform's native tab bar with four tabs (Today, Calendar, Insights, Settings), icon with label. It floats and is translucent on iOS and is docked and solid on Android. Pages have bottom padding to clear it.
+
+## Surfaces and depth
+
+- **iOS:** the native tab bar and the header pills use the system glass material. Cards are opaque. Text never sits on a translucent layer without a solid layer behind it.
+- **Android:** the native tab bar is solid, and the header pills are solid in the card colour with a 1px outline. No blur.
+- With Reduce Transparency on, iOS uses the Android treatment.
+- No gradients and no coloured shadows. Shadows are limited to one soft shadow under floating bars and the day sheet.
+
+## Components
+
+### Today
+
+The Today screen has, from the top: header, date, title, subtitle, progress strip, an optional question, the dose card, "Log today", and a detail card.
+
+- **Title and subtitle:** "Day 10 of your pill pack", then "Break starts in 11 days". The subtitle for a scheduled date has no "Prediction". For a predicted period it reads "Period expected Jun 18–21 · Prediction".
+- **Progress strip:** segments proportional to the schedule, filled up to today. A schedule with a break shows an active segment and a short break segment. A schedule with no break is one segment. A pack of more than 42 days is one bar without ticks.
+- **Question:** if yesterday's dose is unmarked, a white card above the dose card shows a hollow `signal` ring, "Did you take Wednesday's pill?", the date, and Yes and No buttons on `tile`. Answering removes it.
+- **Dose card by method:**
+
+| Method | Card | Button |
+|---|---|---|
+| Daily pill | "Today's pill", "Active pill 10 of 21 · Reminder 8:00 pm" | "Take pill". After tapping: "Taken at 8:02 pm" with Undo for 5 seconds |
+| Pill break day | "Break day 3 of 7" | "Log flow" |
+| Patch or ring | "Next change Thu, Jun 11" | "Mark changed", on the change day only |
+| Injection, implant, IUD | "Next injection in 41 days", or the replacement date | "Mark done", on the due date only |
+| No method | "Cycle day 14", "Period expected Jun 18–21 · Prediction" | "Log flow" |
+
+- **Log today:** a two-by-two grid of cards: Flow, How I feel, Symptoms, Note. Each shows today's value or "Tap to log".
+- **Detail card:** pills taken, reminder time, when the break or next pack starts. For irregular cycles it shows the length range, last period, and the next period range.
+
+### Week strip and Calendar
+
+A week strip on Today and a month grid in Calendar use the day states above. A legend under the month names each mark. Tapping a day opens the day sheet. Days outside the month are in secondary text colour.
+
+### Day sheet
+
+A sheet with a grab handle and a close button. Sections in order: Flow (None, Spotting, Light, Medium, Heavy, each with an icon and a label), How I feel (chips: Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and Add custom), Fertility and trying to conceive (collapsed: temperature, ovulation test, cervical fluid), Note. A "Save entry" button is fixed at the bottom.
+
+### Chips and buttons
+
+Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. Unselected chips use `tile`. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
+
+### Insights
+
+Cards for cycle and period length (one bar per cycle: filled for period days, track for the rest of the cycle), when symptoms show up (rows with cycle days), and pill timing (on time, late, missed, as counts). Bars use the button colour for the fill and `tile` for the track. The fill meets 3:1 against the card, and every bar also has its numbers as text. No scores, no streaks, no comparisons with other people.
+
+### Welcome and setup
+
+Steps, in order, on the Still tint. Each step has a title, one line of lead text, its controls, and a primary button pinned to the bottom. There is no progress bar and no step count.
+
+1. **Welcome:** "Your data never leaves this phone." with four plain points (no account, no cloud or ads, encrypted on this device, free and open source) and "Get started".
+2. **What do you want to track?** Three selectable rows: Periods and cycle, A contraceptive method, Trying to conceive. At least one is required. A row marks selection with the chip fill, an outline and a check. When Trying to conceive and a method are both chosen, a line says no fertile days are shown while a hormonal method is active.
+3. **About your periods** (when Periods is chosen): when the last period started (month grid, no future dates), how long it usually lasts, how long the cycle usually is, and "My cycles are irregular". Each of the first three has "I'm not sure". For pill users a line says the pack sets the expected bleed.
+4. **Your pill pack** (when a method is chosen): layout presets (21+7, 24+4, 28 with no break), custom active and break days, and "Where are you in this pack?" with two ways to answer: the date she started the pack (month grid, no future dates; an older date rolls forward to the current pack) or today's pill number. A line under the control says what today is: "Today is pill 10 of 21" or "Today is break day 2". Continue stays off until a date is chosen.
+5. **A daily reminder?** (only with the pill): the phone's own time picker (a spinner on iPhone, the system clock dialog on Android, following the phone's 12 or 24-hour setting), "Turn on the reminder" and "No reminder". Notification permission is requested on this step only. The reminder reads "Reminder" and is hidden on the lock screen.
+6. **You're all set** is shown only when no pill is tracked, because the reminder step saves for pill users.
+
+Nothing is saved until the last step. Only the pill is offered as a method until the others are built.
+
+### Settings
+
+Cards for method and schedule, reminders and privacy (daily reminder, lock-screen wording, app lock), life events (Pregnancy, Pregnancy loss, Stopped contraception), and data (import, encrypted export, delete everything). Deleting everything is the only action that asks for confirmation.
+
+### Home-screen widget
+
+The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pill button. It has no chips and no flow controls.
+
+## Motion
+
+- Pressed controls scale to 0.97 on touch-down in 100ms.
+- Marking a dose: the label cross-fades to "Taken at 8:02 pm", the strip fills to include the day, and one soft success haptic fires on the same frame.
+- A phase change cross-fades the tint over 600ms.
+- Sheets track the finger and follow a flick by its speed. They leave the way they came in, and can be grabbed again mid-motion.
+- Nothing loops, bounces for its own sake or moves on its own.
+- With Reduce Motion on, every movement becomes a 150ms fade.
+
+## Accessibility
+
+- WCAG 2.2 AA. Every control has a screen-reader label that names the day and state ("June 4, pill taken").
+- No meaning rests on colour alone.
+- Layouts hold at the largest system text size.
+- Dark mode uses the dark token sets; the screen tint follows the same phase rules.
+
+## Icons and assets
+
+- Icons come from `expo-symbols`: SF Symbols on iOS and Material Symbols on Android, drawn by the system. The app makes no network requests, so no font, icon or image loads from a server.
+- Allo is bundled as static font files registered in `app.json`.
+
+## Do not
+
+- Pink as a default colour, floral or mascot imagery, or gendered copy.
+- Streaks, scores, badges, completion meters or loss framing.
+- A "Prediction" label on a scheduled date.
+- A fertile window or ovulation estimate while a hormonal method is active.
+- Gradients, glow, idle animation or looping motion.
+- Colour as the only difference between two states.
+- Phase names shown as words in the interface.
+- Text on a translucent layer without a solid layer behind it.
+- Network requests of any kind.

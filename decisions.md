@@ -1,0 +1,184 @@
+# Decisions
+
+## 2026-12-14 · Jasmine is a public app for anyone who has periods or uses contraception
+- Decided by: the designer
+- Why: The goal is to help everyone and to solve problems other trackers leave unsolved.
+- Rejected: A private app for one person.
+- Rests on: Designer's instruction, 2026-12-14.
+
+## 2026-12-14 · Pill schedules are fully custom, with presets
+- Decided by: the designer
+- Why: Regimens vary by product and by prescriber (extended, continuous, flexible, progestogen-only); a fixed list leaves people out.
+- Rejected: Preset-only pill types.
+- Rests on: Designer's instruction, 2026-12-14.
+
+## 2026-12-14 · Free with no tiers, ads or paid features
+- Decided by: Claude (default)
+- Why: Paywalls and post-cancellation billing are the top complaints about Flo and Clue; a free tier that later shrinks breaks trust.
+- Rejected: Freemium; one-off purchase.
+- Rests on: [Trustpilot, Flo](https://www.trustpilot.com/review/flo.health?page=7); [Clue App Store reviews](https://apps.apple.com/gb/app/id657189652)
+
+## 2026-12-14 · Bleeds on a scheduled hormonal method are predicted from the method's schedule, not cycle history
+- Decided by: Claude (default)
+- Why: On these methods bleeding is a withdrawal bleed set by the schedule; cycle-averaging produces the reset-on-new-pack errors pill users report.
+- Rejected: Cycle-history averaging for everyone.
+- Rests on: [Fitbit community thread](https://community.fitbit.com/t5/Female-Health-Tracking/Pill-control-changing-my-period-prediction/td-p/2881994); [Epstein et al., CHI 2017](https://homes.cs.washington.edu/~jfogarty/publications/chi2017-menstrualtracking.pdf)
+
+## 2026-12-14 · Off hormones, predictions are a date range from personal variation, starting after 2 logged cycles
+- Decided by: Claude (default)
+- Why: Single-date predictions fail people with irregular cycles and drive anxiety and abandonment.
+- Rejected: Population-average 28-day default before data exists.
+- Rests on: [JMIR mHealth, 2026](https://mhealth.jmir.org/2026/1/e92968/PDF)
+
+## 2026-12-14 · No fertile window on a hormonal method; off hormones it is opt-in and labelled "Estimate — not for contraception"
+- Decided by: Claude (default)
+- Why: Combined methods suppress ovulation; and software giving fertility information for contraception is a US Class II device.
+- Rejected: Always-on fertile window.
+- Rests on: [FDA, 2018](https://www.fda.gov/NewsEvents/Newsroom/PressAnnouncements/ucm616511.htm); [Federal Register, 2019](https://www.federalregister.gov/documents/2019/03/06/2019-04028/medical-devices-obstetrical-and-gynecological-devices-classification-of-the-software-application-for)
+
+## 2026-12-14 · Production Android builds remove the INTERNET permission
+- Decided by: Claude (default)
+- Why: Makes the no-network claim verifiable from the store listing, without trusting the developer.
+- Rejected: A privacy promise alone.
+- Rests on: [Consumer Reports on local storage](https://www.consumerreports.org/health/health-privacy/period-tracker-apps-privacy-a2278134145/)
+
+## 2026-12-14 · Notification text is neutral by default; a discreet icon and name are available
+- Decided by: Claude (default)
+- Why: Local storage does not protect against someone holding the phone; a lock-screen notification naming a pill or period discloses it.
+- Rejected: Descriptive notification text by default.
+- Rests on: [Privacy International](https://privacyinternational.org/long-read/5593/all-eyes-my-period-period-tracking-apps-and-future-privacy-post-roe-world)
+
+## 2026-12-14 · Pregnancy pauses predictions; outcomes are neutral and never delete history
+- Decided by: Claude (default)
+- Why: Trackers keep predicting periods after a loss and lose context after pregnancy mode.
+- Rejected: A pregnancy mode with week-by-week baby content.
+- Rests on: [Apple Community](https://discussions.apple.com/thread/255402108); [University of Michigan](https://si.umich.edu/about-umsi/news/pregnancy-apps-and-online-spaces-fail-support-individuals-grieving-pregnancy-loss)
+
+## 2026-12-14 · Gender-neutral language and no pink or floral default
+- Decided by: Claude (default)
+- Why: Pink, flowery apps embarrass users and gendered imagery excludes trans, nonbinary and intersex people who menstruate.
+- Rejected: Conventional "for women" styling.
+- Rests on: [Washington.edu, 2017](https://washington.edu/news/2017/05/02/period-tracking-apps-failing-users-in-basic-ways-study-finds); [Inclusive Android Apps #6](https://buttondown.com/inclusive-android-apps/archive/inclusive-android-apps-6-the-problem-of-gendered-language-in-period-trackers/)
+
+## 2026-12-14 · Import from Flo, Clue and CSV
+- Decided by: Claude (default)
+- Why: Users cannot leave apps that hold their history; Clue users report no way to export or transfer.
+- Rejected: Jasmine-backup import only.
+- Rests on: [Clue App Store reviews](https://apps.apple.com/gb/app/id657189652)
+
+## 2026-12-14 · Three tabs (Today, Calendar, Insights); Settings behind an icon on Today [superseded 2026-12-20: four tabs]
+- Decided by: Claude (default)
+- Why: Daily use is a few seconds on Today; settings change rarely. Flo users report clutter and settings that are hard to find.
+- Rejected: A fourth Settings tab; a single scrolling home.
+- Rests on: [Trustpilot reviews of Flo](https://uk.trustpilot.com/review/flo.health?page=1)
+
+## 2026-12-14 · App lock on by default in onboarding, biometric with device-PIN fallback, 5-minute timeout
+- Decided by: Claude (default)
+- Why: Health data on a phone others may pick up; the database key alone does not hide the screen.
+- Rejected: Off by default; locking on every background.
+- Rests on: Ethical stance in PRODUCT.md.
+
+## 2026-12-14 · Adherence shown as counts, never streaks or scores
+- Decided by: Claude (default)
+- Why: Streaks turn a missed dose into a loss and invite guilt.
+- Rejected: Streak counter; adherence percentage.
+- Rests on: Intent anti-pattern catalog, Streak Manipulation.
+
+## 2026-12-14 · Late doses state hours late and point to the leaflet; no dosing instructions
+- Decided by: Claude (default)
+- Why: Missed-dose rules differ by product, and the app makes no medical claims.
+- Rejected: Built-in missed-dose instructions.
+- Rests on: Constraints in PRODUCT.md.
+
+## 2026-12-14 · Notification permission is requested at the reminders step only and never re-prompted
+- Decided by: Claude (default)
+- Why: Re-prompting after refusal is Permission Harassment.
+- Rejected: Asking on first launch.
+- Rests on: Intent anti-pattern catalog, Permission Harassment.
+
+## 2026-12-14 · Open source under GPL-3.0
+- Decided by: the designer (open source); Claude (default) for the licence
+- Why: Lets anyone verify that no data leaves the device; GPL-3.0 requires forks to stay open, so a fork cannot quietly add tracking and close the source.
+- Rejected: MIT/Apache-2.0 (allow closed forks); closed source.
+- Rests on: Designer's instruction, 2026-12-14.
+
+## 2026-12-14 · Trying-to-conceive tools ship in the first release
+- Decided by: the designer
+- Why: Fertility tools are commonly paid; free, honest ones are part of solving what other apps don't.
+- Rejected: Deferring to a later release.
+- Rests on: Designer's instruction, 2026-12-14.
+
+## 2026-12-14 · Ovulation is estimated from a sustained temperature rise: 3 valid readings above the previous 6
+- Decided by: Claude (default)
+- Why: The "3 over 6" rule is the common fertility-awareness convention for a temperature shift and is simple to explain.
+- Rejected: Calendar-only estimates; proprietary scoring.
+- Rests on: Fertility-awareness method conventions.
+
+## 2026-12-14 · English only at launch, with all strings externalised
+- Decided by: the designer
+- Why: Ship sooner; externalised strings keep later translation cheap.
+- Rejected: Multiple launch languages.
+- Rests on: Designer's instruction, 2026-12-14.
+
+## 2026-12-14 · Visual direction: "The Tender Cycle" — flat phase colour families that follow the cycle, Headspace-style soft geometry [superseded 2026-12-20]
+- Decided by: the designer
+- Why: Living light felt mechanical; the designer wanted the soothing tenderness of the conventional tracker look with colour that changes through the cycle, following Headspace's patterns.
+- Rejected: Living light (full-screen gradients, too mechanical); Dyed cloth; the conventional pink tracker look (generic).
+- Rests on: Designer's steer, 2026-12-14.
+
+## 2026-12-14 · No idle or looping animation; motion only in response to touch
+- Decided by: Claude (default)
+- Why: Slow looping motion near one cycle per 5 seconds can trigger vestibular discomfort; a perpetual breathing bloom also competes with the task.
+- Rejected: A 6-second breathing bloom.
+- Rests on: Apple accessibility guidance on reduced motion (apple-design skill, §14).
+
+## 2026-12-14 · Allo as the app typeface, static OTFs bundled through expo-font
+- Decided by: the designer (Allo); Claude (default) for static OTFs over the npm WOFF2 files
+- Why: React Native on Android and iOS loads OTF/TTF, not WOFF2; the npm package serves the web build only.
+- Rejected: Figtree; system font for body text. Tab labels now use Allo too; if the native iPhone tab bar ignores a custom font, those labels fall back to the system font.
+- Rests on: [Allo README](https://raw.githubusercontent.com/joshpuckett/allo/main/README.md); release v1.2.5 zip sha256 301c3bb7…eb5a5 matching GitHub's published digest.
+
+## 2026-12-14 · Familiar tracker layout in cycle-phase colours, at the polish of Flo and Apple Health [layout kept; superseded for look 2026-12-20]
+- Decided by: the designer
+- Why: The designer chose the familiar layout people already know from other trackers over the novel directions, keeping the colour that follows the cycle and the no-pink rule.
+- Rejected: Little stitches (cross-stitch hoop); Sticker diary; the pink Flo look; the pack-grid redesign; The Tender Cycle ring and bloom.
+- Rests on: Designer's choice, 2026-12-14.
+
+## 2026-12-20 · Stitch's screens and wording, in phase-tint colours and Allo, with translucent bars on iOS only
+- Decided by: the designer (structure and wording from the Stitch design; recolour and font by the designer's earlier steer); Claude (default) for the details below
+- Why: the Stitch screens cover Welcome, Today, Calendar, the day sheet, Insights, Settings and a widget, and match PRODUCT.md. Its fixed plum palette and Inter font replace the cycle-following colour and Allo the designer chose earlier.
+- Defaults chosen by Claude:
+  - Five existing phase families keep their contrast-checked values, renamed by role (background, card, ink, ink2, button, on-button, chip).
+  - Taken doses are drawn as filled dots in ink, not sage, so no phase colour can match a status.
+  - Pill or ring with no break uses thirds of each 28 days; injection uses thirds of the interval; implant, IUD, pregnancy, after a loss and no history use Still; with no method only Rest (logged period days) and Still appear, so colour cannot read as a fertility signal.
+  - Translucent bars on iOS only; solid bars with an outline on Android. Gradients stay banned; the blurred material is the one exception on iOS.
+  - Four tabs, with Settings as the fourth, replacing three tabs and a Settings icon.
+  - "Prediction" appears only on predicted dates; a scheduled break is not a prediction.
+  - "Tender breasts" in the symptom chips becomes "Chest tenderness".
+  - The widget shows the day, a Private badge and one Take pill button.
+- Rejected: Stitch's plum palette and Inter; translucent bars on Android; The Tender Cycle ring and bloom; the familiar-layout mock's own look.
+- Rests on: Stitch project export of 2026-12-20 (`design/stitch/`); contrast check of all ten tint sets.
+
+## 2026-12-21 · Onboarding asks about periods; predictions start from the reported cycle length
+- Decided by: the designer (onboarding must ask about periods); Claude (default) for the details below
+- Why: the first build jumped straight to pill setup. Choosing "Periods and cycle" must change what Today shows, so the reported last period and usual cycle feed Today from the first day.
+- Defaults chosen by Claude:
+  - Until two cycles are logged, the next period is a range of the reported cycle length ± 2 days (± 5 if irregular), labelled "Prediction". With no reported length there is no prediction. After two logged cycles the range is the shortest to longest of the last six. This replaces "predictions start after 2 logged cycles" for people who gave a usual length.
+  - A reported last period is stored as a period start, not as invented daily flow logs.
+  - The start date of a pack comes from "which pill are you on today?", counted from the first pill.
+  - Only the pill is offered as a method until Today can show the others.
+  - App lock and the late window are left out of onboarding until they do something.
+  - The reminder step schedules a real daily local notification, titled "Reminder", hidden on the lock screen; permission is requested on that step only.
+  - Trying to conceive is stored and explained, but has no tools yet.
+- Rejected: Stitch's reminder time and late-window fields without working behaviour; a native date picker (it needs a new native build).
+- Rests on: designer's feedback after first run, 2026-12-21.
+
+## 2026-12-21 · Pack position by start date or pill number; reminder time uses the system picker
+- Decided by: the designer (a date picker for where she is in the pack, a time picker for the reminder); Claude (default) for the details
+- Why: people remember the day they opened a pack more easily than a pill number, and typing hours and minutes is slower than the picker they already know.
+- Defaults chosen by Claude:
+  - The start date is the first pill of the current pack. A "last pill taken" date is not offered: mid-pack it does not say where she is in the pack.
+  - A start date older than one pack rolls forward to the current pack, because packs follow back to back.
+  - The reminder uses `@react-native-community/datetimepicker` 9.2.1, the version Expo pins for SDK 58. It is a native module, so it needed a new development build.
+- Rejected: a JavaScript time wheel (more code, and it would ignore the phone's 12 or 24-hour setting).
+- Rests on: designer's feedback after first run, 2026-12-21.

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar — Jasmine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.64) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(97, 39, 61, 0.08),
+        0 10px 30px rgba(29, 24, 26, 0.11),
+        0 2px 8px rgba(97, 39, 61, 0.05);
+    }
+    .liquid-glass-active-pill {
+      background: linear-gradient(180deg, rgba(97, 39, 61, 0.14) 0%, rgba(97, 39, 61, 0.09) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 1px 4px rgba(97, 39, 61, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface text-light-on-surface flex flex-col max-w-[390px] mx-auto relative pb-32">
+
+    <!-- Floating Liquid Glass Top Controls -->
+    <header class="sticky top-0 z-30 px-5 pt-4 pb-2 flex items-center justify-between pointer-events-none">
+      <div class="liquid-glass pointer-events-auto inline-flex items-center gap-gutter-sm pl-2 pr-3.5 py-1.5 rounded-full">
+        <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-rounded text-[16px]">spa</span>
+        </span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Jasmine</span>
+      </div>
+      <div class="liquid-glass pointer-events-auto inline-flex items-center gap-gutter-xs text-light-on-surface px-gutter-md py-2 rounded-full">
+        <span class="material-symbols-rounded text-[15px]" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">On-device</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin flex flex-col gap-gutter-lg">
+
+      <!-- Month Navigation Header -->
+      <section aria-label="Month navigation" class="flex items-center justify-between pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">
+          June 2026
+        </h1>
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-icon -->
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Previous month"
+            class="liquid-glass inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-rounded text-[20px]">chevron_left</span>
+          </button>
+          <!-- COMPONENT: button-icon -->
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Next month"
+            class="liquid-glass inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-rounded text-[20px]">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Calendar Card -->
+      <section
+        aria-label="June 2026 calendar"
+        class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_12px_rgba(97,39,61,0.05)] flex flex-col gap-gutter-md"
+      >
+        <!-- Weekday Labels -->
+        <div class="grid grid-cols-7 gap-gutter-xs text-center">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">M</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">T</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">W</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">T</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">F</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">S</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">S</span>
+        </div>
+
+        <!-- Calendar Days Grid (June 1, 2026 is Monday) -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-gutter-xs">
+          <!-- Week 1: Jun 1 - 7 (Active pack days 7-13; Jun 3 unmarked/missed; Jun 4 Today) -->
+          <button type="button" onclick="selectDay(1)" class="day-cell h-11 rounded-full flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="1">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">1</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-label="Pill taken"></span>
+          </button>
+          <button type="button" onclick="selectDay(2)" class="day-cell h-11 rounded-full flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="2">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-label="Pill taken"></span>
+          </button>
+          <button type="button" onclick="selectDay(3)" class="day-cell h-11 rounded-full bg-warning-container/70 border border-warning/25 flex flex-col items-center justify-center gap-0.5 hover:bg-warning-container" data-day="3">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-warning-container">3</span>
+            <span class="w-1.5 h-1.5 rounded-full border border-warning" aria-label="Pill missed or unmarked"></span>
+          </button>
+          <button type="button" onclick="selectDay(4)" class="day-cell h-11 rounded-full bg-light-primary text-light-on-primary shadow-[0_2px_8px_rgba(97,39,61,0.25)] flex flex-col items-center justify-center gap-0.5" data-day="4" aria-current="date">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-primary/80" aria-label="Today"></span>
+          </button>
+          <button type="button" onclick="selectDay(5)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="5">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">5</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(6)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="6">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">6</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(7)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="7">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">7</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+
+          <!-- Week 2: Jun 8 - 14 -->
+          <button type="button" onclick="selectDay(8)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="8">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">8</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(9)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="9">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(10)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="10">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">10</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(11)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="11">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">11</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(12)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="12">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">12</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(13)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="13">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">13</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(14)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="14">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">14</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+
+          <!-- Week 3: Jun 15 (last active) + Jun 16-21 (Break days, expected bleed Jun 18-21) -->
+          <button type="button" onclick="selectDay(15)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="15">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">15</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(16)" class="day-cell h-11 rounded-DEFAULT bg-light-surface-container-low flex flex-col items-center justify-center gap-0.5" data-day="16">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-on-surface-variant">16</span>
+            <span class="w-2 h-0.5 rounded-full bg-light-outline-variant" aria-label="Break day"></span>
+          </button>
+          <button type="button" onclick="selectDay(17)" class="day-cell h-11 rounded-DEFAULT bg-light-surface-container-low flex flex-col items-center justify-center gap-0.5" data-day="17">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-on-surface-variant">17</span>
+            <span class="w-2 h-0.5 rounded-full bg-light-outline-variant" aria-label="Break day"></span>
+          </button>
+          <button type="button" onclick="selectDay(18)" class="day-cell h-11 rounded-DEFAULT bg-flow-tint/70 border border-dashed border-light-secondary flex flex-col items-center justify-center gap-0.5" data-day="18">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-flow-tint">18</span>
+            <span class="w-1.5 h-1.5 rounded-full border border-light-secondary" aria-label="Expected period"></span>
+          </button>
+          <button type="button" onclick="selectDay(19)" class="day-cell h-11 rounded-DEFAULT bg-flow-tint/70 border border-dashed border-light-secondary flex flex-col items-center justify-center gap-0.5" data-day="19">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-flow-tint">19</span>
+            <span class="w-1.5 h-1.5 rounded-full border border-light-secondary" aria-label="Expected period"></span>
+          </button>
+          <button type="button" onclick="selectDay(20)" class="day-cell h-11 rounded-DEFAULT bg-flow-tint/70 border border-dashed border-light-secondary flex flex-col items-center justify-center gap-0.5" data-day="20">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-flow-tint">20</span>
+            <span class="w-1.5 h-1.5 rounded-full border border-light-secondary" aria-label="Expected period"></span>
+          </button>
+          <button type="button" onclick="selectDay(21)" class="day-cell h-11 rounded-DEFAULT bg-flow-tint/70 border border-dashed border-light-secondary flex flex-col items-center justify-center gap-0.5" data-day="21">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-flow-tint">21</span>
+            <span class="w-1.5 h-1.5 rounded-full border border-light-secondary" aria-label="Expected period"></span>
+          </button>
+
+          <!-- Week 4: Jun 22 - 28 -->
+          <button type="button" onclick="selectDay(22)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="22">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">22</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(23)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="23">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">23</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(24)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="24">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">24</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(25)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="25">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">25</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(26)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="26">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">26</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(27)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="27">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">27</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(28)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="28">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">28</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+
+          <!-- Week 5: Jun 29 - 30 + Next Month Jul 1 - 5 -->
+          <button type="button" onclick="selectDay(29)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="29">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">29</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(30)" class="day-cell h-11 rounded-DEFAULT flex flex-col items-center justify-center gap-0.5 hover:bg-light-surface-container-low" data-day="30">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">30</span>
+            <span class="w-1.5 h-1.5"></span>
+          </button>
+          <div class="h-11 flex items-center justify-center text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">1</span>
+          </div>
+          <div class="h-11 flex items-center justify-center text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">2</span>
+          </div>
+          <div class="h-11 flex items-center justify-center text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">3</span>
+          </div>
+          <div class="h-11 flex items-center justify-center text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">4</span>
+          </div>
+          <div class="h-11 flex items-center justify-center text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">5</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/40">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-3 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pill taken</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-3 rounded-full border-2 border-warning shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pill missed</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-3 rounded-sm bg-flow-tint border border-light-secondary shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Logged period</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-3 rounded-sm bg-flow-tint/70 border border-dashed border-light-secondary shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Expected (Prediction)</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm col-span-2">
+            <span class="w-3 h-3 rounded-sm bg-light-surface-container-low border border-light-outline-variant shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Break days (Jun 16–21)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Day Summary Card -->
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant/40 shadow-[0_2px_12px_rgba(97,39,61,0.05)] flex flex-col gap-gutter-md"
+      >
+        <header class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="selected-day-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Thursday, Jun 4</h2>
+            <p id="selected-day-status" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Active pill 10 of 21 · Steady
+            </p>
+          </div>
+          <a
+            href="../log-a-day/LogADay.html"
+            class="inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm rounded-full font-label transition-colors duration-state-change hover:opacity-95"
+          >
+            <span data-design-text-token="label-md" class="font-label text-label-md">Open log</span>
+          </a>
+        </header>
+      </article>
+
+    </main>
+
+    <!-- Floating Liquid Glass Bottom Capsule Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-0 right-0 max-w-[390px] mx-auto px-5 z-30 pointer-events-none">
+      <ul class="liquid-glass pointer-events-auto grid grid-cols-4 p-1.5 rounded-full items-center">
+        <li>
+          <a href="../today/Today.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Today</span>
+          </a>
+        </li>
+        <li>
+          <a href="../calendar/Calendar.html" aria-current="page" class="liquid-glass-active-pill flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-primary">
+            <span class="material-symbols-rounded text-[21px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Calendar</span>
+          </a>
+        </li>
+        <li>
+          <a href="../insights/Insights.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">insights</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-light-on-surface hover:text-light-primary transition-colors">
+            <span class="material-symbols-rounded text-[21px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    const dayDetails = {
+      1: { title: 'Monday, Jun 1', status: 'Active pill 7 of 21 · Taken 8:04 pm' },
+      2: { title: 'Tuesday, Jun 2', status: 'Active pill 8 of 21 · Taken 8:01 pm' },
+      3: { title: 'Wednesday, Jun 3', status: 'Active pill 9 of 21 · Pill not logged yet' },
+      4: { title: 'Thursday, Jun 4', status: 'Active pill 10 of 21 · Steady' },
+      16: { title: 'Tuesday, Jun 16', status: 'Break day 1 of 7 · No pill scheduled' },
+      18: { title: 'Thursday, Jun 18', status: 'Break day 3 of 7 · Expected period (Prediction)' },
+      19: { title: 'Friday, Jun 19', status: 'Break day 4 of 7 · Expected period (Prediction)' },
+      20: { title: 'Saturday, Jun 20', status: 'Break day 5 of 7 · Expected period (Prediction)' },
+      21: { title: 'Sunday, Jun 21', status: 'Break day 6 of 7 · Expected period (Prediction)' },
+    };
+
+    function selectDay(day) {
+      const info = dayDetails[day] || {
+        title: `June ${day}, 2026`,
+        status: day <= 15 ? `Active pill ${day + 6} of 21 · Scheduled` : 'New pill pack · Scheduled',
+      };
+      document.getElementById('selected-day-title').textContent = info.title;
+      document.getElementById('selected-day-status').textContent = info.status;
+    }
+  </script>
+</body>
+</html>

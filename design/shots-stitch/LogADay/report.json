@@ -1,0 +1,28 @@
+[
+  {
+    "file": "page.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "inputZoom",
+        "label": "手机上输入框字号小于 16px（聚焦时 iOS 会自动放大页面）",
+        "count": 1,
+        "examples": [
+          "textarea#day-notes.w-full.rounded-md（15px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（14px 以下的小字和占位文字低于 4.5:1，其他文字低于 3:1，大字低于 2.5:1）",
+        "count": 1,
+        "examples": [
+          "textarea#day-notes.w-full.rounded-md（4.47:1）"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,93 @@
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+/** Calendar dates are stored as local 'YYYY-MM-DD' strings. */
+
+/** One row per day she logs anything. */
+export const dayLogs = sqliteTable('day_logs', {
+  date: text('date').primaryKey(),
+  flow: text('flow', { enum: ['none', 'spotting', 'light', 'medium', 'heavy'] }),
+  note: text('note'),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+/** Built-in and custom symptoms (cramps, migraine, acne, mood...). */
+export const symptoms = sqliteTable('symptoms', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  category: text('category', { enum: ['body', 'mood', 'other'] }).notNull(),
+  builtIn: integer('built_in', { mode: 'boolean' }).notNull().default(false),
+  hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+});
+
+export const daySymptoms = sqliteTable(
+  'day_symptoms',
+  {
+    date: text('date').notNull(),
+    symptomId: integer('symptom_id')
+      .notNull()
+      .references(() => symptoms.id, { onDelete: 'cascade' }),
+    intensity: integer('intensity'),
+  },
+  (t) => [primaryKey({ columns: [t.date, t.symptomId] })],
+);
+
+/**
+ * Contraception history. Switching methods closes one row and opens another,
+ * so predictions know which regime applied when.
+ * For the pill: activeDays/inactiveDays describe the pack (Yasmin 21/7, Yaz 24/4).
+ */
+export const contraception = sqliteTable('contraception', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  method: text('method', { enum: ['none', 'pill', 'patch', 'ring', 'injection', 'implant', 'iud', 'other'] }).notNull(),
+  brand: text('brand'),
+  activeDays: integer('active_days'),
+  inactiveDays: integer('inactive_days'),
+  reminderTime: text('reminder_time'), // 'HH:mm'
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date'),
+});
+
+/** Each pill pack started. Pill day N of a pack = date - startDate. */
+export const pillPacks = sqliteTable('pill_packs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  contraceptionId: integer('contraception_id')
+    .notNull()
+    .references(() => contraception.id),
+  startDate: text('start_date').notNull(),
+});
+
+/** One row per pill taken (or explicitly skipped). */
+export const pillDoses = sqliteTable('pill_doses', {
+  date: text('date').primaryKey(),
+  packId: integer('pack_id')
+    .notNull()
+    .references(() => pillPacks.id, { onDelete: 'cascade' }),
+  status: text('status', { enum: ['taken', 'skipped'] }).notNull(),
+  takenAt: integer('taken_at', { mode: 'timestamp_ms' }),
+});
+
+/** The single settings row (id = 1): what she tracks, what she told us in onboarding. Absent until onboarding is finished. */
+export const profile = sqliteTable('profile', {
+  id: integer('id').primaryKey(),
+  trackPeriods: integer('track_periods', { mode: 'boolean' }).notNull(),
+  trackMethod: integer('track_method', { mode: 'boolean' }).notNull(),
+  tryingToConceive: integer('trying_to_conceive', { mode: 'boolean' }).notNull(),
+  /** Usual cycle length in days, as reported. Null when she is not sure. */
+  cycleLength: integer('cycle_length'),
+  /** Usual bleeding length in days, as reported. Null when she is not sure. */
+  periodLength: integer('period_length'),
+  irregular: integer('irregular', { mode: 'boolean' }).notNull().default(false),
+  /** 'HH:mm' of the daily reminder, or null when there is none. */
+  reminderTime: text('reminder_time'),
+  reminderNotificationId: text('reminder_notification_id'),
+  onboardedAt: integer('onboarded_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+/** One row per period: the day it started. Cycle length is the gap between starts. */
+export const periods = sqliteTable('periods', {
+  startDate: text('start_date').primaryKey(),
+  /** Days of bleeding, once known. */
+  lengthDays: integer('length_days'),
+  /** 'onboarding' for a date she reported, 'logged' for one she logged. */
+  source: text('source', { enum: ['onboarding', 'logged'] }).notNull(),
+});
