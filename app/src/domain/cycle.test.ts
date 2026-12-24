@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cycleDay, cycleLengths, inPeriod, packStartFromDate, packStartFromNumber, periodActionForFlow, periodActionForUnflow, predictNext, validPeriodStart } from './cycle.ts';
+import { classifyGaps, cycleDay, cycleLengths, gapToAsk, inPeriod, packStartFromDate, packStartFromNumber, periodActionForFlow, periodActionForUnflow, predictNext, validPeriodStart } from './cycle.ts';
+import { addDays } from './dates.ts';
 
 test('cycle day counts the start day as day 1', () => {
   assert.equal(cycleDay('2026-05-22', '2026-05-22'), 1);
@@ -90,4 +91,78 @@ test('taking flow back removes or moves the period it created', () => {
   assert.equal(periodActionForUnflow({ ...made, source: 'logged' }, '2026-06-10', 'none', []), null, 'the Period started today button is never undone by a flow change');
   assert.equal(periodActionForUnflow({ ...made, source: 'onboarding' }, '2026-06-10', null, []), null);
   assert.equal(periodActionForUnflow(made, '2026-06-11', 'none', []), null, 'not the start day');
+});
+
+/** Period starts built from cycle lengths, beginning on 1 January. */
+function startsFrom(...lengths: number[]): string[] {
+  const out = ['2026-01-01'];
+  for (const n of lengths) out.push(addDays(out[out.length - 1], n));
+  return out;
+}
+const statuses = (s: string[], reported: number | null, irregular = false, context = {}) => classifyGaps(s, reported, irregular, context).map((g) => g.status);
+
+test('a gap of about two cycles is asked about and kept out of the estimate', () => {
+  const s = startsFrom(28, 29, 56, 28);
+  assert.deepEqual(statuses(s, 28), ['counted', 'counted', 'ask', 'counted']);
+  assert.equal(gapToAsk(classifyGaps(s, 28, false))?.days, 56);
+  const p = predictNext(s, 28, false);
+  assert.equal(p?.from, addDays(s[s.length - 1], 28));
+  assert.equal(p?.to, addDays(s[s.length - 1], 29));
+});
+
+test('two missed logs, and two periods missed in a row', () => {
+  assert.deepEqual(statuses(startsFrom(28, 56, 28, 57, 29), 28), ['counted', 'ask', 'counted', 'ask', 'counted']);
+  assert.deepEqual(statuses(startsFrom(28, 28, 85), 28), ['counted', 'counted', 'ask']);
+});
+
+test('a single long gap is judged against the reported length', () => {
+  const s = startsFrom(56);
+  assert.deepEqual(statuses(s, 28), ['ask']);
+  assert.equal(predictNext(s, 28, false)?.basis, 'reported');
+  assert.deepEqual(statuses(s, null), ['counted'], 'nothing to compare with');
+});
+
+test('two long gaps side by side are both asked about', () => {
+  const s = startsFrom(28, 56, 57);
+  assert.deepEqual(statuses(s, 28), ['counted', 'ask', 'ask']);
+  assert.equal(predictNext(s, 28, false)?.basis, 'reported');
+});
+
+test('with no reported length, one other gap is enough to judge by', () => {
+  assert.deepEqual(statuses(startsFrom(28, 56), null), ['counted', 'ask']);
+});
+
+test('a long pill gap does not hide a missed log elsewhere', () => {
+  const s = startsFrom(28, 56, 120);
+  const pill = [{ from: addDays(s[2], 10), to: addDays(s[2], 100) }];
+  assert.deepEqual(statuses(s, 28, false, { pill }), ['counted', 'ask', 'left-out']);
+});
+
+test('real long and irregular cycles still count', () => {
+  assert.deepEqual(statuses(startsFrom(28, 45, 28), 28), ['counted', 'counted', 'counted']);
+  assert.deepEqual(statuses(startsFrom(28, 70, 28), 28, true), ['counted', 'counted', 'counted']);
+});
+
+test('answers about a gap are respected', () => {
+  const s = startsFrom(28, 29, 56, 28);
+  const later = s[3];
+  assert.deepEqual(statuses(s, 28, false, { answers: { [later]: 'long' } }), ['counted', 'counted', 'counted', 'counted']);
+  assert.equal(predictNext(s, 28, false, { answers: { [later]: 'long' } })?.to, addDays(s[s.length - 1], 56));
+  assert.deepEqual(statuses(s, 28, false, { answers: { [later]: 'left-out' } }), ['counted', 'counted', 'left-out', 'counted']);
+});
+
+test('once a long cycle is confirmed, a shorter long one is not questioned', () => {
+  const s = startsFrom(28, 28, 60, 28, 55);
+  assert.deepEqual(statuses(s, 28, false, { answers: { [s[3]]: 'long' } }), ['counted', 'counted', 'counted', 'counted', 'counted']);
+});
+
+test('a long gap spent on the pill is left out without asking', () => {
+  const s = startsFrom(28, 28, 120, 28);
+  const pill = [{ from: addDays(s[2], 10), to: addDays(s[2], 100) }];
+  assert.deepEqual(statuses(s, 28, false, { pill }), ['counted', 'counted', 'left-out', 'counted']);
+});
+
+test('a long gap older than the last six cycles is not asked about', () => {
+  const s = startsFrom(56, 28, 28, 28, 28, 28, 28);
+  assert.equal(gapToAsk(classifyGaps(s, 28, false)), null);
 });

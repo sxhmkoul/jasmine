@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `reminder_sound` text DEFAULT 'beep' NOT NULL;

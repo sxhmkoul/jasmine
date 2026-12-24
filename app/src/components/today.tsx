@@ -1,13 +1,13 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { SymbolView } from 'expo-symbols';
-import { Platform, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 
-import { addDays, parseYmd } from '@/domain/dates';
 import type { DaySummary } from '@/data/logs';
 import type { PillDay } from '@/domain/pill';
 import { radius, space, type Palette } from '@/theme';
 
-import { Card, Press, PrimaryButton, T, TileButton } from './ui';
+import { RingMark } from './marks';
+import { Card, GhostButton, Press, PrimaryButton, T, TileButton } from './ui';
 
 /** Glass on iOS 26, a solid pill with an outline everywhere else (DESIGN.md, "Surfaces and depth"). */
 function Pill({ p, children }: { p: Palette; children: React.ReactNode }) {
@@ -24,10 +24,10 @@ function Pill({ p, children }: { p: Palette; children: React.ReactNode }) {
 
 export function Header({ p }: { p: Palette }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'space-between', alignItems: 'center' }}>
       <Pill p={p}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-          <SymbolView name={{ ios: 'leaf.fill', android: 'spa', web: 'spa' }} size={16} tintColor={p.onCta} />
+          <RingMark color={p.onCta} size={20} />
         </View>
         <T p={p} v="headline" style={{ fontSize: 18, lineHeight: 24 }}>
           Jasmine
@@ -39,55 +39,6 @@ export function Header({ p }: { p: Palette }) {
           On-device
         </T>
       </Pill>
-    </View>
-  );
-}
-
-const SHORT = { month: 'short', day: 'numeric' } as const;
-
-/** "8–28 Dec", or "29 Dec – 4 Jan" when the range crosses a month. */
-function dateRange(from: string, extraDays: number): string {
-  const a = parseYmd(from);
-  const b = parseYmd(addDays(from, extraDays));
-  if (extraDays <= 0) return a.toLocaleDateString([], SHORT);
-  return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.toLocaleDateString([], SHORT)}` : `${a.toLocaleDateString([], SHORT)} – ${b.toLocaleDateString([], SHORT)}`;
-}
-
-/** Segments in proportion to the schedule, filled up to today. A pack longer than 42 days, or with no break, is one bar. */
-export function PackStrip({ p, day, activeDays, breakDays }: { p: Palette; day: Extract<PillDay, { kind: 'active' | 'break' }>; activeDays: number; breakDays: number }) {
-  const total = activeDays + breakDays;
-  const split = breakDays > 0 && total <= 42;
-  const bar = (fraction: number, flex: number) => (
-    <View style={{ flex, height: 8, borderRadius: 4, backgroundColor: p.tile, overflow: 'hidden' }}>
-      <View style={{ width: `${Math.max(0, Math.min(1, fraction)) * 100}%`, height: 8, backgroundColor: p.cta }} />
-    </View>
-  );
-  const label = split
-    ? [`Pills · ${dateRange(day.packStart, activeDays - 1)}`, `Break · ${dateRange(addDays(day.packStart, activeDays), breakDays - 1)}`]
-    : [`Day ${day.packDay} of ${total}`, ''];
-  return (
-    <View
-      accessible
-      accessibilityLabel={`Day ${day.packDay} of ${total} in this pack`}
-      style={{ gap: space.xxs }}>
-      <View style={{ flexDirection: 'row', gap: space.xxs }}>
-        {split ? (
-          <>
-            {bar(day.kind === 'active' ? day.packDay / activeDays : 1, activeDays)}
-            {bar(day.kind === 'break' ? day.dayInPhase / breakDays : 0, breakDays)}
-          </>
-        ) : (
-          bar(day.packDay / total, 1)
-        )}
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <T p={p} v="caption" c="ink2">
-          {label[0]}
-        </T>
-        <T p={p} v="caption" c="ink2">
-          {label[1]}
-        </T>
-      </View>
     </View>
   );
 }
@@ -114,12 +65,13 @@ export function QuestionCard({ p, weekday, dateLabel, onYes, onNo }: { p: Palett
   );
 }
 
-export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, onTake, onUndo, onLogFlow }: {
+export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, undoVisible, onTake, onUndo, onLogFlow }: {
   p: Palette;
   day: PillDay;
   activeDays: number;
   breakDays: number;
   takenAt: Date | null | undefined;
+  skipped: boolean;
   undoVisible: boolean;
   onTake: () => void;
   onUndo: () => void;
@@ -152,8 +104,8 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, 
       </View>
       {taken ? (
         <View style={{ flexDirection: 'row', gap: space.xs, alignItems: 'center' }} accessibilityLiveRegion="polite">
-          <View style={{ flex: 1, height: 52, borderRadius: radius.full, backgroundColor: p.chip, borderWidth: 1.5, borderColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-            <T p={p} v="label">{time ? `Taken at ${time}` : 'Marked as taken'}</T>
+          <View style={{ flex: 1, minHeight: 52, borderRadius: 26, padding: space.xs, backgroundColor: p.chip, borderWidth: 1.5, borderColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
+            <T p={p} v="label" style={{ textAlign: 'center' }}>{time ? `Taken at ${time}` : 'Marked as taken'}</T>
           </View>
           {undoVisible ? (
             <View style={{ width: 96 }}>
@@ -161,6 +113,14 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, 
             </View>
           ) : null}
         </View>
+      ) : skipped ? (
+        <>
+          <View style={{ flexDirection: 'row', gap: space.xs, alignItems: 'center' }}>
+            <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2.5, borderColor: p.signal }} />
+            <T p={p} v="label">Marked as skipped</T>
+          </View>
+          <GhostButton p={p} label="I took it" onPress={onTake} />
+        </>
       ) : (
         <PrimaryButton p={p} label="Take pill" onPress={onTake} />
       )}
@@ -170,12 +130,12 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, undoVisible, 
 
 export function DetailRow({ p, label, value, onEdit }: { p: Palette; label: string; value: string; onEdit?: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.xs, minHeight: 44 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, justifyContent: 'space-between', alignItems: 'center', paddingVertical: space.xs, minHeight: 44 }}>
       <T p={p} v="callout" c="ink2">{label}</T>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <T p={p} v="label">{value}</T>
+      <View style={{ flexDirection: 'row', flexShrink: 1, marginStart: 'auto', alignItems: 'center', gap: space.xs }}>
+        <T p={p} v="label" style={{ flexShrink: 1 }}>{value}</T>
         {onEdit ? (
-          <Press onPress={onEdit} accessibilityLabel={`Edit ${label.toLowerCase()}`} style={{ minHeight: 44, minWidth: 56, paddingHorizontal: space.sm, borderRadius: radius.full, backgroundColor: p.tile, alignItems: 'center', justifyContent: 'center' }}>
+          <Press onPress={onEdit} accessibilityLabel={`Edit ${label.toLowerCase()}`} style={{ minHeight: 44, minWidth: 56, paddingHorizontal: space.sm, borderRadius: radius.full, backgroundColor: p.tile, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
             <T p={p} v="label">Edit</T>
           </Press>
         ) : null}
@@ -188,6 +148,7 @@ const FLOW_LABEL = { none: 'None', spotting: 'Spotting', light: 'Light', medium:
 
 /** "Log today": four cards that open the day sheet, each showing today's value or "Tap to log". */
 export function LogGrid({ p, summary, periodDay, onOpen }: { p: Palette; summary: DaySummary; periodDay: number | null; onOpen: () => void }) {
+  const { fontScale } = useWindowDimensions();
   const cells = [
     { title: 'Flow', value: summary.flow ? FLOW_LABEL[summary.flow] : periodDay !== null ? `Period day ${periodDay} · add flow` : null },
     { title: 'How I feel', value: summary.moods.join(', ') || null },
@@ -203,12 +164,31 @@ export function LogGrid({ p, summary, periodDay, onOpen }: { p: Palette; summary
             key={c.title}
             onPress={onOpen}
             accessibilityLabel={`${c.title}: ${c.value ?? 'not logged'}`}
-            style={{ flexBasis: '47%', flexGrow: 1, minHeight: 88, borderRadius: radius.card, padding: space.md, backgroundColor: p.card, gap: space.xxs }}>
+            style={{ flexBasis: fontScale > 1.4 ? '100%' : '47%', flexGrow: 1, minHeight: 88, borderRadius: radius.card, padding: space.md, backgroundColor: p.card, gap: space.xxs }}>
             <T p={p} v="label">{c.title}</T>
             <T p={p} v="callout" c="ink2" numberOfLines={2}>{c.value ?? 'Tap to log'}</T>
           </Press>
         ))}
       </View>
     </View>
+  );
+}
+
+/** Asked when two period starts are far enough apart that one was probably not logged. */
+export function GapCard({ p, from, to, days, onAdd, onLong, onLeaveOut }: { p: Palette; from: string; to: string; days: number; onAdd: () => void; onLong: () => void; onLeaveOut: () => void }) {
+  return (
+    <Card p={p} style={{ gap: space.sm }}>
+      <View style={{ gap: space.xxs }}>
+        <T p={p} v="bodyStrong">Did you miss logging a period?</T>
+        <T p={p} v="callout" c="ink2">
+          {from} to {to} is {days} days, much longer than your usual cycle. It is left out of the estimate until you answer.
+        </T>
+      </View>
+      <PrimaryButton p={p} label="Yes, add it" onPress={onAdd} />
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <TileButton p={p} label="No, long cycle" accessibilityLabel="No, it was one long cycle" onPress={onLong} />
+        <TileButton p={p} label="Leave it out" accessibilityLabel="Leave this gap out of the estimate" onPress={onLeaveOut} />
+      </View>
+    </Card>
   );
 }

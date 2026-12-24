@@ -3,6 +3,7 @@ import { and, eq, gt, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { getDoses } from '@/data/pill';
 import { dayLogs, daySymptoms, periods, symptoms } from '@/db/schema';
+import { forgetGapAfter } from '@/data/profile';
 import { periodActionForFlow, periodActionForUnflow, type Flow } from '@/domain/cycle';
 import { addDays } from '@/domain/dates';
 
@@ -86,9 +87,13 @@ export async function saveDayLog(db: Db, date: string, log: DayLog): Promise<voi
     const undo = periodActionForUnflow(here ?? null, date, log.flow, later.map((x) => x.date));
     if (undo?.type === 'remove') {
       await tx.delete(periods).where(eq(periods.startDate, date));
+      await forgetGapAfter(tx, date);
     } else if (undo?.type === 'move') {
       const [taken] = await tx.select().from(periods).where(eq(periods.startDate, undo.to)).limit(1);
-      if (taken) await tx.delete(periods).where(eq(periods.startDate, date));
+      if (taken) {
+        await tx.delete(periods).where(eq(periods.startDate, date));
+        await forgetGapAfter(tx, date);
+      }
       else await tx.update(periods).set({ startDate: undo.to, lengthDays: undo.lengthDays }).where(eq(periods.startDate, date));
     }
     if (empty) return;
@@ -97,6 +102,7 @@ export async function saveDayLog(db: Db, date: string, log: DayLog): Promise<voi
     const action = periodActionForFlow(all, date, log.flow);
     if (action?.type === 'start') {
       await tx.insert(periods).values({ startDate: date, lengthDays: null, source: 'flow' }).onConflictDoNothing();
+      await forgetGapAfter(tx, date);
     } else if (action?.type === 'extend') {
       await tx.update(periods).set({ lengthDays: action.lengthDays }).where(eq(periods.startDate, action.startDate));
     } else if (action?.type === 'earlier') {
@@ -118,6 +124,15 @@ export async function addCustomSymptom(db: Db, rawName: string): Promise<number 
   return row.id;
 }
 
+
+/** Every symptom and mood logged since a date, one row per day it was logged. */
+export async function getSymptomDays(db: Db, from: string): Promise<{ name: string; date: string }[]> {
+  return db
+    .select({ name: symptoms.name, date: daySymptoms.date })
+    .from(daySymptoms)
+    .innerJoin(symptoms, eq(daySymptoms.symptomId, symptoms.id))
+    .where(gte(daySymptoms.date, from));
+}
 
 /** Doses and bleeding-flow days between two dates, for the calendar. */
 export async function getCalendarData(db: Db, from: string, to: string) {

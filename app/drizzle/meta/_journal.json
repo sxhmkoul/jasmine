@@ -22,6 +22,20 @@
       "when": 1797848475084,
       "tag": "0002_common_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798039102930,
+      "tag": "0003_short_the_watchers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798051178947,
+      "tag": "0004_round_franklin_storm",
+      "breakpoints": true
     }
   ]
 }

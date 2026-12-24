@@ -1,8 +1,9 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, gt } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { openPill } from '@/data/pill';
 import { periods, profile } from '@/db/schema';
+import type { GapAnswer } from '@/domain/cycle';
 import type { PillSchedule } from '@/domain/pill';
 
 export type Profile = typeof profile.$inferSelect;
@@ -22,7 +23,6 @@ export type OnboardingAnswers = {
   lastPeriodStart: string | null;
   pill: PillSchedule | null;
   reminderTime: string | null;
-  reminderNotificationId: string | null;
 };
 
 /** Saves everything onboarding collected in one transaction, so a half-finished setup leaves nothing behind. */
@@ -38,7 +38,6 @@ export async function saveOnboarding(db: Db, a: OnboardingAnswers): Promise<void
       periodLength: a.periodLength,
       irregular: a.irregular,
       reminderTime: a.reminderTime,
-      reminderNotificationId: a.reminderNotificationId,
       onboardedAt: new Date(),
     });
     if (a.lastPeriodStart) {
@@ -51,23 +50,36 @@ export async function saveOnboarding(db: Db, a: OnboardingAnswers): Promise<void
   });
 }
 
-/** Period starts, oldest first. */
-export async function getPeriodStarts(db: Db): Promise<string[]> {
-  const rows = await db.select({ startDate: periods.startDate }).from(periods).orderBy(periods.startDate);
-  return rows.map((r) => r.startDate);
-}
-
 export async function getLatestPeriod(db: Db) {
   const rows = await db.select().from(periods).orderBy(desc(periods.startDate)).limit(1);
   return rows[0] ?? null;
 }
 
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** When a period is added or removed, the next one's gap changes, so what was said about the old gap no longer applies. */
+export async function forgetGapAfter(tx: Db | Tx, date: string): Promise<void> {
+  const [next] = await tx.select({ startDate: periods.startDate }).from(periods).where(gt(periods.startDate, date)).orderBy(asc(periods.startDate)).limit(1);
+  if (next) await tx.update(periods).set({ gapAnswer: null }).where(eq(periods.startDate, next.startDate));
+}
+
 export async function startPeriod(db: Db, date: string, lengthDays: number | null): Promise<void> {
-  await db.insert(periods).values({ startDate: date, lengthDays, source: 'logged' }).onConflictDoNothing();
+  await db.transaction(async (tx) => {
+    await tx.insert(periods).values({ startDate: date, lengthDays, source: 'logged' }).onConflictDoNothing();
+    await forgetGapAfter(tx, date);
+  });
 }
 
 export async function undoPeriod(db: Db, date: string): Promise<void> {
-  await db.delete(periods).where(eq(periods.startDate, date));
+  await db.transaction(async (tx) => {
+    await tx.delete(periods).where(eq(periods.startDate, date));
+    await forgetGapAfter(tx, date);
+  });
+}
+
+/** Saves (or clears, with null) the answer about the gap before the period starting on `date`. */
+export async function setGapAnswer(db: Db, date: string, answer: GapAnswer | null): Promise<void> {
+  await db.update(periods).set({ gapAnswer: answer }).where(eq(periods.startDate, date));
 }
 
 /** Every period, oldest first. */

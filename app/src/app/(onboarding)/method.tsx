@@ -7,7 +7,7 @@ import { Card, PrimaryButton, Press, Stepper, T } from '@/components/ui';
 import { diffDays, toYmd } from '@/domain/dates';
 import { packStartFromDate, packStartFromNumber } from '@/domain/cycle';
 import { useOnboarding } from '@/onboarding';
-import { radius, space, usePalette } from '@/theme';
+import { space, usePalette } from '@/theme';
 import { View } from 'react-native';
 
 export default function Method() {
@@ -30,7 +30,7 @@ export default function Method() {
       onPress={() => a.set({ packMode: key })}
       accessibilityRole="radio"
       accessibilityState={{ selected: a.packMode === key }}
-      style={{ flex: 1, minHeight: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: a.packMode === key ? p.chip : p.tile, borderWidth: 1.5, borderColor: a.packMode === key ? p.cta : 'transparent' }}>
+      style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingVertical: space.xs, paddingHorizontal: space.sm, backgroundColor: a.packMode === key ? p.chip : p.card, borderWidth: a.packMode === key ? 1.5 : 1, borderColor: a.packMode === key ? p.cta : p.line }}>
       <T p={p} v="label" style={{ textAlign: 'center' }}>{label}</T>
     </Press>
   );

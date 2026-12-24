@@ -1,0 +1,1 @@
+ALTER TABLE `periods` ADD `gap_answer` text;

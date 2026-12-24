@@ -39,11 +39,22 @@ async function openEncrypted(): Promise<SQLiteDatabase> {
   return sqlite;
 }
 
-export async function openDb() {
+async function open() {
   const sqlite = await openEncrypted();
   const db = drizzle(sqlite, { schema });
   await migrate(db, migrations);
   return db;
 }
 
-export type Db = Awaited<ReturnType<typeof openDb>>;
+export type Db = Awaited<ReturnType<typeof open>>;
+
+let opened: Promise<Db> | null = null;
+
+/** Opens the database once and shares it, because the reminder's Done button can need it while the app is opening. */
+export function openDb(): Promise<Db> {
+  opened ??= open().catch((e) => {
+    opened = null;
+    throw e;
+  });
+  return opened;
+}

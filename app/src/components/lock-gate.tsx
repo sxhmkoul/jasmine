@@ -1,11 +1,18 @@
 import * as LocalAuthentication from 'expo-local-authentication';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, View } from 'react-native';
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState, Keyboard, Platform, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 
 import { useProfile } from '@/db/provider';
 import { space, usePalette } from '@/theme';
 
 import { PrimaryButton, T } from './ui';
+
+/**
+ * iOS presents sheets above the app's root view, so a cover inside that view would leave an open sheet readable.
+ * There the cover goes in an overlay on the window itself. Android draws sheets inside the root view.
+ */
+const Cover = Platform.OS === 'ios' ? FullWindowOverlay : Fragment;
 
 /** The app locks again after this long in the background. */
 const RELOCK_AFTER_MS = 5 * 60 * 1000;
@@ -43,7 +50,10 @@ export function LockGate({ children }: { children: ReactNode }) {
       if (prompting.current) return;
       if (state === 'background') leftAt.current = Date.now();
       else if (state === 'active' && leftAt.current !== null) {
-        if (Date.now() - leftAt.current >= RELOCK_AFTER_MS) setLocked(true);
+        if (Date.now() - leftAt.current >= RELOCK_AFTER_MS) {
+          Keyboard.dismiss();
+          setLocked(true);
+        }
         leftAt.current = null;
       }
     });
@@ -61,13 +71,15 @@ export function LockGate({ children }: { children: ReactNode }) {
         {children}
       </View>
       {covered ? (
-        <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: p.bg, alignItems: 'center', justifyContent: 'center', padding: space.screen, gap: space.md }}>
-          <T p={p} v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>Jasmine is locked</T>
-          {failed ? <T p={p} v="body" c="ink2" style={{ textAlign: 'center' }}>That did not work. Try again.</T> : null}
-          <View style={{ width: '100%', maxWidth: 320 }}>
-            <PrimaryButton p={p} label="Unlock" onPress={() => void unlock()} />
+        <Cover>
+          <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: p.bg, alignItems: 'center', justifyContent: 'center', padding: space.screen, gap: space.md }}>
+            <T p={p} v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>Jasmine is locked</T>
+            {failed ? <T p={p} v="body" c="ink2" style={{ textAlign: 'center' }}>That did not work. Try again.</T> : null}
+            <View style={{ width: '100%', maxWidth: 320 }}>
+              <PrimaryButton p={p} label="Unlock" onPress={() => void unlock()} />
+            </View>
           </View>
-        </View>
+        </Cover>
       ) : null}
     </View>
   );

@@ -6,6 +6,7 @@ import { PackLayout } from '@/components/pack-layout';
 import { Step } from '@/components/step';
 import { GhostButton, PrimaryButton, T } from '@/components/ui';
 import { startPill } from '@/data/pill';
+import { syncReminder } from '@/data/reminder';
 import { useDb } from '@/db/provider';
 import { packStartFromDate } from '@/domain/cycle';
 import { diffDays, toYmd } from '@/domain/dates';
@@ -28,6 +29,7 @@ export default function StartPill() {
   async function save() {
     if (!start) return;
     await startPill(db, { startDate: start, activeDays: active, breakDays: brk });
+    await syncReminder(db);
     router.back();
   }
 

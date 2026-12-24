@@ -3,7 +3,7 @@ name: Jasmine
 description: A calm, private cycle companion. The screen tint follows the person's place in their schedule or cycle; day states are drawn by shape.
 colors:
   card: "#FFFFFF"
-  tile: "#F4F2F1"
+  tile: "#F7F1EA"
   renew-bg: "#EAF4EE"
   renew-ink: "#1F3A2C"
   renew-ink2: "#4A6556"
@@ -17,6 +17,8 @@ colors:
   renew-cta-dark: "#9BD3AE"
   renew-on-cta-dark: "#0B1410"
   renew-chip-dark: "#1F3328"
+  renew-line: "#778D81"
+  renew-line-dark: "#627369"
   glow-bg: "#FFF2E2"
   glow-ink: "#3A2614"
   glow-ink2: "#6B513D"
@@ -30,6 +32,8 @@ colors:
   glow-cta-dark: "#F4B26C"
   glow-on-cta-dark: "#1D1208"
   glow-chip-dark: "#3A2A1C"
+  glow-line: "#9A8572"
+  glow-line-dark: "#7A6D61"
   settle-bg: "#F0ECFA"
   settle-ink: "#29234A"
   settle-ink2: "#575078"
@@ -43,6 +47,8 @@ colors:
   settle-cta-dark: "#C2B7F0"
   settle-on-cta-dark: "#0F0C1A"
   settle-chip-dark: "#2A2442"
+  settle-line: "#8680A0"
+  settle-line-dark: "#6D6880"
   rest-bg: "#FBECE8"
   rest-ink: "#3B2420"
   rest-ink2: "#6B4A43"
@@ -56,19 +62,23 @@ colors:
   rest-cta-dark: "#F0A898"
   rest-on-cta-dark: "#160B0A"
   rest-chip-dark: "#3A2421"
-  still-bg: "#F2F1EF"
-  still-ink: "#2E2C29"
-  still-ink2: "#5B5751"
-  still-cta: "#4A4640"
+  rest-line: "#9B7F79"
+  rest-line-dark: "#7B6763"
+  still-bg: "#F9F3EA"
+  still-ink: "#33291F"
+  still-ink2: "#63564A"
+  still-cta: "#64493A"
   still-on-cta: "#FFFFFF"
-  still-chip: "#E3E0DB"
-  still-bg-dark: "#151515"
-  still-card-dark: "#1F1E1D"
-  still-ink-dark: "#F2F1EF"
-  still-ink2-dark: "#C2BEB8"
-  still-cta-dark: "#D8D4CE"
-  still-on-cta-dark: "#0E0E0E"
-  still-chip-dark: "#2A2927"
+  still-chip: "#EDDFCD"
+  still-bg-dark: "#17130F"
+  still-card-dark: "#231D17"
+  still-ink-dark: "#F8F1E7"
+  still-ink2-dark: "#CDC1B2"
+  still-cta-dark: "#E6D0B8"
+  still-on-cta-dark: "#1A130C"
+  still-chip-dark: "#362C22"
+  still-line: "#90857A"
+  still-line-dark: "#746C62"
   bleed: "#B5432F"
   bleed-dark: "#F08A78"
   signal: "#8A4100"
@@ -76,6 +86,12 @@ colors:
   danger: "#A3221A"
   danger-dark: "#FF9A8F"
 typography:
+  display:
+    fontFamily: "Allo"
+    fontSize: "52px"
+    fontWeight: 800
+    lineHeight: "56px"
+    letterSpacing: "-1.5px"
   title:
     fontFamily: "Allo"
     fontSize: "34px"
@@ -175,9 +191,10 @@ Five tint families, each with a light and a dark set: Renew, Glow, Settle, Rest 
 | Primary button and filled progress | `{phase}-cta` | `{phase}-cta-dark` |
 | Text on the primary button | `{phase}-on-cta` | `{phase}-on-cta-dark` |
 | Selected chip, icon backing | `{phase}-chip` | `{phase}-chip-dark` |
-| Unselected chip, quick-log tile, progress track | `tile` | `{phase}-bg-dark` |
+| Fill of small buttons and tiles on a card | `tile` | `{phase}-bg-dark` |
+| Outline of unselected chips and small buttons, switch track when off | `{phase}-line` | `{phase}-line-dark` |
 
-Contrast, checked in all ten sets (five phases, light and dark): primary text 7:1 or more on background, card and chip; secondary text 4.5:1 or more on background, card and chip; button text 4.5:1 or more; button, filled progress and bleed marks 3:1 or more against background, card and chip; secondary text 4.5:1 or more on `tile`; signal text 4.5:1 or more on card and background.
+Contrast, checked in all ten sets (five phases, light and dark): primary text 7:1 or more on background, card and chip; secondary text 4.5:1 or more on background, card and chip; button text 4.5:1 or more; button, filled progress and bleed marks 3:1 or more against background, card and chip; secondary text 4.5:1 or more on `tile`; `line` 3:1 or more against background, card and `tile` (`tile` itself is almost the same colour as the page, so it never marks a control on its own); signal text 4.5:1 or more on card and background.
 
 ### Which phase applies
 
@@ -220,11 +237,12 @@ Every state has its own shape. Colour is secondary.
 
 ## Typography
 
-Allo, bundled in the app, for every string including tab labels. Numbers use tabular figures. Letter spacing tightens as size grows and stays near zero for body text. Text scales with the system text size and layouts hold at the largest setting. No label sits above a heading.
+Allo, bundled in the app, for every string including tab labels. Numbers use tabular figures. Letter spacing tightens as size grows and stays near zero for body text. Text scales with the system text size and layouts hold at the largest setting: buttons grow, rows wrap and the Log today cards stack. Only "Day 10" and the dates in a month grid stop at 1.4 times. No label sits above a heading.
 
 | Style | Size / line | Weight | Use |
 |---|---|---|---|
-| title | 34 / 40 | 800 | Screen titles, "Day 10 of your pill pack" |
+| display | 52 / 56 | 800 | "Day 10" inside the ring on Today |
+| title | 34 / 40 | 800 | Screen titles |
 | headline | 22 / 28 | 700 | Card titles |
 | body | 17 / 24 | 400 | Reading text |
 | body-strong | 17 / 24 | 600 | Emphasis in body |
@@ -252,16 +270,16 @@ On iPhone the native tab bar may ignore a custom font. If it does, its labels us
 
 ### Today
 
-The Today screen has, from the top: header, date, title, subtitle, progress strip, an optional question, the dose card, "Log today", and a detail card.
+The Today screen has, from the top: header, the day ring, an optional question, the dose card, "Log today", and a detail card.
 
-- **Title and subtitle:** "Day 10 of your pill pack", then "Break starts in 11 days". The subtitle for a scheduled date has no "Prediction". For a predicted period it reads "Period expected Jun 18–21 · Prediction".
-- **Progress strip:** segments proportional to the schedule, filled up to today. A schedule with a break shows an active segment and a short break segment. A schedule with no break is one segment. A pack of more than 42 days is one bar without ticks.
+- **Day ring:** one bead per day of the pack or cycle, clockwise from the top, like a dial pill pack. The words sit inside: the date, "Day 10", "of your pill pack", then "Break starts in 11 days". Beads use the day states: a filled dot for a pill taken, a hollow `signal` ring for one missed, a dash for a break day, a droplet for bleeding and a dashed droplet for the expected period. A day with nothing to say is a small dot. Each bead keeps the tint of its own day, so a pack shows Renew, Glow, Settle and Rest around the ring. Today's bead is larger: an open ring while a pill is due, filled with a check once taken. It shows position, never a score, and never fertile days. A pack of more than 42 days has one bead per week. Above 1.2 times text size the words move above a smaller ring. With no estimate, or before a pack starts, there is no ring and the same words are a title.
+- **Subtitle:** it for a scheduled date has no "Prediction". For a predicted period it reads "Period expected Jun 18–21 · Prediction".
 - **Question:** if yesterday's dose is unmarked, a white card above the dose card shows a hollow `signal` ring, "Did you take Wednesday's pill?", the date, and Yes and No buttons on `tile`. Answering removes it.
 - **Dose card by method:**
 
 | Method | Card | Button |
 |---|---|---|
-| Daily pill | "Today's pill", "Active pill 10 of 21 · Reminder 8:00 pm" | "Take pill". After tapping: "Taken at 8:02 pm" with Undo for 5 seconds |
+| Daily pill | "Today's pill", "Active pill 10 of 21 · Reminder 8:00 pm" | "Take pill". After tapping: "Taken at 8:02 pm" with Undo for 5 seconds. If the day was marked skipped: a hollow `signal` ring, "Marked as skipped" and an outlined "I took it" button; Undo then returns it to skipped |
 | Pill break day | "Break day 3 of 7" | "Log flow" |
 | Patch or ring | "Next change Thu, Jun 11" | "Mark changed", on the change day only |
 | Injection, implant, IUD | "Next injection in 41 days", or the replacement date | "Mark done", on the due date only |
@@ -274,23 +292,27 @@ The Today screen has, from the top: header, date, title, subtitle, progress stri
 
 A week strip on Today and a month grid in Calendar use the day states above. A legend under the month names each mark. Tapping a day opens the day sheet. Days outside the month are in secondary text colour.
 
+### Missed-period question
+
+On Today, for periods without a pill, a card appears when two period starts are much further apart than usual: "Did you miss logging a period?", the two dates and the number of days, and a line saying the gap is left out of the estimate until answered. Three answers: "Yes, add it" (a modal with a month calendar), "No, long cycle" and "Leave it out". The last two show "Saved." with Undo for 5 seconds. One gap is asked about at a time, newest first.
+
 ### Calendar
 
-Title, then a white card holding the month (Monday first, previous and next buttons, a live title) and a legend under it. Each day shows its date and up to two marks: a pill mark (taken dot, missed ring, break dash) and a bleed mark (filled droplet for logged bleeding, dashed droplet for expected bleeding). Today is the date in a filled circle. A pill day with no record is missed once the day has passed, and shows nothing today or later. A day is logged bleeding when it is inside a period or has light, medium or heavy flow. Expected bleeding comes from the cycle prediction and is not shown on a pill schedule, where the break is the expected bleed. Tapping a past or current day opens the day sheet for it; future days cannot be tapped. The tint is the same as Today's.
+Title, then a white card holding the month (Monday first, previous and next buttons, a live title) and a legend under it. Each day shows its date and up to two marks: a pill mark (taken dot, missed ring, break dash) and a bleed mark (filled droplet for logged bleeding, dashed droplet for expected bleeding). Today is the date in a filled circle. A pill day with no record is missed once the day has passed, but only from the first recorded pill on; earlier days are blank, because they were never tracked. A day is logged bleeding when it is inside a period or has light, medium or heavy flow. Expected bleeding comes from the cycle prediction and is not shown on a pill schedule, where the break is the expected bleed. Tapping a past or current day opens the day sheet for it; future days cannot be tapped. The tint is the same as Today's.
 
 ### Day sheet
 
-A full-screen modal on the Still tint, titled with the day ("Today") and the full date. Sections in order: Pill (Taken or Skipped, only on an active pill day, so earlier days in a pack can be filled in), Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
+A full-screen modal in today's tint, titled with the day ("Today") and the full date. Sections in order: Pill (Taken or Skipped, only on an active pill day, so earlier days in a pack can be filled in), Period (only on the day a period started: "Remove this period", which asks once, keeps the day's flow, symptoms and note, and closes the sheet), Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
 
 On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
 
 ### Chips and buttons
 
-Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. Unselected chips use `tile`. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
+Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. Unselected chips use the card colour with a 1px `line` outline. Small buttons (Yes, No, Undo, Edit, Try it) use `tile` with the same outline. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
 
 ### Insights
 
-Cards for cycle and period length (one bar per cycle: filled for period days, track for the rest of the cycle), when symptoms show up (rows with cycle days), and pill timing (on time, late, missed, as counts). Bars use the button colour for the fill and `tile` for the track. The fill meets 3:1 against the card, and every bar also has its numbers as text. No scores, no streaks, no comparisons with other people.
+In today's tint. On the pill the first card is **Pills by pack**: taken and missed for the last four packs, as text, from the first recorded pill on. **Cycle length** has one bar per cycle, newest first, up to six: `bleed` for period days, then the chip colour with a `line` outline for the rest. A gap that is not counted in the estimate has a dashed outline and says "not counted", and cycles that overlap time on the pill are left out. **Symptoms and moods** lists what was logged at least twice in the last 6 months, with a dot on each day of the cycle or pack; a larger dot means more than once on that day. Every row has its numbers as text. A card with nothing to show says what to log. Late pills are not counted yet. No scores, no streaks, no comparisons with other people.
 
 ### Welcome and setup
 
@@ -309,7 +331,9 @@ Nothing is saved until the last step. Only the pill is offered as a method until
 
 Cards on the phase tint, in order: Pill (with a pill: layout and pack start date, each with an Edit button, and Stop the pill; without one: Set up the pill), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". Layout, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
 
-App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app and the content is hidden from screen readers.
+App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app, including any open sheet, and the content is hidden from screen readers.
+
+The reminder screen has the on/off switch and time, then Sound (Watch beep, Phone's sound, and "Try it", which shows the reminder once). On Android, a "Ring on time" card with an Allow button appears until the phone's "Alarms & reminders" permission is given. With a pill, the reminder has one button, "Done": it marks the pill for the day the reminder rang and clears the reminder. On Android the app stays closed; on iPhone the button opens it. On a break day Done only clears the reminder. The reminder says only "Reminder" and stays off the lock screen whatever sound is chosen.
 
 Stopping the pill and deleting everything are the only actions that ask for confirmation. Delete everything removes every log, the pill schedule and the reminder, rewrites the database file so deleted rows are gone from it, and returns the app to setup.
 
@@ -322,7 +346,7 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 ## Motion
 
 - Pressed controls scale to 0.97 on touch-down in 100ms.
-- Marking a dose: the label cross-fades to "Taken at 8:02 pm", the strip fills to include the day, and one soft success haptic fires on the same frame.
+- Marking a dose: the label cross-fades to "Taken at 8:02 pm", today's bead fills over 300ms, and one soft success haptic fires on the same frame.
 - A phase change cross-fades the tint over 600ms.
 - Sheets track the finger and follow a flick by its speed. They leave the way they came in, and can be grabbed again mid-motion.
 - Nothing loops, bounces for its own sake or moves on its own.
@@ -337,6 +361,7 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 
 ## Icons and assets
 
+- The app's mark is a ring of beads in the four phase tints, with one larger bead, on the warm neutral. It says nothing about periods, so it is discreet on a home screen. `app/scripts/make-icon.mjs` draws the app icon (light, dark and tinted on iOS; adaptive and themed on Android), the splash image, and the plain white notification icon. The header uses the same ring in one colour.
 - Icons come from `expo-symbols`: SF Symbols on iOS and Material Symbols on Android, drawn by the system. The app makes no network requests, so no font, icon or image loads from a server.
 - Allo is bundled as static font files registered in `app.json`.
 

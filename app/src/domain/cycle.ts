@@ -20,9 +20,64 @@ export function cycleLengths(starts: readonly string[]): number[] {
   return out;
 }
 
+/** What the person said about a long gap between two period starts. */
+export type GapAnswer = 'long' | 'left-out';
+
+export type GapContext = {
+  /** Keyed by the later period's start date. */
+  answers?: Readonly<Record<string, GapAnswer | null | undefined>>;
+  /** Stretches of time on the pill, when no natural cycle is expected. */
+  pill?: readonly { from: string; to: string }[];
+};
+
+export type Gap = { from: string; to: string; days: number; status: 'counted' | 'ask' | 'left-out' };
+
+/** A gap this many times the usual cycle probably hides a period that was not logged. */
+const LONG_GAP = 1.7;
+
+/** The middle value, or the lower of the two middle ones, so a second long gap cannot drag the usual length up. */
+function lowerMedian(values: readonly number[]): number {
+  const v = [...values].sort((a, b) => a - b);
+  return v[Math.floor((v.length - 1) / 2)];
+}
+
+/**
+ * Sorts every gap between starts into cycles that count towards the estimate, gaps to ask about, and gaps left out.
+ * "Usual" is the median of the other gaps when there are two or more, otherwise the person's reported length,
+ * or failing that the one other gap.
+ * Irregular cycles are never questioned, and neither is a gap no longer than one already confirmed as a real cycle.
+ * A long gap that overlaps time on the pill is left out without asking.
+ */
+export function classifyGaps(starts: readonly string[], reportedLength: number | null, irregular: boolean, context: GapContext = {}): Gap[] {
+  const answers = context.answers ?? {};
+  const gaps = cycleLengths(starts).map((days, i) => ({ from: starts[i], to: starts[i + 1], days }));
+  const confirmed = Math.max(0, ...gaps.filter((g) => answers[g.to] === 'long').map((g) => g.days));
+  return gaps.map((g) => {
+    const answer = answers[g.to];
+    if (answer === 'long') return { ...g, status: 'counted' };
+    if (answer === 'left-out') return { ...g, status: 'left-out' };
+    const others = gaps.filter((o) => o.to !== g.to && answers[o.to] !== 'left-out').map((o) => o.days);
+    const usual = others.length >= 2 ? lowerMedian(others) : (reportedLength ?? others[0] ?? null);
+    if (irregular || usual === null || g.days <= confirmed || g.days < usual * LONG_GAP) return { ...g, status: 'counted' };
+    const onPill = (context.pill ?? []).some((r) => r.from < g.to && r.to > g.from);
+    return { ...g, status: onPill ? 'left-out' : 'ask' };
+  });
+}
+
+/** The newest unanswered long gap that is still recent enough to matter: within the last six counted cycles. */
+export function gapToAsk(gaps: readonly Gap[]): Gap | null {
+  let counted = 0;
+  for (let i = gaps.length - 1; i >= 0 && counted < 6; i--) {
+    if (gaps[i].status === 'ask') return gaps[i];
+    if (gaps[i].status === 'counted') counted++;
+  }
+  return null;
+}
+
 /**
  * Next period as a range, never one date.
  * Two or more completed cycles: the shortest to longest of the last six, widened to at least ±1 day.
+ * Gaps that look like a missed log, or were left out, are not cycles (see classifyGaps).
  * Fewer: the person's own usual length ± 2 days (± 5 if they said their cycles are irregular).
  * No usual length and no history: no prediction.
  */
@@ -30,10 +85,14 @@ export function predictNext(
   starts: readonly string[],
   reportedLength: number | null,
   irregular: boolean,
+  context: GapContext = {},
 ): Prediction | null {
   if (starts.length === 0) return null;
   const last = starts[starts.length - 1];
-  const lengths = cycleLengths(starts).slice(-6);
+  const lengths = classifyGaps(starts, reportedLength, irregular, context)
+    .filter((g) => g.status === 'counted')
+    .map((g) => g.days)
+    .slice(-6);
   if (lengths.length >= 2) {
     let lo = Math.min(...lengths);
     let hi = Math.max(...lengths);

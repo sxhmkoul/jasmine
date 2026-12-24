@@ -2,7 +2,7 @@
 
 export type Palette = {
   bg: string; card: string; tile: string; ink: string; ink2: string;
-  cta: string; onCta: string; chip: string; bleed: string; signal: string; danger: string;
+  cta: string; onCta: string; chip: string; line: string; bleed: string; signal: string; danger: string;
 };
 
 export const palettes = {
@@ -10,12 +10,13 @@ export const palettes = {
     "light": {
       "bg": "#EAF4EE",
       "card": "#FFFFFF",
-      "tile": "#F4F2F1",
+      "tile": "#F7F1EA",
       "ink": "#1F3A2C",
       "ink2": "#4A6556",
       "cta": "#2F6B4A",
       "onCta": "#FFFFFF",
       "chip": "#D3EADB",
+      "line": "#778D81",
       "bleed": "#B5432F",
       "signal": "#8A4100",
       "danger": "#A3221A"
@@ -29,6 +30,7 @@ export const palettes = {
       "cta": "#9BD3AE",
       "onCta": "#0B1410",
       "chip": "#1F3328",
+      "line": "#627369",
       "bleed": "#F08A78",
       "signal": "#FFC38A",
       "danger": "#FF9A8F"
@@ -38,12 +40,13 @@ export const palettes = {
     "light": {
       "bg": "#FFF2E2",
       "card": "#FFFFFF",
-      "tile": "#F4F2F1",
+      "tile": "#F7F1EA",
       "ink": "#3A2614",
       "ink2": "#6B513D",
       "cta": "#8A4E12",
       "onCta": "#FFFFFF",
       "chip": "#FADDB9",
+      "line": "#9A8572",
       "bleed": "#B5432F",
       "signal": "#8A4100",
       "danger": "#A3221A"
@@ -57,6 +60,7 @@ export const palettes = {
       "cta": "#F4B26C",
       "onCta": "#1D1208",
       "chip": "#3A2A1C",
+      "line": "#7A6D61",
       "bleed": "#F08A78",
       "signal": "#FFC38A",
       "danger": "#FF9A8F"
@@ -66,12 +70,13 @@ export const palettes = {
     "light": {
       "bg": "#F0ECFA",
       "card": "#FFFFFF",
-      "tile": "#F4F2F1",
+      "tile": "#F7F1EA",
       "ink": "#29234A",
       "ink2": "#575078",
       "cta": "#4E3F95",
       "onCta": "#FFFFFF",
       "chip": "#DED7F5",
+      "line": "#8680A0",
       "bleed": "#B5432F",
       "signal": "#8A4100",
       "danger": "#A3221A"
@@ -85,6 +90,7 @@ export const palettes = {
       "cta": "#C2B7F0",
       "onCta": "#0F0C1A",
       "chip": "#2A2442",
+      "line": "#6D6880",
       "bleed": "#F08A78",
       "signal": "#FFC38A",
       "danger": "#FF9A8F"
@@ -94,12 +100,13 @@ export const palettes = {
     "light": {
       "bg": "#FBECE8",
       "card": "#FFFFFF",
-      "tile": "#F4F2F1",
+      "tile": "#F7F1EA",
       "ink": "#3B2420",
       "ink2": "#6B4A43",
       "cta": "#8E3B2C",
       "onCta": "#FFFFFF",
       "chip": "#F5D3CB",
+      "line": "#9B7F79",
       "bleed": "#B5432F",
       "signal": "#8A4100",
       "danger": "#A3221A"
@@ -113,6 +120,7 @@ export const palettes = {
       "cta": "#F0A898",
       "onCta": "#160B0A",
       "chip": "#3A2421",
+      "line": "#7B6763",
       "bleed": "#F08A78",
       "signal": "#FFC38A",
       "danger": "#FF9A8F"
@@ -120,27 +128,29 @@ export const palettes = {
   },
   "still": {
     "light": {
-      "bg": "#F2F1EF",
+      "bg": "#F9F3EA",
       "card": "#FFFFFF",
-      "tile": "#F4F2F1",
-      "ink": "#2E2C29",
-      "ink2": "#5B5751",
-      "cta": "#4A4640",
+      "tile": "#F7F1EA",
+      "ink": "#33291F",
+      "ink2": "#63564A",
+      "cta": "#64493A",
       "onCta": "#FFFFFF",
-      "chip": "#E3E0DB",
+      "chip": "#EDDFCD",
+      "line": "#90857A",
       "bleed": "#B5432F",
       "signal": "#8A4100",
       "danger": "#A3221A"
     },
     "dark": {
-      "bg": "#151515",
-      "card": "#1F1E1D",
-      "tile": "#151515",
-      "ink": "#F2F1EF",
-      "ink2": "#C2BEB8",
-      "cta": "#D8D4CE",
-      "onCta": "#0E0E0E",
-      "chip": "#2A2927",
+      "bg": "#17130F",
+      "card": "#231D17",
+      "tile": "#17130F",
+      "ink": "#F8F1E7",
+      "ink2": "#CDC1B2",
+      "cta": "#E6D0B8",
+      "onCta": "#1A130C",
+      "chip": "#362C22",
+      "line": "#746C62",
       "bleed": "#F08A78",
       "signal": "#FFC38A",
       "danger": "#FF9A8F"

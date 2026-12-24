@@ -224,3 +224,65 @@
   - Deleting everything rewrites the database file (checkpoint and VACUUM) so deleted rows are gone from it.
   - The Gradle memory settings are on every EAS profile, so a release build does not run out of memory like the first two development builds.
 - Rests on: the security and performance audit, and the Settings section of DESIGN.md.
+
+## 2026-12-23 · A very long gap between periods is asked about, not averaged in
+- Decided by: the designer (ask about it); Claude (default) for the cut-off and the answers
+- Why: one unlogged period turns two cycles into one of double length, and the estimated range stays useless for months.
+- Defaults chosen by Claude:
+  - A gap is questioned at 1.7 times the usual cycle or more. Usual is the middle value of the other gaps (the lower one when there are two middle values), or the reported length when there are fewer than two, or the single other gap when there is no reported length.
+  - It is left out of the estimate until answered. Answers: add the missed period, it was one long cycle, or leave it out (covers not remembering, pregnancy and loss without asking why).
+  - No question for irregular cycles, for a gap no longer than one already confirmed, or for a gap that overlaps time on the pill (that one is left out).
+  - An added period must be at least 10 days from the starts on either side.
+  - A period can be removed from the day sheet on the day it started, so a wrong guess does not stay in the estimate.
+- Rejected: a fixed range of accepted cycle lengths, which would throw away true long cycles.
+- Rests on: the designer's "Yes please", 2026-12-23.
+
+## 2026-12-24 · The reminder rings like a digital watch and can mark the pill
+- Decided by: the designer (watch beep, marking the pill from the reminder); Claude (default) for the details
+- Why: a distinct sound is recognised without reading the phone, and marking from the reminder saves opening the app.
+- Defaults chosen by Claude:
+  - The beep is synthesised by `app/scripts/make-beep.mjs` (4096 Hz, double beep each second, about 7 seconds). It is not a recording, and the app does not use a watch brand's name.
+  - The beep is the default, for existing reminders too. The phone's own sound is the alternative. It uses the notification volume, so silent mode and Do Not Disturb are respected.
+  - The button says "Done", so it does not name the pill.
+  - Exact timing is asked for with Android's "Alarms & reminders" permission. Alarm-clock delivery is not used, because Android then shows the next alarm on the lock screen.
+  - The reminder still rings every day, including break days and days already marked.
+- Rejected: playing the sound as an alarm that ignores silent mode.
+- Rests on: the designer's request, 2026-12-24.
+
+## 2026-12-24 · Siri comes with the first iPhone build; no Google Assistant or Gemini for now
+- Decided by: Claude (default)
+- Why: Google's page says App Actions are deprecated and accept no new integrations (https://developer.android.com/develop/devices/assistant/overview). The replacement, AppFunctions, is experimental, needs Android 16, and reaches Gemini only through a developer preview (https://developer.android.com/ai/appfunctions). Siri works through `expo-app-intents` (0.5.x), whose intents are written in Swift and need an iPhone build to test.
+- Rejected: adding Swift code now with no iPhone build to compile or test it.
+- Rests on: the pages above, read 2026-12-24.
+
+## 2026-12-24 · The neutral is a warm cream, and controls have a visible outline
+- Decided by: the designer (a warmer neutral); Claude (default) for the values
+- Why: the grey neutral read as clinical, and some controls were hard to tell from the page.
+- Defaults chosen by Claude:
+  - Screens with no pill, setup and the lock screen use the cream. The day sheet uses today's tint.
+  - Every tint has an outline colour of at least 3:1 against the page and the card, used on chips, small buttons and switches.
+- Rests on: the designer's answers, 2026-12-24.
+
+## 2026-12-24 · Today opens with a ring of days
+- Decided by: the designer (a cycle or pack circle); Claude (default) for the form
+- Why: the thin progress strip did not show which days were taken or missed, and nothing on the screen led.
+- Defaults chosen by Claude:
+  - One bead per day like a dial pill pack, one per week for packs over 42 days. Without a pill it runs to the last expected day of the next period, and gives way to plain text when there is no estimate or it passes 60 days.
+  - It shows position and records only. There is no percentage, and no fertile days are marked.
+  - A pill day before the first recorded pill is blank, not missed, on the ring, in the Calendar and in Insights. Setting up in the middle of a pack used to show the earlier days as missed.
+- Rejected: a filling progress ring, because it reads as a score.
+- Rests on: the designer's answer, 2026-12-24.
+
+## 2026-12-24 · Insights counts and dates, and does not judge
+- Decided by: the designer (build a first version); Claude (default) for the content
+- Defaults chosen by Claude:
+  - Up to six cycles, four packs, and six symptoms or moods logged at least twice in the last six months.
+  - Cycles that overlap time on the pill are left out, and gaps the estimate ignores are labelled "not counted".
+  - No averages against other people, scores or streaks.
+- Rests on: the designer's answer, 2026-12-24.
+
+## 2026-12-24 · The app icon is the ring, drawn by a script
+- Decided by: Claude (default)
+- Why: it matches Today and does not show what the app is for.
+- Rejected: a jasmine flower or a droplet. The design has no floral imagery, and a droplet gives the subject away.
+- Rests on: DESIGN.md.

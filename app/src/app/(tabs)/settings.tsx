@@ -2,19 +2,20 @@ import Constants from 'expo-constants';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, Switch, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DetailRow } from '@/components/today';
-import { Card, Press, PrimaryButton, T } from '@/components/ui';
+import { Card, GhostButton, PrimaryButton, T, Toggle } from '@/components/ui';
 import { getActivePill, stopPill, type ActivePill } from '@/data/pill';
+import { syncReminder } from '@/data/reminder';
 import { deleteEverything, setAppLock } from '@/data/settings';
 import { useDb, useProfile } from '@/db/provider';
 import { parseYmd, toYmd } from '@/domain/dates';
 import { packStartFor } from '@/domain/pill';
 import { resetOnboarding } from '@/onboarding';
-import { radius, space, usePalette } from '@/theme';
+import { space, usePalette } from '@/theme';
 import { useTint } from '@/use-tint';
 
 const SHORT = { month: 'short', day: 'numeric' } as const;
@@ -57,7 +58,7 @@ export default function Settings() {
       {
         text: 'Stop the pill',
         onPress: () => {
-          if (pill) void stopPill(db, pill, toYmd(new Date())).then(() => setPill(null));
+          if (pill) void stopPill(db, pill, toYmd(new Date())).then(() => { setPill(null); return syncReminder(db); });
         },
       },
     ]);
@@ -99,9 +100,7 @@ export default function Settings() {
               <>
               <DetailRow p={p} label="Layout" value={`${pill.schedule.activeDays} active · ${pill.schedule.breakDays} off`} onEdit={() => router.push('/edit-layout')} />
               {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} /> : null}
-                <Press onPress={confirmStop} accessibilityLabel="Stop the pill" style={{ height: 52, borderRadius: radius.full, borderWidth: 1.5, borderColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-                  <T p={p} v="label">Stop the pill</T>
-                </Press>
+                <GhostButton p={p} label="Stop the pill" onPress={confirmStop} />
               </>
             ) : (
               <>
@@ -123,7 +122,7 @@ export default function Settings() {
                 <T p={p} v="bodyStrong">App lock</T>
                 <T p={p} v="callout" c="ink2">Ask for your fingerprint, face or phone PIN. Locks again after 5 minutes away.</T>
               </View>
-              <Switch value={profile?.appLock === true} onValueChange={(v) => void toggleLock(v)} trackColor={{ true: p.cta, false: p.tile }} accessibilityLabel="App lock" />
+              <Toggle p={p} label="App lock" value={profile?.appLock === true} onChange={(v) => void toggleLock(v)} />
             </View>
             {lockMessage ? <T p={p} v="callout" c="ink2" accessibilityLiveRegion="polite">{lockMessage}</T> : null}
             <T p={p} v="callout" c="ink2">Everything stays on this phone. There is no account, no cloud and no tracking.</T>
@@ -131,9 +130,7 @@ export default function Settings() {
 
           <Card p={p} style={{ gap: space.sm }}>
             <T p={p} v="headline">Your data</T>
-            <Press onPress={confirmDelete} accessibilityLabel="Delete everything" style={{ height: 52, borderRadius: radius.full, borderWidth: 1.5, borderColor: p.danger, alignItems: 'center', justifyContent: 'center' }}>
-              <T p={p} v="label" style={{ color: p.danger }}>Delete everything</T>
-            </Press>
+            <GhostButton p={p} label="Delete everything" tone="danger" onPress={confirmDelete} />
           </Card>
 
           <T p={p} v="caption" c="ink2" style={{ textAlign: 'center' }}>Jasmine {Constants.expoConfig?.version ?? ''} · Open source</T>

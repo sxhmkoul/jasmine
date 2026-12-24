@@ -1,7 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Platform, View } from 'react-native';
 
-import { radius, space, type Palette } from '@/theme';
+import { space, type Palette } from '@/theme';
 
 import { Press, T } from './ui';
 
@@ -59,7 +59,7 @@ export function TimeField({ p, value, onChange }: { p: Palette; value: TimeOfDay
             onValueChange: (_, d) => onChange({ hour: d.getHours(), minute: d.getMinutes() }),
           })
         }
-        style={{ height: 52, paddingHorizontal: space.lg, borderRadius: radius.full, backgroundColor: p.tile, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ minHeight: 52, paddingVertical: space.sm, paddingHorizontal: space.lg, borderRadius: 26, backgroundColor: p.tile, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
         <T p={p} v="label">Change time</T>
       </Press>
     </View>

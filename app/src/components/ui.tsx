@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Pressable, Text as RNText, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
+import { Pressable, Switch, Text as RNText, useColorScheme, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import type { Palette } from '@/theme';
@@ -33,14 +33,17 @@ export function Press({ style, onPress, haptic, ...rest }: PressableProps & { st
   );
 }
 
+/** 52px high at normal text size, and taller when large text wraps. */
+const button: ViewStyle = { minHeight: 52, borderRadius: 26, paddingVertical: space.sm, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center' };
+
 export function PrimaryButton({ p, label, onPress, disabled }: { p: Palette; label: string; onPress: () => void; disabled?: boolean }) {
   return (
     <Press
       onPress={onPress}
       disabled={disabled}
       accessibilityLabel={label}
-      style={{ height: 52, borderRadius: radius.full, backgroundColor: p.cta, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
-      <T p={p} v="label" c="onCta">
+      style={{ ...button, backgroundColor: p.cta, opacity: disabled ? 0.5 : 1 }}>
+      <T p={p} v="label" c="onCta" style={{ textAlign: 'center' }}>
         {label}
       </T>
     </Press>
@@ -52,8 +55,8 @@ export function TileButton({ p, label, onPress, accessibilityLabel }: { p: Palet
     <Press
       onPress={onPress}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={{ flex: 1, minHeight: 44, borderRadius: radius.full, backgroundColor: p.tile, alignItems: 'center', justifyContent: 'center' }}>
-      <T p={p} v="label">
+      style={{ flex: 1, minHeight: 44, borderRadius: 22, paddingVertical: space.xs, paddingHorizontal: space.sm, backgroundColor: p.tile, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
+      <T p={p} v="label" style={{ textAlign: 'center' }}>
         {label}
       </T>
     </Press>
@@ -71,7 +74,7 @@ export function Stepper({ p, label, value, unit, min, max, step = 1, onChange, d
     </Press>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: disabled ? 0.5 : 1 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, alignItems: 'center', justifyContent: 'space-between', opacity: disabled ? 0.5 : 1 }}>
       <T p={p} v="body" style={{ flexShrink: 1 }}>{label}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         {btn('−', -step, value <= min, `Less: ${label}`)}
@@ -102,12 +105,19 @@ export function Choice({ p, label, detail, selected, onPress, disabled }: { p: P
   );
 }
 
-export function GhostButton({ p, label, onPress }: { p: Palette; label: string; onPress: () => void }) {
+export function GhostButton({ p, label, onPress, tone = 'cta' }: { p: Palette; label: string; onPress: () => void; tone?: 'cta' | 'danger' }) {
   return (
-    <Press onPress={onPress} accessibilityLabel={label} style={{ height: 52, borderRadius: radius.full, borderWidth: 1.5, borderColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-      <T p={p} v="label">{label}</T>
+    <Press onPress={onPress} accessibilityLabel={label} style={{ ...button, borderWidth: 1.5, borderColor: p[tone] }}>
+      <T p={p} v="label" c={tone === 'danger' ? 'danger' : 'ink'} style={{ textAlign: 'center' }}>{label}</T>
     </Press>
   );
+}
+
+/** An on/off switch. Off, the track uses the outline colour so it can be seen on a card. */
+export function Toggle({ p, label, value, onChange }: { p: Palette; label: string; value: boolean; onChange: (on: boolean) => void }) {
+  // Off, the knob is the lightest colour of the theme, so it stands out from the track in dark mode too.
+  const off = useColorScheme() === 'dark' ? p.ink : p.card;
+  return <Switch value={value} onValueChange={onChange} trackColor={{ true: p.cta, false: p.line }} ios_backgroundColor={p.line} thumbColor={value ? p.onCta : off} accessibilityLabel={label} />;
 }
 
 /** A selectable chip. Selected: chip fill, outline in the button colour and a check mark, never colour alone. */
@@ -118,7 +128,7 @@ export function Chip({ p, label, selected, onPress, icon, role = 'checkbox' }: {
       accessibilityRole={role}
       accessibilityState={role === 'radio' ? { selected } : { checked: selected }}
       accessibilityLabel={label}
-      style={{ minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.full, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? p.chip : p.tile, borderWidth: 1.5, borderColor: selected ? p.cta : 'transparent' }}>
+      style={{ minHeight: 44, paddingVertical: space.xs, paddingHorizontal: space.md, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: selected ? p.chip : p.card, borderWidth: selected ? 1.5 : 1, borderColor: selected ? p.cta : p.line }}>
       {icon}
       <T p={p} v="label">{label}</T>
       {selected ? <T p={p} v="caption" style={{ fontWeight: '800' }}>✓</T> : null}

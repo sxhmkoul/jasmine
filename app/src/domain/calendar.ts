@@ -1,5 +1,6 @@
 import { diffDays } from './dates.ts';
 import { pillDay, type PillSchedule } from './pill.ts';
+import { isMissed } from './ring.ts';
 
 export type DoseMark = 'taken' | 'missed' | 'break' | null;
 export type BleedMark = 'logged' | 'expected' | null;
@@ -17,6 +18,8 @@ export type CalendarContext = {
   prediction: { from: string; to: string } | null;
   /** Used for a period with no length of its own. */
   defaultPeriodLength: number;
+  /** The first recorded pill, or null if there is none. Earlier days were never tracked, so they are not missed. */
+  trackedFrom?: string | null;
 };
 
 /**
@@ -33,7 +36,7 @@ export function dayMarks(date: string, c: CalendarContext): DayMarks {
       const rec = c.doses.get(date);
       if (rec === 'taken') dose = 'taken';
       else if (rec === 'skipped') dose = 'missed';
-      else if (date < c.today) dose = 'missed';
+      else if (c.trackedFrom === undefined ? date < c.today : isMissed(date, c.today, c.trackedFrom)) dose = 'missed';
     }
   }
 

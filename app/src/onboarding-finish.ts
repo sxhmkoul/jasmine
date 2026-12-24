@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
 
 import { saveOnboarding } from '@/data/profile';
+import { syncReminder } from '@/data/reminder';
 import { useDb, useProfile } from '@/db/provider';
 import { toYmd } from '@/domain/dates';
 import { packStartFromDate, packStartFromNumber } from '@/domain/cycle';
-import { scheduleDailyReminder } from '@/notifications';
+import { askToNotify } from '@/notifications';
 
 import { useOnboarding } from './onboarding';
 
@@ -17,12 +18,7 @@ export function useFinish() {
     async (reminder: { hour: number; minute: number } | null): Promise<{ reminderDenied: boolean }> => {
       const a = useOnboarding.getState();
       const today = toYmd(new Date());
-      let notificationId: string | null = null;
-      let reminderDenied = false;
-      if (reminder) {
-        notificationId = await scheduleDailyReminder(reminder.hour, reminder.minute);
-        reminderDenied = notificationId === null;
-      }
+      const reminderDenied = reminder !== null && !(await askToNotify());
       const length = a.activeDays + a.breakDays;
       const startDate = !a.trackMethod
         ? null
@@ -38,9 +34,9 @@ export function useFinish() {
         irregular: a.trackPeriods && a.irregular,
         lastPeriodStart: a.trackPeriods ? a.lastPeriodStart : null,
         pill: a.trackMethod && startDate ? { startDate, activeDays: a.activeDays, breakDays: a.breakDays } : null,
-        reminderTime: reminder && notificationId ? `${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}` : null,
-        reminderNotificationId: notificationId,
+        reminderTime: reminder && !reminderDenied ? `${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}` : null,
       });
+      await syncReminder(db);
       await reloadProfile();
       return { reminderDenied };
     },

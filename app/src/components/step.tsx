@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { Phase } from '@/domain/pill';
 import { space, usePalette } from '@/theme';
 
 import { T } from './ui';
 
 /** One onboarding step: title, optional lead, scrolling content, and buttons pinned to the bottom. */
-export function Step({ title, lead, children, footer }: { title: string; lead?: string; children?: ReactNode; footer: (p: ReturnType<typeof usePalette>) => ReactNode }) {
-  const p = usePalette('still');
+export function Step({ title, lead, tint = 'still', children, footer }: { title: string; lead?: string; tint?: Phase; children?: ReactNode; footer: (p: ReturnType<typeof usePalette>) => ReactNode }) {
+  const p = usePalette(tint);
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <SafeAreaView style={{ flex: 1 }}>

@@ -31,6 +31,7 @@ export function allo(weight: Weight): TextStyle {
 }
 
 export const type = {
+  display: { ...allo(800), fontSize: 52, lineHeight: 56, letterSpacing: -1.5 },
   title: { ...allo(800), fontSize: 34, lineHeight: 40, letterSpacing: -0.75 },
   headline: { ...allo(700), fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
   body: { ...allo(400), fontSize: 17, lineHeight: 24 },

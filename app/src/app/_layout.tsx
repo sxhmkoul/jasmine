@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { LockGate } from '@/components/lock-gate';
+import { ReminderSync } from '@/components/reminder-sync';
 import { DbProvider, useProfile } from '@/db/provider';
 
 void SplashScreen.preventAutoHideAsync();
@@ -18,6 +19,7 @@ function Routes() {
         <Stack.Screen name="day" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-layout" options={{ presentation: 'modal' }} />
         <Stack.Screen name="start-pill" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="add-period" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-reminder" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
@@ -31,6 +33,7 @@ export default function RootLayout() {
   return (
     <DbProvider>
       <StatusBar style="auto" />
+      <ReminderSync />
       <LockGate>
         <Routes />
       </LockGate>

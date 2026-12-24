@@ -1,16 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Alert, TextInput, View } from 'react-native';
 
 import { Step } from '@/components/step';
 import { Chip, GhostButton, PrimaryButton, T } from '@/components/ui';
 import { addCustomSymptom, getDayLog, getSymptoms, saveDayLog, type Symptom } from '@/data/logs';
 import { getActivePill, getDoses, markDose, undoDose, type ActivePill } from '@/data/pill';
-import { useDb } from '@/db/provider';
+import { getPeriods, undoPeriod } from '@/data/profile';
+import { useDb, useProfile } from '@/db/provider';
 import type { Flow } from '@/domain/cycle';
 import { parseYmd, toYmd } from '@/domain/dates';
-import { pillDay } from '@/domain/pill';
+import { todayPhase } from '@/domain/phase';
+import { pillDay, type Phase } from '@/domain/pill';
 import { radius, space, type, usePalette, type Palette } from '@/theme';
 
 const FLOWS: { key: Flow; label: string; size: number; symbol: SymbolViewProps['name'] }[] = [
@@ -32,11 +34,13 @@ function Section({ p, title, children }: { p: Palette; title: string; children: 
   );
 }
 
-/** The day sheet: flow, how she feels, symptoms and a note for one day. Today only, for now. */
+/** The day sheet: flow, how she feels, symptoms and a note for one day, past or present. */
 export default function DaySheet() {
   const db = useDb();
   const router = useRouter();
-  const p = usePalette('still');
+  const { profile } = useProfile();
+  const [tint, setTint] = useState<Phase>('still');
+  const p = usePalette(tint);
   const params = useLocalSearchParams<{ date?: string }>();
   const today = toYmd(new Date());
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
@@ -50,10 +54,14 @@ export default function DaySheet() {
   const [dose, setDose] = useState<'taken' | 'skipped' | null>(null);
   const [doseBefore, setDoseBefore] = useState<'taken' | 'skipped' | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [startsPeriod, setStartsPeriod] = useState(false);
 
   useEffect(() => {
     void (async () => {
-      const [list, log, active, doses] = await Promise.all([getSymptoms(db), getDayLog(db, date), getActivePill(db), getDoses(db, date, date)]);
+      const [list, log, active, doses, periodList] = await Promise.all([getSymptoms(db), getDayLog(db, date), getActivePill(db), getDoses(db, date, date), getPeriods(db)]);
+      const last = periodList.at(-1);
+      setTint(todayPhase({ schedule: active?.schedule ?? null, lastPeriodStart: last?.startDate ?? null, periodLength: last?.lengthDays ?? profile?.periodLength ?? null, today: toYmd(new Date()) }));
+      setStartsPeriod(periodList.some((x) => x.startDate === date));
       setPill(active);
       setDose(doses[0]?.status ?? null);
       setDoseBefore(doses[0]?.status ?? null);
@@ -63,7 +71,7 @@ export default function DaySheet() {
       setNote(log.note);
       setLoaded(true);
     })();
-  }, [db, date]);
+  }, [db, date, profile?.periodLength]);
 
   const toggle = (id: number) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
@@ -78,10 +86,17 @@ export default function DaySheet() {
   async function save() {
     await saveDayLog(db, date, { flow, note, symptomIds: picked });
     if (pill && dose !== doseBefore) {
-      await undoDose(db, date);
-      if (dose) await markDose(db, pill, date, dose, dose === 'taken' && date === today ? new Date() : null);
+      if (dose) await markDose(db, pill, date, dose, date === today ? new Date() : null);
+      else await undoDose(db, date);
     }
     router.back();
+  }
+
+  function confirmRemovePeriod() {
+    Alert.alert('Remove this period?', 'Jasmine forgets that a period started on this day. Flow, symptoms and notes you logged are kept.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => void undoPeriod(db, date).then(() => router.back()) },
+    ]);
   }
 
   if (!loaded) return null;
@@ -93,6 +108,7 @@ export default function DaySheet() {
   return (
     <Step
       title={heading}
+      tint={tint}
       lead={parseYmd(date).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
       footer={() => (
         <>
@@ -106,6 +122,13 @@ export default function DaySheet() {
             <Chip p={p} role="radio" label="Taken" selected={dose === 'taken'} onPress={() => setDose(dose === 'taken' ? null : 'taken')} />
             <Chip p={p} role="radio" label="Skipped" selected={dose === 'skipped'} onPress={() => setDose(dose === 'skipped' ? null : 'skipped')} />
           </View>
+        </Section>
+      ) : null}
+
+      {startsPeriod ? (
+        <Section p={p} title="Period">
+          <T p={p} v="callout" c="ink2">A period started on this day.</T>
+          <GhostButton p={p} label="Remove this period" onPress={confirmRemovePeriod} />
         </Section>
       ) : null}
 

@@ -8,21 +8,25 @@
     "scheme": "jasmine",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
+      },
       "bundleIdentifier": "com.sxhmkoul.jasmine"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F2F1EF",
+        "backgroundColor": "#F9F3EA",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.sxhmkoul.jasmine",
       "permissions": [
         "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT"
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.SCHEDULE_EXACT_ALARM"
       ]
     },
     "web": {
@@ -34,9 +38,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F2F1EF",
+          "backgroundColor": "#F9F3EA",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#17130F",
+            "image": "./assets/images/splash-icon-dark.png"
+          }
         }
       ],
       [
@@ -105,7 +113,18 @@
           }
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#64493A",
+          "sounds": [
+            "./assets/sounds/watch_beep.wav"
+          ],
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

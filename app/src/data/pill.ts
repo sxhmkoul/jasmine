@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lte, notInArray } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lte, ne, notInArray } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { contraception, pillDoses, pillPacks, profile } from '@/db/schema';
@@ -31,6 +31,18 @@ export async function getDoses(db: Db, from: string, to: string): Promise<Dose[]
     .where(and(gte(pillDoses.date, from), lte(pillDoses.date, to)));
 }
 
+/** The date of the first pill recorded in this regime, or null if none is. */
+export async function getFirstDose(db: Db, pill: ActivePill): Promise<string | null> {
+  const [row] = await db
+    .select({ date: pillDoses.date })
+    .from(pillDoses)
+    .innerJoin(pillPacks, eq(pillDoses.packId, pillPacks.id))
+    .where(eq(pillPacks.contraceptionId, pill.id))
+    .orderBy(pillDoses.date)
+    .limit(1);
+  return row?.date ?? null;
+}
+
 async function ensurePack(db: Db, pill: ActivePill, date: string): Promise<number> {
   const start = packStartFor(pill.schedule, date);
   if (!start) throw new Error('Cannot record a dose before the pack starts.');
@@ -47,13 +59,17 @@ async function ensurePack(db: Db, pill: ActivePill, date: string): Promise<numbe
   return inserted[0].id;
 }
 
-/** Marks a dose. The date is the primary key, so a second tap cannot record it twice. */
+/**
+ * Records a day as taken or skipped, replacing the other answer if the day already has one.
+ * Repeating the same answer changes nothing, so a second tap keeps the first time.
+ */
 export async function markDose(db: Db, pill: ActivePill, date: string, status: 'taken' | 'skipped', at: Date | null): Promise<void> {
   const packId = await ensurePack(db, pill, date);
+  const takenAt = status === 'taken' ? at : null;
   await db
     .insert(pillDoses)
-    .values({ date, packId, status, takenAt: status === 'taken' ? at : null })
-    .onConflictDoNothing();
+    .values({ date, packId, status, takenAt })
+    .onConflictDoUpdate({ target: pillDoses.date, set: { packId, status, takenAt }, setWhere: ne(pillDoses.status, status) });
 }
 
 export async function undoDose(db: Db, date: string): Promise<void> {
@@ -134,4 +150,10 @@ export async function stopPill(db: Db, pill: ActivePill, today: string): Promise
     await tx.update(contraception).set({ endDate: today }).where(eq(contraception.id, pill.id));
     await tx.update(profile).set({ trackMethod: false }).where(eq(profile.id, 1));
   });
+}
+
+/** Every stretch on the pill, past and present. */
+export async function getPillRanges(db: Db, today: string): Promise<{ from: string; to: string }[]> {
+  const rows = await db.select({ from: contraception.startDate, to: contraception.endDate }).from(contraception).where(eq(contraception.method, 'pill'));
+  return rows.map((r) => ({ from: r.from, to: r.to ?? today }));
 }
