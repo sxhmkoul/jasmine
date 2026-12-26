@@ -126,7 +126,7 @@ export function longBreak(s: PillSchedule, lastTaken: string | null, date: strin
   return day.kind === 'due' && day.daysLate > 0 ? s.breakDays + day.daysLate : null;
 }
 
-/** The fact and where to look it up. The app gives no dosing advice (PRODUCT.md, "Medical content"). */
+/** The fact and where to look it up. What to do is in domain/help.ts, with its sources (PRODUCT.md, "Medical content"). */
 export function longBreakText(off: number, breakDays: number): string {
   const allowed = breakDays === 0 ? 'This pack has no break' : `This pack allows a break of ${breakDays} ${breakDays === 1 ? 'day' : 'days'}`;
   return `${off} ${off === 1 ? 'day' : 'days'} without a pill. ${allowed}, and a longer one can lower protection against pregnancy. Check your leaflet, or ask a doctor or pharmacist.`;

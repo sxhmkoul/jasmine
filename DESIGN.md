@@ -286,7 +286,9 @@ The Today screen has, from the top: header, the day ring, an optional question, 
 | No method | "Cycle day 14", "Period expected Jun 18–21 · Prediction" | "Log flow" |
 
 - **The strip:** the pack in use, drawn as the real one: amber foil with pale yellow pills for Yasmin, silver foil with white pills for any other. It sits in the dose card while a pill is due and in the detail card on other days. A pocket emptied shows the day of the month in white, and today's has a white ring. Seven pockets to a row, or fewer when that fills every row. The picture is always paired with words: every pocket has a spoken label, and the count is in the detail card. A pack of more than 35 pills has no strip.
-- **New pack due:** no ring. The title is "New pack" with "Starts today" or "Was due 2 days ago", and the card has "Start a new pack". Past the pack's own break it adds a note with a hollow `signal` ring: the number of days without a pill, the break the pack allows, and "Check your leaflet, or ask a doctor or pharmacist." The same note stays for the first seven days of a pack started late.
+- **New pack due:** no ring. The title is "New pack" with "Starts today" or "Was due 2 days ago", and the card has "Start a new pack". Past the pack's own break it adds a note with a hollow `signal` ring: the number of days without a pill, the break the pack allows, and "Check your leaflet, or ask a doctor or pharmacist." The same note stays for the first seven days of a pack started late. With it, "What to do after a long break" opens that answer.
+- **Marked as skipped:** under "I took it", "What to do about a missed pill" opens that answer. The Day sheet has the same button on a skipped day.
+- **Questions about Yasmin:** the last card, with one line and "Find an answer". It is there only for pills that have answers about missed pills.
 - **No unopened packs left:** a card from a week before another one is needed, only when packs are counted and none are left.
 - **Log today:** a two-by-two grid of cards: Flow, How I feel, Symptoms, Note. Each shows today's value or "Tap to log".
 - **Detail card:** "This pack": pack start, pills taken, when the break and next pack start, when another pack is needed, packs left, and "Start a new pack". For irregular cycles it shows the length range, last period, and the next period range.
@@ -309,6 +311,12 @@ A full-screen modal in today's tint, titled with the day ("Today"), the date and
 
 On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
 
+### Questions about the pill
+
+A full-screen modal on the Still tint, titled "Questions about Yasmin". The lead says where the answers come from and that the pack's own leaflet comes first. Then a search field, the questions in groups, and the documents quoted, as text that can be copied.
+
+Each group is one card with a row per question: the question in bold, a chevron, and a hairline between rows. A tap opens the answer in place and closes the one before. An answer is short parts with a bold label, each group of parts followed by its document and page in caption size. Lists have round dots. Urgent parts have their label and dots in `danger`, and always come first. Opened from a link, the asked answer is on top and already open. While searching, the groups give way to one list, best match first; with no match, a line suggests one word or a pharmacist.
+
 ### Chips and buttons
 
 Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. Unselected chips use the card colour with a 1px `line` outline. Small buttons (Yes, No, Undo, Edit, Try it) use `tile` with the same outline. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
@@ -325,7 +333,7 @@ Steps, in order, on the Still tint. Each step has a title, one line of lead text
 2. **What do you want to track?** Three selectable rows: Periods and cycle, A contraceptive method, Trying to conceive. At least one is required. A row marks selection with the chip fill, an outline and a check. When Trying to conceive and a method are both chosen, a line says no fertile days are shown while a hormonal method is active.
 3. **About your periods** (when Periods is chosen): when the last period started (month grid, no future dates), how long it usually lasts, how long the cycle usually is, and "My cycles are irregular". Each of the first three has "I'm not sure". For pill users a line says the pack sets the expected bleed.
 4. **Which country are you in?** (when a method is chosen): India, United Kingdom, United States, Somewhere else, prefilled from the phone's time zone and region. "Continue" or "Skip". The line under the title says the answer stays on the phone.
-5. **Which pill do you take?** A row for each pill Jasmine knows, with its picture and layout, then "My pill isn't listed", which opens the layout presets (21+7, 24+4, 28 with no break) and custom active and break days. Nothing is chosen in advance.
+5. **Which pill do you take?** A field to type the name on the pack, with the best-known pills of the country under it: three before typing, up to six while typing. Each row has the name and layout, and Yasmin its picture. The chosen pill always stays in view. Then "My pill isn't listed", which opens the layout presets (21+7, 24+4, 28 with no break) and custom active and break days. Nothing is chosen in advance.
 6. **Where are you in this pack?** Two ways to answer: the date she started the pack (month grid, no future dates) or today's pill number. A line under the control says what today is: "Today is pill 10 of 21" or "Today is break day 2". Continue stays off until a date is chosen.
 7. **A daily reminder?** (only with the pill): the phone's own time picker (a spinner on iPhone, the system clock dialog on Android, following the phone's 12 or 24-hour setting), "Turn on the reminder" and "No reminder". Notification permission is requested on this step only, with a card for each Android setting the reminder still needs. The reminder says only "Reminder".
 8. **You're all set** is shown only when no pill is tracked, because the reminder step saves for pill users.
@@ -334,7 +342,7 @@ Nothing is saved until the last step. Only the pill is offered as a method until
 
 ### Settings
 
-Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, with Edit buttons, and Stop the pill; without one: Set up the pill), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
+Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, with Edit buttons, Questions about that pill, and Stop the pill; without one: Set up the pill), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
 
 App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app, including any open sheet, and the content is hidden from screen readers.
 

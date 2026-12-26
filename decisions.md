@@ -356,3 +356,24 @@
   - It stays quiet on break days and on days already marked.
 - Rejected: Repeated notifications, because each one adds to the list and none can tell that the phone was picked up. Marking the pill on pick-up. Drawing the pop-up with the app's own screens, because the app would have to start and unlock its database first.
 - Rests on: the designer's request, 2026-12-24; app/modules/ring; DESIGN.md, "Reminder pop-up"
+
+## 2026-12-26 · Pills are found in a list inside the app, not looked up online
+- Decided by: the designer (the plan)
+- Why: A lookup would send the name of a contraceptive to another company, and the app has no network code.
+- Defaults chosen by Claude:
+  - A pill is in the list only when a published source gives its layout. The source is written next to it in the code.
+  - India has six pills. No official Indian leaflet was found for Mala-D, Femilon, Novelon and Loette, so their layout comes from pharmacy listings, and the screen asks the person to check it against the pack.
+  - Only Yasmin is drawn in its own colour, because its leaflet describes it.
+- Rejected: A public medicines database, because none was found that is free, covers India and gives the layout of a strip.
+- Rests on: app/src/domain/pills.ts
+
+## 2026-12-26 · Questions about the pill are answered from documents that were read, not by an AI
+- Decided by: the designer (questions instead of an assistant for now); Claude (default) for the scope
+- Why: A wrong answer about a missed pill can lead to a pregnancy, so every sentence has to be traceable to a page.
+- Defaults chosen by Claude:
+  - The leaflet comes first. UK guidance fills in what the leaflet leaves out, such as whether skipping the 7-day break is safe.
+  - Where the two differ, both are shown and named.
+  - Answers are left out for a pill or country the document does not cover, even if that leaves none.
+  - A long break is counted in full days without a pill everywhere, because "days since the last pill" is one more and is easy to mix up near the limit.
+- Rejected: An AI assistant, because it would need a network connection or a large model on the phone, and could be wrong without showing it. Advice worked out from the person's own log, because that could make the app a medical device.
+- Rests on: UK Yasmin leaflet, June 2026; FSRH, "Recommended Actions after Incorrect Use of Combined Hormonal Contraception", March 2020, amended July 2021; FSRH, "Combined Hormonal Contraception", January 2019, amended October 2023; app/src/domain/help.ts

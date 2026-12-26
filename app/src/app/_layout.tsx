@@ -22,6 +22,7 @@ function Routes() {
         <Stack.Screen name="edit-pill" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-stock" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-country" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="pill-help" options={{ presentation: 'modal' }} />
         <Stack.Screen name="start-pill" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-period" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-reminder" options={{ presentation: 'modal' }} />

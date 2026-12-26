@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import { AboutDay, type EarlierDay } from '@/components/about-day';
+import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
 import { PillPicture } from '@/components/pill-picture';
 import { Step } from '@/components/step';
@@ -185,6 +186,7 @@ export default function DaySheet() {
             <Chip p={p} role="radio" label="Skipped" selected={dose === 'skipped'} onPress={() => setDose(dose === 'skipped' ? null : 'skipped')} />
           </View>
           {dose === 'taken' ? <TimeRow p={p} label="Time taken" value={time} start={{ hour, minute }} onChange={setTime} /> : null}
+          {dose === 'skipped' ? <HelpButton p={p} brand={pill.brand} country={profile?.country ?? null} id="missed-one" label="What to do about a missed pill" /> : null}
           {notYet ? <Note p={p}>That time has not come yet today. Choose an earlier one.</Note> : null}
         </Section>
       ) : null}

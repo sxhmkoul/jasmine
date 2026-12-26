@@ -66,7 +66,7 @@ export function QuestionCard({ p, weekday, dateLabel, onYes, onNo }: { p: Palett
   );
 }
 
-export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off, undoVisible, onTake, onUndo, onNewPack, onLogFlow, children }: {
+export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off, undoVisible, onTake, onUndo, onNewPack, onLogFlow, help, children }: {
   p: Palette;
   day: PillDay;
   activeDays: number;
@@ -82,6 +82,8 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off,
   onLogFlow: () => void;
   /** The drawing of the pack, on days with a pill. */
   children?: React.ReactNode;
+  /** A way to the steps for a missed pill or a long break. */
+  help?: React.ReactNode;
 }) {
   if (day.kind === 'before-start') {
     return (
@@ -105,6 +107,7 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off,
       <Card p={p} style={{ gap: space.sm }}>
         <T p={p} v="callout">Start it here on the day you take its first pill.</T>
         {off !== null ? <Note p={p}>{longBreakText(off, breakDays)}</Note> : null}
+        {off !== null ? help : null}
         <PrimaryButton p={p} label="Start a new pack" onPress={onNewPack} />
       </Card>
     );
@@ -135,6 +138,7 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off,
             <T p={p} v="label">Marked as skipped</T>
           </View>
           <GhostButton p={p} label="I took it" onPress={onTake} />
+          {help}
         </>
       ) : (
         <PrimaryButton p={p} label="Take pill" onPress={onTake} />

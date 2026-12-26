@@ -6,6 +6,7 @@ import { Alert, ScrollView, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HelpButton } from '@/components/help-button';
 import { DetailRow } from '@/components/today';
 import { Card, GhostButton, PrimaryButton, T, Toggle } from '@/components/ui';
 import { getActivePill, stopPill, type ActivePill } from '@/data/pill';
@@ -102,6 +103,7 @@ export default function Settings() {
                 {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} /> : null}
                 <DetailRow p={p} label="Packs left" value={pill.left === null ? 'Not counted' : String(pill.left)} onEdit={() => router.push('/edit-stock')} />
                 <DetailRow p={p} label="Country" value={countryName(profile?.country ?? null)} onEdit={() => router.push('/edit-country')} />
+                <HelpButton p={p} brand={pill.brand} country={profile?.country ?? null} label={`Questions about ${pill.brand}`} />
                 <GhostButton p={p} label="Stop the pill" onPress={confirmStop} />
               </>
             ) : (

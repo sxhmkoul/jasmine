@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, GhostButton, PrimaryButton, T, TileButton } from '@/components/ui';
 import { DayRing } from '@/components/day-ring';
+import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
 import { MAX_POCKETS, Strip } from '@/components/strip';
 import { DetailRow, DoseCard, GapCard, Header, LogGrid, LowStockCard, QuestionCard } from '@/components/today';
@@ -17,6 +18,7 @@ import { onReminderDone } from '@/data/reminder';
 import { useDb, useProfile } from '@/db/provider';
 import { classifyGaps, cycleDay, gapToAsk, inPeriod, predictNext, type GapAnswer } from '@/domain/cycle';
 import { addDays, parseYmd, toYmd } from '@/domain/dates';
+import { hasHelp } from '@/domain/help';
 import { todayPhase } from '@/domain/phase';
 import { longBreak, longBreakText, packStartFor, pillDay, questionDate, subtitle, title, type Phase } from '@/domain/pill';
 import { pockets } from '@/domain/blister';
@@ -238,6 +240,8 @@ export default function Today() {
     const short = (ymd: string) => parseYmd(ymd).toLocaleDateString([], SHORT);
     const needBy = pill.left === null ? null : needMoreBy(schedule, pill.left, today);
     const hint = day.kind !== 'active' ? null : todayPocket ? 'If today’s pill came from another pocket, tap that one.' : `Tap the pill you take today.${allTheSame(pill.brand) ? ' They are all the same, so start from any pocket.' : ''}`;
+    const country = profile?.country ?? null;
+    const longBreakHelp = <HelpButton p={p} brand={pill.brand} country={country} id="long-break" label="What to do after a long break" />;
     // Part of today's pill while there is one to take, otherwise a record of the pack.
     const strip = schedule.activeDays <= MAX_POCKETS ? (
       <View style={{ gap: space.xs, marginHorizontal: space.xxs - space.screen }}>
@@ -277,13 +281,15 @@ export default function Today() {
           onTake={() => void onTake()}
           onUndo={() => void onUndo()}
           onNewPack={newPack}
-          onLogFlow={() => openDay()}>
+          onLogFlow={() => openDay()}
+          help={day.kind === 'due' ? longBreakHelp : <HelpButton p={p} brand={pill.brand} country={country} id="missed-one" label="What to do about a missed pill" />}>
           {strip}
         </DoseCard>
         {off !== null && inPack && inPack.packDay <= 7 ? (
           <Card p={p} style={{ gap: space.xs }}>
             <T p={p} v="headline">Before this pack</T>
             <Note p={p}>{longBreakText(off, schedule.breakDays)}</Note>
+            {longBreakHelp}
           </Card>
         ) : null}
         {needBy !== null && pill.left === 0 && runningLow(needBy, today) ? <LowStockCard p={p} needBy={needBy > today ? short(needBy) : null} onEdit={() => router.push('/edit-stock')} /> : null}
@@ -305,6 +311,15 @@ export default function Today() {
                 <GhostButton p={p} label="Start a new pack" onPress={newPack} />
               </View>
             ) : null}
+          </Card>
+        ) : null}
+        {hasHelp(pill.brand, country, 'missed-one') ? (
+          <Card p={p} style={{ gap: space.sm }}>
+            <View>
+              <T p={p} v="headline" accessibilityRole="header">Questions about {pill.brand}</T>
+              <T p={p} v="callout" c="ink2">Late or missed pills, the break and side effects, each with its source.</T>
+            </View>
+            <HelpButton p={p} brand={pill.brand} country={country} label="Find an answer" />
           </Card>
         ) : null}
       </>

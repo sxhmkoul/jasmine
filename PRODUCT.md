@@ -71,7 +71,7 @@ What these users have in common:
   - Google Play: the Data safety form declares "No data collected", and the Health apps declaration is filled in.
   - App Store: the privacy label says "Data Not Collected".
   - A privacy policy states that nothing is collected.
-- **Medical content:** no medical instructions beyond what the method's leaflet states.
+- **Medical content:** nothing beyond what the pill's leaflet or published national guidance states. Every statement names its document and page, and only shows for the pills that document covers. Nothing is written by an AI at the time of asking, and nothing is worked out from the person's own log.
 - **Notifications on Android 12 and later** can be delayed by exact-alarm restrictions and battery optimisation.
 - **The Android reminder** keeps its time, its words and any answer the app has not read yet in a small file outside the encrypted database, because it must work while the app is closed. It holds no history. Some phone brands also block pop-ups over the lock screen until the person allows them in the phone's own settings.
 - **Google Play** takes the full-screen permission away from apps that are not alarm or calling apps. The person can give it back in the phone's settings; without it the reminder is a notification that still beeps.
@@ -215,6 +215,16 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
   - pregnancy test: negative or positive
   - cervical fluid: dry, sticky, creamy, watery or egg-white
   - sex: yes/no, optional and hidden by default
+
+**Questions about the pill** (a sheet over Today, the Day sheet or Settings)
+- Common questions in groups: missed or late pills, the 7-day break, strips, side effects and safety. Search takes the person's own words.
+- Each answer opens in place, with its source under it. Signs that need urgent help come first.
+- Which answers show depends on the pill and the country:
+  - Yasmin with 21 pills and 7 days off: everything, from its UK leaflet and UK guidance.
+  - Other pills with 21 the same and 7 days off: UK guidance for that type, with a line saying their own leaflet was not read.
+  - Yasmin in the US: side effects and safety only, because the steps for missed pills differ there.
+  - Other pills with two hormones: the signs of a blood clot only.
+  - Pills with one hormone, and pills not in the list: none, and no link.
 
 **Insights**
 - Cycle and bleed lengths over time, with the average and range.
