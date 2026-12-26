@@ -6,6 +6,7 @@ import m0001 from './0001_useful_purifiers.sql';
 import m0002 from './0002_common_quasar.sql';
 import m0003 from './0003_short_the_watchers.sql';
 import m0004 from './0004_round_franklin_storm.sql';
+import m0005 from './0005_parallel_white_tiger.sql';
 
   export default {
     journal,
@@ -14,7 +15,8 @@ import m0004 from './0004_round_franklin_storm.sql';
 m0001,
 m0002,
 m0003,
-m0004
+m0004,
+m0005
     }
   }
   

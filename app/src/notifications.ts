@@ -78,6 +78,15 @@ export async function scheduleDailyReminder(r: { hour: number; minute: number; s
   });
 }
 
+/** Schedules one reminder for a single moment, with the phone's own sound: the same neutral text, and no button. */
+export async function scheduleOnce(r: { at: Date; key: string }): Promise<string> {
+  const channelId = await prepareChannel('phone');
+  return Notifications.scheduleNotificationAsync({
+    content: { title: 'Reminder', sound: soundFor('phone'), data: { key: r.key } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId },
+  });
+}
+
 /** Shows the reminder once, now, so the person can hear it. */
 export async function tryReminder(sound: ReminderSound): Promise<boolean> {
   if (!(await askToNotify())) return false;

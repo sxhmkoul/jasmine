@@ -3,11 +3,11 @@ import { test } from 'node:test';
 
 import { dayMarks } from './calendar.ts';
 import { addDays } from './dates.ts';
-import { pillDay, type PillSchedule } from './pill.ts';
+import { pillDay, type PackDay, type PillSchedule } from './pill.ts';
 import { cycleBeads, packBeads, packRingLabel } from './ring.ts';
 
-const s: PillSchedule = { startDate: '2026-12-01', activeDays: 21, breakDays: 7 };
-const at = (schedule: PillSchedule, date: string) => pillDay(schedule, date) as Extract<ReturnType<typeof pillDay>, { kind: 'active' | 'break' }>;
+const s: PillSchedule = { packs: ['2026-12-01'], activeDays: 21, breakDays: 7 };
+const at = (schedule: PillSchedule, date: string) => pillDay(schedule, date) as PackDay;
 const kinds = (b: readonly { kind: string }[] | null) => b?.map((x) => x.kind);
 
 test('one bead per day, with the break at the end', () => {
@@ -30,7 +30,7 @@ test('days before the first recorded pill are not missed, on the ring or in the 
 });
 
 test('a long pack has one bead per week', () => {
-  const long: PillSchedule = { startDate: '2026-12-01', activeDays: 84, breakDays: 7 };
+  const long: PillSchedule = { packs: ['2026-12-01'], activeDays: 84, breakDays: 7 };
   const beads = packBeads(long, at(long, '2026-12-16'), new Map(), '2026-12-16', null);
   assert.equal(beads.length, 13);
   assert.equal(beads.findIndex((b) => b.today), 2);

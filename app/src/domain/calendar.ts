@@ -1,5 +1,5 @@
 import { diffDays } from './dates.ts';
-import { pillDay, type PillSchedule } from './pill.ts';
+import { plannedDay, type PillSchedule } from './pill.ts';
 import { isMissed } from './ring.ts';
 
 export type DoseMark = 'taken' | 'missed' | 'break' | null;
@@ -25,13 +25,14 @@ export type CalendarContext = {
 /**
  * The marks for one calendar day (DESIGN.md, "Day states").
  * A pill day with no record is missed once the day has passed, and shows nothing today or later.
+ * Days between a finished pack and the next one started are break days, however many there were. Days to come follow the plan.
  * Bleeding is logged for a day inside a period or with flow logged; expected only for future days in the prediction.
  */
 export function dayMarks(date: string, c: CalendarContext): DayMarks {
   let dose: DoseMark = null;
   if (c.schedule) {
-    const day = pillDay(c.schedule, date);
-    if (day.kind === 'break') dose = 'break';
+    const day = plannedDay(c.schedule, date, c.today);
+    if (day.kind === 'break' || (day.kind === 'due' && date < c.today)) dose = 'break';
     else if (day.kind === 'active') {
       const rec = c.doses.get(date);
       if (rec === 'taken') dose = 'taken';

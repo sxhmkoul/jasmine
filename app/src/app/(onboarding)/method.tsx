@@ -1,29 +1,25 @@
 import { useRouter } from 'expo-router';
+import { View } from 'react-native';
 
 import { DatePicker } from '@/components/date-picker';
 import { Step } from '@/components/step';
-import { PackLayout } from '@/components/pack-layout';
 import { Card, PrimaryButton, Press, Stepper, T } from '@/components/ui';
-import { diffDays, toYmd } from '@/domain/dates';
-import { packStartFromDate, packStartFromNumber } from '@/domain/cycle';
-import { useOnboarding } from '@/onboarding';
+import { toYmd } from '@/domain/dates';
+import { startSummary } from '@/domain/pill';
+import { allTheSame } from '@/domain/pills';
+import { packStart, useOnboarding } from '@/onboarding';
 import { space, usePalette } from '@/theme';
-import { View } from 'react-native';
 
+/** Where she is in the pack she is on. */
 export default function Method() {
   const router = useRouter();
   const p = usePalette('still');
   const a = useOnboarding();
   const today = toYmd(new Date());
-  const total = a.activeDays + a.breakDays;
-
-  const start = a.packMode === 'date' ? (a.packStartDate ? packStartFromDate(today, a.packStartDate, total) : null) : packStartFromNumber(today, a.pillNumber, total);
-  const day = start ? diffDays(start, today) + 1 : null;
-  const summary = day === null ? 'Choose the date to continue.' : day > a.activeDays ? `Today is break day ${day - a.activeDays}. No pill today.` : `Today is pill ${day} of ${a.activeDays}.`;
-
-  function setLayout(active: number, brk: number) {
-    a.set({ activeDays: active, breakDays: brk, pillNumber: Math.min(a.pillNumber, active + brk) });
-  }
+  if (!a.pill) return null;
+  const { activeDays, breakDays } = a.pill;
+  const start = packStart(a, today);
+  const summary = start ? startSummary({ activeDays, breakDays, packs: [start] }, today) : 'Choose the date to continue.';
 
   const mode = (key: 'date' | 'number', label: string) => (
     <Press
@@ -37,32 +33,27 @@ export default function Method() {
 
   return (
     <Step
-      title="Your pill pack"
-      lead="Pick the layout printed on your pack, or set your own."
-      footer={() => <PrimaryButton p={p} label="Continue" disabled={day === null} onPress={() => router.push('/reminder')} />}>
-      <PackLayout p={p} active={a.activeDays} breakDays={a.breakDays} onChange={setLayout} />
-
-      <T p={p} v="headline" style={{ marginTop: space.xs }}>Where are you in this pack?</T>
+      title="Where are you in this pack?"
+      footer={() => <PrimaryButton p={p} label="Continue" disabled={start === null} onPress={() => router.push('/reminder')} />}>
       <View style={{ flexDirection: 'row', gap: space.xs }} accessibilityRole="radiogroup">
-        {mode('date', 'The date I started it')}
-        {mode('number', 'Today’s pill number')}
+        {mode('date', 'Start date')}
+        {mode('number', 'Pill number')}
       </View>
 
       {a.packMode === 'date' ? (
         <>
-          <T p={p} v="callout" c="ink2">Choose the day you took the first pill of this pack.</T>
+          <T p={p} v="callout" c="ink2">Choose the day you took the first pill of the pack you are on.{allTheSame(a.pill.brand) ? ' It does not matter which pocket it came from.' : ''}</T>
           <DatePicker p={p} value={a.packStartDate} max={today} onChange={(d) => a.set({ packStartDate: d })} />
         </>
       ) : (
         <>
-          <T p={p} v="callout" c="ink2">Count from the first pill in the pack. Pills after number {a.activeDays} are your break.</T>
+          <T p={p} v="callout" c="ink2">{breakDays ? `Count the days since you started it. Days after number ${activeDays} are your break.` : 'Count the days since you started it.'}</T>
           <Card p={p}>
-            <Stepper p={p} label="Pill number" value={a.pillNumber} unit={`of ${total}`} min={1} max={total} onChange={(n) => a.set({ pillNumber: n })} />
+            <Stepper p={p} label="Pill number" value={a.pillNumber} unit={`of ${activeDays + breakDays}`} min={1} max={activeDays + breakDays} onChange={(n) => a.set({ pillNumber: n })} />
           </Card>
         </>
       )}
       <T p={p} v="bodyStrong" accessibilityLiveRegion="polite">{summary}</T>
-      <T p={p} v="callout" c="ink2">Patch, ring, injection, implant and IUD are coming.</T>
     </Step>
   );
 }

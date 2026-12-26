@@ -127,17 +127,6 @@ export function packStartFromNumber(today: string, number: number, packLength: n
   return addDays(today, -(number - 1));
 }
 
-/**
- * "I started this pack on …" → the start of the pack she is on today.
- * Packs follow back to back, so a date older than one pack rolls forward to the current pack.
- * Returns null for a date after today.
- */
-export function packStartFromDate(today: string, date: string, packLength: number): string | null {
-  const offset = diffDays(date, today);
-  if (offset < 0 || packLength < 1) return null;
-  return addDays(date, Math.floor(offset / packLength) * packLength);
-}
-
 export type Flow = 'none' | 'spotting' | 'light' | 'medium' | 'heavy';
 export type PeriodAction =
   | { type: 'start' }

@@ -103,7 +103,7 @@ export default function DaySheet() {
   const heading = date === today ? 'Today' : parseYmd(date).toLocaleDateString([], { weekday: 'long' });
   const moods = options.filter((o) => o.category === 'mood');
   const body = options.filter((o) => o.category !== 'mood');
-  const pillIsDue = pill !== null && pillDay(pill.schedule, date).kind === 'active';
+  const pillKind = pill && pillDay(pill.schedule, date).kind;
 
   return (
     <Step
@@ -116,7 +116,13 @@ export default function DaySheet() {
           <GhostButton p={p} label="Cancel" onPress={() => router.back()} />
         </>
       )}>
-      {pillIsDue ? (
+      {pillKind === 'due' ? (
+        <Section p={p} title="Pill">
+          <T p={p} v="callout" c="ink2">No pack was in use on this day. If you started one, add it with “Start a new pack” on Today.</T>
+        </Section>
+      ) : null}
+
+      {pillKind === 'active' ? (
         <Section p={p} title="Pill">
           <View style={row} accessibilityRole="radiogroup">
             <Chip p={p} role="radio" label="Taken" selected={dose === 'taken'} onPress={() => setDose(dose === 'taken' ? null : 'taken')} />

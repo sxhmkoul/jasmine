@@ -1,7 +1,7 @@
 import type { Gap } from './cycle.ts';
 import { addDays, diffDays } from './dates.ts';
 import { packDayOf, isMissed } from './ring.ts';
-import { packLength, packStartFor, type PillSchedule } from './pill.ts';
+import { packLength, type PillSchedule } from './pill.ts';
 
 type Range = { from: string; to: string };
 const overlaps = (ranges: readonly Range[], from: string, to: string) => ranges.some((r) => r.from < to && r.to > from);
@@ -69,21 +69,25 @@ export function daysText(days: readonly number[]): string {
   return `${days.length === 1 ? 'day' : 'days'} ${shown}${rest ? ` and ${rest} more` : ''}`;
 }
 
-/** Pills taken and missed in one pack. `to` is null for the pack in use. */
+/** Pills taken and missed in one pack. `to` is its last day, or null for the pack in use. */
 export type PackRow = { from: string; to: string | null; taken: number; missed: number };
 
 /** The last packs, newest first, from the first recorded pill on. Today counts only once it is answered. */
 export function packRows(s: PillSchedule, doses: ReadonlyMap<string, 'taken' | 'skipped'>, today: string, trackedFrom: string | null, max = 4): PackRow[] {
   const rows: PackRow[] = [];
   if (trackedFrom === null) return rows;
-  const length = packLength(s);
-  for (let start = packStartFor(s, today); start !== null && rows.length < max; start = packStartFor(s, addDays(start, -1))) {
-    const end = addDays(start, length - 1);
+  for (let i = s.packs.length - 1; i >= 0 && rows.length < max; i--) {
+    const start = s.packs[i];
+    const next: string | undefined = s.packs[i + 1];
+    const planned = addDays(start, packLength(s) - 1);
+    // A pack left early ends the day before the next one was started.
+    const end = next && next <= planned ? addDays(next, -1) : planned;
     if (end < trackedFrom) break;
     let taken = 0;
     let missed = 0;
-    for (let i = 0; i < s.activeDays; i++) {
-      const date = addDays(start, i);
+    for (let d = 0; d < s.activeDays; d++) {
+      const date = addDays(start, d);
+      if (date > end) break;
       const status = doses.get(date);
       if (status === 'taken') taken++;
       else if (status === 'skipped' || isMissed(date, today, trackedFrom)) missed++;

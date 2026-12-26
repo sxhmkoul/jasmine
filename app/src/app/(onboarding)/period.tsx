@@ -18,7 +18,7 @@ export default function Period() {
     <Step
       title="About your periods"
       lead="Every question is optional. Jasmine uses your answers only on this phone."
-      footer={() => <PrimaryButton p={p} label="Continue" onPress={() => router.push(a.trackMethod ? '/method' : '/done')} />}>
+      footer={() => <PrimaryButton p={p} label="Continue" onPress={() => router.push(a.trackMethod ? '/country' : '/done')} />}>
       {a.trackMethod ? <T p={p} v="callout" c="ink2">On the pill, your pack sets when a bleed is expected. These answers are history.</T> : null}
 
       <T p={p} v="headline" style={{ marginTop: space.xs }}>When did your last period start?</T>

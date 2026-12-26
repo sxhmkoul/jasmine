@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classifyGaps, cycleDay, cycleLengths, gapToAsk, inPeriod, packStartFromDate, packStartFromNumber, periodActionForFlow, periodActionForUnflow, predictNext, validPeriodStart } from './cycle.ts';
+import { classifyGaps, cycleDay, cycleLengths, gapToAsk, inPeriod, packStartFromNumber, periodActionForFlow, periodActionForUnflow, predictNext, validPeriodStart } from './cycle.ts';
 import { addDays } from './dates.ts';
 
 test('cycle day counts the start day as day 1', () => {
@@ -56,13 +56,6 @@ test('pill number to pack start', () => {
   assert.equal(packStartFromNumber('2026-06-04', 10, 28), '2026-05-26');
   assert.equal(packStartFromNumber('2026-06-04', 29, 28), null, 'beyond the pack');
   assert.equal(packStartFromNumber('2026-06-04', 0, 28), null);
-});
-
-test('pack start date', () => {
-  assert.equal(packStartFromDate('2026-06-04', '2026-05-26', 28), '2026-05-26', 'ten days into the pack');
-  assert.equal(packStartFromDate('2026-06-04', '2026-06-04', 28), '2026-06-04', 'first pill is today');
-  assert.equal(packStartFromDate('2026-06-04', '2026-06-05', 28), null, 'a future date');
-  assert.equal(packStartFromDate('2026-06-04', '2026-04-20', 28), '2026-05-18', 'older than one pack rolls forward');
 });
 
 test('logging flow decides whether a period starts, extends, moves earlier or stays as it is', () => {

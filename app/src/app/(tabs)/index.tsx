@@ -5,18 +5,23 @@ import { AppState, ScrollView, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, PrimaryButton, T, TileButton } from '@/components/ui';
+import { Card, GhostButton, PrimaryButton, T, TileButton } from '@/components/ui';
 import { DayRing } from '@/components/day-ring';
-import { DetailRow, DoseCard, GapCard, Header, LogGrid, QuestionCard } from '@/components/today';
+import { Note } from '@/components/note';
+import { MAX_POCKETS, Strip } from '@/components/strip';
+import { DetailRow, DoseCard, GapCard, Header, LogGrid, LowStockCard, QuestionCard } from '@/components/today';
 import { getDaySummary, type DaySummary } from '@/data/logs';
-import { getActivePill, getDoses, getFirstDose, getPillRanges, markDose, undoDose, type ActivePill, type Dose } from '@/data/pill';
+import { getActivePill, getDoses, getFirstDose, getLastTaken, getPillRanges, markDose, setPocket, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getPeriods, setGapAnswer, startPeriod, undoPeriod } from '@/data/profile';
 import { onReminderDone } from '@/data/reminder';
 import { useDb, useProfile } from '@/db/provider';
 import { classifyGaps, cycleDay, gapToAsk, inPeriod, predictNext, type GapAnswer } from '@/domain/cycle';
 import { addDays, parseYmd, toYmd } from '@/domain/dates';
 import { todayPhase } from '@/domain/phase';
-import { packStartFor, pillDay, questionDate, subtitle, title, type Phase } from '@/domain/pill';
+import { longBreak, longBreakText, packStartFor, pillDay, questionDate, subtitle, title, type Phase } from '@/domain/pill';
+import { pockets } from '@/domain/blister';
+import { allTheSame, lookOf } from '@/domain/pills';
+import { needMoreBy, runningLow } from '@/domain/stock';
 import { cycleBeads, packBeads, packRingLabel } from '@/domain/ring';
 import { space, usePalette } from '@/theme';
 
@@ -34,6 +39,8 @@ export default function Today() {
   const [periodList, setPeriodList] = useState<Awaited<ReturnType<typeof getPeriods>>>([]);
   const [pillRanges, setPillRanges] = useState<{ from: string; to: string }[]>([]);
   const [trackedFrom, setTrackedFrom] = useState<string | null>(null);
+  /** Days with no pill before this pack, or so far when a new one is due. Null when that is within the pack's break. */
+  const [off, setOff] = useState<number | null>(null);
   const [answeredGap, setAnsweredGap] = useState<string | null>(null);
   const [log, setLog] = useState<DaySummary>({ flow: null, moods: [], symptoms: [], note: '' });
   /** The day just marked as taken, and whether it was marked as skipped before, so Undo can put that back. */
@@ -51,8 +58,11 @@ export default function Today() {
     setLog(await getDaySummary(db, now));
     if (active) {
       setTrackedFrom(await getFirstDose(db, active));
-      const start = packStartFor(active.schedule, now) ?? now;
-      setDoses(await getDoses(db, addDays(start, -1) < active.schedule.startDate ? active.schedule.startDate : addDays(start, -1), now));
+      const { schedule: s } = active;
+      const start = packStartFor(s, now) ?? now;
+      const until = pillDay(s, now).kind === 'due' ? now : start;
+      setOff(longBreak(s, await getLastTaken(db, active, until), until));
+      setDoses(await getDoses(db, addDays(start, -1), now));
     }
   }, [db]);
 
@@ -77,15 +87,15 @@ export default function Today() {
   const reduceMotion = useReducedMotion();
   const doseByDate = useMemo(() => new Map(doses.map((d) => [d.date, d])), [doses]);
 
-  async function take(date: string, status: 'taken' | 'skipped', at: Date | null) {
+  async function take(date: string, status: 'taken' | 'skipped', at: Date | null, slot: number | null = null) {
     if (!pill) return;
-    await markDose(db, pill, date, status, at);
+    await markDose(db, pill, date, status, at, slot);
     await load();
   }
 
-  async function onTake() {
+  async function onTake(slot: number | null = null) {
     const wasSkipped = doseByDate.get(today)?.status === 'skipped';
-    await take(today, 'taken', new Date());
+    await take(today, 'taken', new Date(), slot);
     // After the save, so the phone never confirms something that was not recorded.
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setUndoFor({ date: today, wasSkipped });
@@ -102,7 +112,16 @@ export default function Today() {
     setUndoFor(null);
   }
 
-  const openDay = () => router.push({ pathname: '/day', params: { date: today } });
+  const openDay = (date = today) => router.push({ pathname: '/day', params: { date } });
+  const newPack = () => router.push('/new-pack');
+
+  /** A tap on a full pocket takes today's pill from it, or says that today's pill came from there. */
+  async function onPocket(slot: number) {
+    if (doseByDate.get(today)?.status !== 'taken') return onTake(slot);
+    await setPocket(db, today, slot);
+    void Haptics.selectionAsync();
+    await load();
+  }
 
   async function onPeriodStarted() {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -192,7 +211,7 @@ export default function Today() {
             <PrimaryButton p={p} label="Period started today" onPress={() => void onPeriodStarted()} />
           ) : null}
         </Card>
-        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={openDay} />
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={() => openDay()} />
         {lastStart ? (
           <Card p={p}>
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Your cycle</T>
@@ -210,13 +229,26 @@ export default function Today() {
     if (!pill || !schedule || !day) return cycleContent();
     const question = questionDate(schedule, today, new Set(doses.map((d) => d.date)));
     const todayDose = doseByDate.get(today);
-    const beads = day.kind === 'before-start' ? null : packBeads(schedule, day, new Map(doses.map((d) => [d.date, d.status])), today, trackedFrom);
+    const inPack = day.kind === 'active' || day.kind === 'break' ? day : null;
+    const beads = inPack && packBeads(schedule, inPack, new Map(doses.map((d) => [d.date, d.status])), today, trackedFrom);
     const packStart = day.kind === 'before-start' ? null : day.packStart;
-    const taken = packStart ? doses.filter((d) => d.date >= packStart && d.status === 'taken').length : 0;
+    const taken = doses.filter((d) => packStart !== null && d.date >= packStart && d.status === 'taken');
+    const emptied = pockets(schedule.activeDays, taken);
+    const todayPocket = emptied.indexOf(today) + 1 || null;
+    const short = (ymd: string) => parseYmd(ymd).toLocaleDateString([], SHORT);
+    const needBy = pill.left === null ? null : needMoreBy(schedule, pill.left, today);
+    const hint = day.kind !== 'active' ? null : todayPocket ? 'If today’s pill came from another pocket, tap that one.' : `Tap the pill you take today.${allTheSame(pill.brand) ? ' They are all the same, so start from any pocket.' : ''}`;
+    // Part of today's pill while there is one to take, otherwise a record of the pack.
+    const strip = schedule.activeDays <= MAX_POCKETS ? (
+      <View style={{ gap: space.xs, marginHorizontal: space.xxs - space.screen }}>
+        <Strip p={p} look={lookOf(pill.brand)} emptied={emptied} todaySlot={todayPocket} onFull={day.kind === 'active' ? (slot) => void onPocket(slot) : null} onEmpty={openDay} />
+        {hint ? <T p={p} v="callout" c="ink2" style={{ marginHorizontal: space.md }}>{hint}</T> : null}
+      </View>
+    ) : null;
     return (
       <>
-        {beads && day.kind !== 'before-start' ? (
-          <DayRing p={p} beads={beads} pillDue={day.kind === 'active'} ringLabel={packRingLabel(schedule, day, beads)} date={dateLabel} day={day.packDay} of="of your pill pack" lines={[subtitle(day)]} />
+        {beads && inPack ? (
+          <DayRing p={p} beads={beads} pillDue={day.kind === 'active'} ringLabel={packRingLabel(schedule, inPack, beads)} date={dateLabel} day={inPack.packDay} of="of your pill pack" lines={[subtitle(day)]} />
         ) : (
           <View style={{ gap: space.xxs }}>
             <T p={p} v="caption" c="ink2">{dateLabel}</T>
@@ -240,21 +272,39 @@ export default function Today() {
           breakDays={schedule.breakDays}
           takenAt={todayDose?.status === 'taken' ? todayDose.takenAt : undefined}
           skipped={todayDose?.status === 'skipped'}
+          off={off}
           undoVisible={undoFor?.date === today}
           onTake={() => void onTake()}
           onUndo={() => void onUndo()}
-          onLogFlow={openDay}
-        />
-        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={openDay} />
-        {day.kind !== 'before-start' ? (
+          onNewPack={newPack}
+          onLogFlow={() => openDay()}>
+          {strip}
+        </DoseCard>
+        {off !== null && inPack && inPack.packDay <= 7 ? (
+          <Card p={p} style={{ gap: space.xs }}>
+            <T p={p} v="headline">Before this pack</T>
+            <Note p={p}>{longBreakText(off, schedule.breakDays)}</Note>
+          </Card>
+        ) : null}
+        {needBy !== null && pill.left === 0 && runningLow(needBy, today) ? <LowStockCard p={p} needBy={needBy > today ? short(needBy) : null} onEdit={() => router.push('/edit-stock')} /> : null}
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={() => openDay()} />
+        {packStart ? (
           <Card p={p}>
-            <T p={p} v="headline" style={{ marginBottom: space.xxs }}>This pack</T>
-            <DetailRow p={p} label="Pack started" value={parseYmd(day.packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} />
-            <DetailRow p={p} label="Pills taken" value={String(taken)} />
+            <T p={p} v="headline" accessibilityRole="header" style={{ marginBottom: space.xxs }}>{inPack ? 'This pack' : 'Your last pack'}</T>
+            {day.kind === 'active' ? null : strip}
+            <DetailRow p={p} label="Pack started" value={short(packStart)} onEdit={() => router.push('/edit-pack')} />
+            <DetailRow p={p} label="Pills taken" value={String(taken.length)} />
             {day.kind === 'active' && day.daysUntilBreak !== null ? (
-              <DetailRow p={p} label="Break starts" value={parseYmd(addDays(today, day.daysUntilBreak)).toLocaleDateString([], SHORT)} />
+              <DetailRow p={p} label="Break starts" value={short(addDays(today, day.daysUntilBreak))} />
             ) : null}
-            <DetailRow p={p} label="Next pack starts" value={parseYmd(addDays(today, day.daysUntilNextPack)).toLocaleDateString([], SHORT)} />
+            {inPack ? <DetailRow p={p} label="Next pack starts" value={short(addDays(today, inPack.daysUntilNextPack))} /> : null}
+            {needBy !== null && needBy > today ? <DetailRow p={p} label="Another pack needed" value={short(needBy)} /> : null}
+            <DetailRow p={p} label="Packs left" value={pill.left === null ? 'Not counted' : String(pill.left)} onEdit={() => router.push('/edit-stock')} />
+            {inPack ? (
+              <View style={{ marginTop: space.xs }}>
+                <GhostButton p={p} label="Start a new pack" onPress={newPack} />
+              </View>
+            ) : null}
           </Card>
         ) : null}
       </>

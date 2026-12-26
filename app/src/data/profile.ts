@@ -1,10 +1,10 @@
 import { asc, desc, eq, gt } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
-import { openPill } from '@/data/pill';
+import { openPill, type NewPill } from '@/data/pill';
 import { periods, profile } from '@/db/schema';
 import type { GapAnswer } from '@/domain/cycle';
-import type { PillSchedule } from '@/domain/pill';
+import type { Country } from '@/domain/pills';
 
 export type Profile = typeof profile.$inferSelect;
 
@@ -21,7 +21,8 @@ export type OnboardingAnswers = {
   periodLength: number | null;
   irregular: boolean;
   lastPeriodStart: string | null;
-  pill: PillSchedule | null;
+  pill: NewPill | null;
+  country: Country | null;
   reminderTime: string | null;
 };
 
@@ -37,6 +38,7 @@ export async function saveOnboarding(db: Db, a: OnboardingAnswers): Promise<void
       cycleLength: a.cycleLength,
       periodLength: a.periodLength,
       irregular: a.irregular,
+      country: a.country,
       reminderTime: a.reminderTime,
       onboardedAt: new Date(),
     });

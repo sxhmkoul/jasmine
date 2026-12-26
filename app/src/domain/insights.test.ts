@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { classifyGaps } from './cycle.ts';
+import { addDays } from './dates.ts';
 import { cycleDayOf, cycleRange, cycleRows, daysText, packRows, symptomRows } from './insights.ts';
 
 const starts = ['2026-09-01', '2026-09-29', '2026-10-29', '2026-12-20'];
@@ -48,11 +49,25 @@ test('days are written as ranges', () => {
 });
 
 test('packs count from the first recorded pill, and today only once answered', () => {
-  const s = { startDate: '2026-11-01', activeDays: 21, breakDays: 7 };
+  const s = { packs: ['2026-11-01', '2026-11-29'], activeDays: 21, breakDays: 7 };
   const doses = new Map([['2026-11-20', 'taken'], ['2026-11-21', 'skipped'], ['2026-11-29', 'taken'], ['2026-12-01', 'taken']] as const);
   assert.deepEqual(packRows(s, doses, '2026-12-02', '2026-11-20'), [
     { from: '2026-11-29', to: null, taken: 2, missed: 1 },
     { from: '2026-11-01', to: '2026-11-28', taken: 1, missed: 1 },
   ]);
   assert.deepEqual(packRows(s, new Map(), '2026-12-02', null), []);
+});
+
+test('a pack left early ends when the next one starts, and days between packs belong to neither', () => {
+  const taken = (from: string, n: number) => Array.from({ length: n }, (_, i) => [addDays(from, i), 'taken'] as const);
+  const early = { packs: ['2026-11-01', '2026-11-16'], activeDays: 21, breakDays: 7 };
+  assert.deepEqual(packRows(early, new Map([...taken('2026-11-01', 15), ...taken('2026-11-16', 2)]), '2026-11-18', '2026-11-01'), [
+    { from: '2026-11-16', to: null, taken: 2, missed: 0 },
+    { from: '2026-11-01', to: '2026-11-15', taken: 15, missed: 0 },
+  ]);
+  const late = { packs: ['2026-11-01', '2026-12-05'], activeDays: 21, breakDays: 7 };
+  assert.deepEqual(packRows(late, new Map([...taken('2026-11-01', 21), ...taken('2026-12-05', 1)]), '2026-12-05', '2026-11-01'), [
+    { from: '2026-12-05', to: null, taken: 1, missed: 0 },
+    { from: '2026-11-01', to: '2026-11-28', taken: 21, missed: 0 },
+  ]);
 });

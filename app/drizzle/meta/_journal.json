@@ -36,6 +36,13 @@
       "when": 1798051178947,
       "tag": "0004_round_franklin_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798279680152,
+      "tag": "0005_parallel_white_tiger",
+      "breakpoints": true
     }
   ]
 }

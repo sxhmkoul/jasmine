@@ -78,7 +78,7 @@ export function Stepper({ p, label, value, unit, min, max, step = 1, onChange, d
       <T p={p} v="body" style={{ flexShrink: 1 }}>{label}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         {btn('−', -step, value <= min, `Less: ${label}`)}
-        <T p={p} v="bodyStrong" style={{ minWidth: 72, textAlign: 'center' }} accessibilityLiveRegion="polite">{value} {unit}</T>
+        <T p={p} v="bodyStrong" style={{ minWidth: 72, textAlign: 'center' }} accessibilityLiveRegion="polite">{unit ? `${value} ${unit}` : value}</T>
         {btn('+', step, value >= max, `More: ${label}`)}
       </View>
     </View>
@@ -86,7 +86,7 @@ export function Stepper({ p, label, value, unit, min, max, step = 1, onChange, d
 }
 
 /** A row or chip the person selects. Selected: chip fill, outline in the button colour and a check mark, never colour alone. */
-export function Choice({ p, label, detail, selected, onPress, disabled }: { p: Palette; label: string; detail?: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
+export function Choice({ p, label, detail, image, selected, onPress, disabled }: { p: Palette; label: string; detail?: string; image?: ReactNode; selected: boolean; onPress: () => void; disabled?: boolean }) {
   return (
     <Press
       onPress={onPress}
@@ -94,6 +94,7 @@ export function Choice({ p, label, detail, selected, onPress, disabled }: { p: P
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected, disabled }}
       style={{ minHeight: 56, borderRadius: radius.card, paddingHorizontal: space.md, paddingVertical: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: selected ? p.chip : p.card, borderWidth: 1.5, borderColor: selected ? p.cta : 'transparent', opacity: disabled ? 0.5 : 1 }}>
+      {image}
       <View style={{ flex: 1 }}>
         <T p={p} v="bodyStrong">{label}</T>
         {detail ? <T p={p} v="callout" c="ink2">{detail}</T> : null}

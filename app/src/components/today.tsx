@@ -3,10 +3,11 @@ import { SymbolView } from 'expo-symbols';
 import { Platform, useWindowDimensions, View } from 'react-native';
 
 import type { DaySummary } from '@/data/logs';
-import type { PillDay } from '@/domain/pill';
+import { longBreakText, type PillDay } from '@/domain/pill';
 import { radius, space, type Palette } from '@/theme';
 
 import { RingMark } from './marks';
+import { Note } from './note';
 import { Card, GhostButton, Press, PrimaryButton, T, TileButton } from './ui';
 
 /** Glass on iOS 26, a solid pill with an outline everywhere else (DESIGN.md, "Surfaces and depth"). */
@@ -65,17 +66,22 @@ export function QuestionCard({ p, weekday, dateLabel, onYes, onNo }: { p: Palett
   );
 }
 
-export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, undoVisible, onTake, onUndo, onLogFlow }: {
+export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, off, undoVisible, onTake, onUndo, onNewPack, onLogFlow, children }: {
   p: Palette;
   day: PillDay;
   activeDays: number;
   breakDays: number;
   takenAt: Date | null | undefined;
   skipped: boolean;
+  /** Days with no pill so far, when that is more than the pack allows. */
+  off: number | null;
   undoVisible: boolean;
   onTake: () => void;
   onUndo: () => void;
+  onNewPack: () => void;
   onLogFlow: () => void;
+  /** The drawing of the pack, on days with a pill. */
+  children?: React.ReactNode;
 }) {
   if (day.kind === 'before-start') {
     return (
@@ -91,6 +97,15 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, undo
         <T p={p} v="headline">Break day {day.dayInPhase} of {breakDays}</T>
         <T p={p} v="callout" c="ink2">No pill today.</T>
         <PrimaryButton p={p} label="Log flow" onPress={onLogFlow} />
+      </Card>
+    );
+  }
+  if (day.kind === 'due') {
+    return (
+      <Card p={p} style={{ gap: space.sm }}>
+        <T p={p} v="callout">Start it here on the day you take its first pill.</T>
+        {off !== null ? <Note p={p}>{longBreakText(off, breakDays)}</Note> : null}
+        <PrimaryButton p={p} label="Start a new pack" onPress={onNewPack} />
       </Card>
     );
   }
@@ -124,6 +139,7 @@ export function DoseCard({ p, day, activeDays, breakDays, takenAt, skipped, undo
       ) : (
         <PrimaryButton p={p} label="Take pill" onPress={onTake} />
       )}
+      {children}
     </Card>
   );
 }
@@ -141,6 +157,19 @@ export function DetailRow({ p, label, value, onEdit }: { p: Palette; label: stri
         ) : null}
       </View>
     </View>
+  );
+}
+
+/** Shown from a week before a pack is needed that is not in the drawer yet. */
+export function LowStockCard({ p, needBy, onEdit }: { p: Palette; /** The day another pack is needed, or null when that is now. */ needBy: string | null; onEdit: () => void }) {
+  return (
+    <Card p={p} style={{ gap: space.sm }}>
+      <View>
+        <T p={p} v="headline">No unopened packs left</T>
+        <T p={p} v="callout" c="ink2">{needBy ? `You need another one by ${needBy}.` : 'Your next one is due now.'}</T>
+      </View>
+      <GhostButton p={p} label="I have more now" onPress={onEdit} />
+    </Card>
   );
 }
 

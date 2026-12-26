@@ -156,7 +156,7 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 **Onboarding (first run only; every step can be skipped and changed later)**
 1. Welcome: "Everything stays on this phone. Nothing is sent anywhere." Includes an **Import from another app** link.
 2. What to track. Multi-select: periods, a contraceptive method, symptoms, trying to conceive. Choosing both a hormonal method and trying to conceive asks which applies now.
-3. Method, if chosen: the method type, then its schedule (see Method setup).
+3. Method, if chosen: the country (prefilled from the phone's region, can be skipped, stays on the phone), which pill it is, then its schedule (see Method setup).
 4. Last period start, if known.
 5. Reminders: each reminder the method needs, with its time. Then the system notification permission prompt.
 6. Privacy: the app lock (on by default), the discreet icon and name (off by default), and neutral notification text (on by default).
@@ -167,6 +167,9 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
   - With no method, it shows cycle days, with the predicted range as a dashed band.
   - In the centre: today's action and its button.
 - Below the ring: the status line.
+- With a pill: the pack drawn as the real strip. Tapping a pill marks today's pill as taken from that pocket, and tapping an empty pocket opens the day it was taken.
+- When a new pack is due: the action is "Start a new pack", with a warning once the days without a pill are more than the pack's break.
+- From a week before another pack is needed, with none left: a card that says by when.
 - A quick log row with a flow chip and a symptoms chip.
 - A row for a missed earlier dose, when there is one.
 - On a long-acting method, the ring shows cycle days and the status line shows the next due date.
@@ -176,10 +179,13 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 
 **Method setup** (pushed from Onboarding or Settings)
 - **Pill:**
+  - Choose it from the list kept in the app, or "My pill isn't listed". The app looks nothing up online.
   - Presets: 21/7, 24/4, 26/2, 84/7, continuous, progestogen-only.
   - Custom: number of active days, number of break days (0–7), and flexible extended use (take continuously and start a break when chosen, with a minimum number of active days).
   - Late window in hours, from the leaflet.
   - Start date of the current pack, and the reminder time.
+  - Each pack starts on the day its first pill is really taken. Packs are not assumed to follow back to back.
+  - Unopened packs left (optional): shows when another one is needed, with a reminder a week before.
 - **Patch:** change day and time, the weeks worn, the off-week, and the start date.
 - **Ring:** weeks in and weeks out (or continuous), the insert date, and the reminder time.
 - **Injection:** interval in weeks, date of the last injection, and how many days before the due date to send a reminder.
@@ -252,7 +258,9 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 | Month swipe / Today button | Calendar | Scrolls months / returns to the current month |
 | Ring segment | Today | Shows that day's date and status as an inline label |
 | Start break now | Today (flexible extended pill only) | Starts the break today, once the minimum number of active days is met |
-| Skip break | Today (break days), Settings | Starts the next pack today. No bleed is predicted for the skipped break |
+| Start a new pack | Today | Choose the day its first pill is taken, up to today. One pack comes off the count. No bleed is predicted for a skipped break |
+| Pill in the strip | Today | On a pill day: marks today's pill as taken from that pocket. If today's pill is already marked: moves it to that pocket |
+| Empty pocket in the strip | Today | Opens the day that pill was taken |
 | Change method | Settings | Confirm sheet: "Your current method ends today." Confirm → new history entry, and predictions are recalculated |
 | Pregnant | Settings | Confirm → a pregnancy entry starts, predictions and dose reminders pause, and the ring shows the pregnancy week only if the person turns that on |
 | Pregnancy ended | Settings | Choose the outcome and date → the entry closes. Predictions stay paused until a period is logged |
@@ -275,6 +283,9 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 - A late dose: once past the reminder time plus the method's late window, Today shows the hours late and "Check your leaflet".
 - Marked twice: there is one record per dose, so the second tap does nothing.
 - Back-to-back packs: no bleed is predicted for the skipped break.
+- A pack started late: the days between packs are break days, not missed pills. If there were more of them than the pack allows, Today says how many and points to the leaflet for the first week of the new pack.
+- A pack started early: the old pack ends the day before.
+- A pack started by mistake can be taken back.
 - Breakthrough bleeding on active days: logged and shown, and predictions do not reset.
 - The start date is edited: every schedule day is recalculated.
 - Patch off-week, ring removed early, or injection overdue: the status line states the change that is due and how many days overdue it is.

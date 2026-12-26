@@ -5,7 +5,7 @@ import { dayMarks, monthWeeks, type CalendarContext } from './calendar.ts';
 
 const base: CalendarContext = {
   today: '2026-06-10',
-  schedule: { startDate: '2026-06-01', activeDays: 7, breakDays: 3 },
+  schedule: { packs: ['2026-06-01'], activeDays: 7, breakDays: 3 },
   doses: new Map([['2026-06-01', 'taken'], ['2026-06-02', 'skipped']]),
   periods: [],
   bleedingDays: new Set(),
@@ -19,9 +19,17 @@ test('pill days: taken, skipped, missed, not yet, break', () => {
   assert.equal(dayMarks('2026-06-03', base).dose, 'missed', 'passed with no record');
   assert.equal(dayMarks('2026-06-08', base).dose, 'break');
   assert.equal(dayMarks('2026-05-30', base).dose, null, 'before the pack starts');
-  const noRecordToday = { ...base, schedule: { startDate: '2026-06-06', activeDays: 7, breakDays: 3 } };
+  const noRecordToday = { ...base, schedule: { packs: ['2026-06-06'], activeDays: 7, breakDays: 3 } };
   assert.equal(dayMarks('2026-06-10', noRecordToday).dose, null, 'today is not missed yet');
   assert.equal(dayMarks('2026-06-12', noRecordToday).dose, null, 'future active day');
+});
+
+test('days between packs are break days, and days to come follow the plan', () => {
+  const c = { ...base, today: '2026-06-14' };
+  assert.equal(dayMarks('2026-06-12', c).dose, 'break', 'the pack and its break ended on the 10th');
+  assert.equal(dayMarks('2026-06-14', c).dose, null, 'a new pack is due today');
+  assert.equal(dayMarks('2026-06-16', c).dose, null, 'pill day of the pack to come');
+  assert.equal(dayMarks('2026-06-22', c).dose, 'break', 'break of the pack to come');
 });
 
 test('no pill schedule shows no dose marks', () => {

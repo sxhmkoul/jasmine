@@ -1,6 +1,6 @@
 import type { Prediction } from './cycle.ts';
 import { addDays, diffDays } from './dates.ts';
-import { pillDay, phaseFor, packLength, type Phase, type PillDay, type PillSchedule } from './pill.ts';
+import { pillDay, phaseFor, packLength, type PackDay, type Phase, type PillSchedule } from './pill.ts';
 
 /**
  * One mark on the ring on Today. 'plain' is a day with nothing to say: still to come, or before the first recorded pill.
@@ -22,7 +22,7 @@ export function isMissed(date: string, today: string, trackedFrom: string | null
 }
 
 /** The current pack, starting at the top of the ring. */
-export function packBeads(s: PillSchedule, day: Extract<PillDay, { kind: 'active' | 'break' }>, doses: ReadonlyMap<string, 'taken' | 'skipped'>, today: string, trackedFrom: string | null): Bead[] {
+export function packBeads(s: PillSchedule, day: PackDay, doses: ReadonlyMap<string, 'taken' | 'skipped'>, today: string, trackedFrom: string | null): Bead[] {
   const length = packLength(s);
   if (length > MAX_DAYS) {
     const now = Math.floor((day.packDay - 1) / 7);
@@ -53,7 +53,7 @@ export function cycleBeads(c: { lastStart: string; periodDays: number; predictio
 }
 
 /** What a screen reader says for the ring. */
-export function packRingLabel(s: PillSchedule, day: Extract<PillDay, { kind: 'active' | 'break' }>, beads: readonly Bead[]): string {
+export function packRingLabel(s: PillSchedule, day: PackDay, beads: readonly Bead[]): string {
   const count = (k: Bead['kind']) => beads.filter((b) => b.kind === k).length;
   const parts = [`Day ${day.packDay} of ${packLength(s)}`];
   if (packLength(s) <= MAX_DAYS) {
@@ -64,8 +64,8 @@ export function packRingLabel(s: PillSchedule, day: Extract<PillDay, { kind: 'ac
   return parts.join(', ');
 }
 
-/** The day of a pack for any date, or null before the first pack. Shared by Insights. */
+/** The day of a pack for any date, or null when no pack was in use. Shared by Insights. */
 export function packDayOf(s: PillSchedule, date: string): number | null {
   const d = pillDay(s, date);
-  return d.kind === 'before-start' ? null : d.packDay;
+  return d.kind === 'active' || d.kind === 'break' ? d.packDay : null;
 }

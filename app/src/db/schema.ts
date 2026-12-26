@@ -45,9 +45,13 @@ export const contraception = sqliteTable('contraception', {
   reminderTime: text('reminder_time'), // 'HH:mm'
   startDate: text('start_date').notNull(),
   endDate: text('end_date'),
+  /** Unopened packs at the last count, or null when she does not count them. */
+  stockCount: integer('stock_count'),
+  /** The newest pack at that count. Each pack started later comes out of the count. */
+  stockPackId: integer('stock_pack_id'),
 });
 
-/** Each pill pack started. Pill day N of a pack = date - startDate. */
+/** Each pill pack, on the day it was really started. A pack that has not been started has no row. */
 export const pillPacks = sqliteTable('pill_packs', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   contraceptionId: integer('contraception_id')
@@ -64,6 +68,8 @@ export const pillDoses = sqliteTable('pill_doses', {
     .references(() => pillPacks.id, { onDelete: 'cascade' }),
   status: text('status', { enum: ['taken', 'skipped'] }).notNull(),
   takenAt: integer('taken_at', { mode: 'timestamp_ms' }),
+  /** The pocket of the pack it came from, from 1, when she pointed at one. */
+  slot: integer('slot'),
 });
 
 /** The single settings row (id = 1): what she tracks, what she told us in onboarding. Absent until onboarding is finished. */
@@ -82,6 +88,10 @@ export const profile = sqliteTable('profile', {
   reminderNotificationId: text('reminder_notification_id'),
   /** 'beep' is Jasmine's watch beep, 'phone' the phone's own notification sound. */
   reminderSound: text('reminder_sound', { enum: ['beep', 'phone'] }).notNull().default('beep'),
+  /** The reminder that packs are running low, or null when none is set. */
+  stockNotificationId: text('stock_notification_id'),
+  /** Decides which pills and which leaflet come first. Null when she skipped the question. */
+  country: text('country', { enum: ['IN', 'GB', 'US', 'other'] }),
   /** Ask for the phone's fingerprint, face or screen lock when the app opens. */
   appLock: integer('app_lock', { mode: 'boolean' }).notNull().default(false),
   onboardedAt: integer('onboarded_at', { mode: 'timestamp_ms' }).notNull(),

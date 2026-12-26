@@ -137,7 +137,7 @@ export default function Insights() {
     const symptoms = symptomRows(logs, (d) => (pill ? packDayOf(pill.schedule, d) : cycleDayOf(starts, ranges, d)));
     const lastDay = Math.max(0, ...symptoms.flatMap((s) => s.days.map((d) => d.day)));
     const axis = pill ? packLength(pill.schedule) : Math.max(28, cycleRange(cycles)?.max ?? 0, lastDay);
-    const packs = pill ? packRows(pill.schedule, new Map((await getDoses(db, pill.schedule.startDate, today)).map((d) => [d.date, d.status])), today, await getFirstDose(db, pill)) : [];
+    const packs = pill ? packRows(pill.schedule, new Map((await getDoses(db, pill.schedule.packs[0], today)).map((d) => [d.date, d.status])), today, await getFirstDose(db, pill)) : [];
     setData({ onPill: pill !== null, cycles, symptoms, axis, packs });
   }, [db, profile]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));

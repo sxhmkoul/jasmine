@@ -13,7 +13,7 @@ import { syncReminder } from '@/data/reminder';
 import { deleteEverything, setAppLock } from '@/data/settings';
 import { useDb, useProfile } from '@/db/provider';
 import { parseYmd, toYmd } from '@/domain/dates';
-import { packStartFor } from '@/domain/pill';
+import { countryName } from '@/domain/pills';
 import { resetOnboarding } from '@/onboarding';
 import { space, usePalette } from '@/theme';
 import { useTint } from '@/use-tint';
@@ -67,7 +67,7 @@ export default function Settings() {
   function confirmDelete() {
     Alert.alert(
       'Delete everything?',
-      'This removes all your logs, your pill schedule and your reminder from this phone. It cannot be undone.',
+      'This removes all your logs, your pill packs and your reminders from this phone. It cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -85,8 +85,7 @@ export default function Settings() {
     );
   }
 
-  const today = toYmd(new Date());
-  const packStart = pill ? packStartFor(pill.schedule, today) : null;
+  const packStart = pill?.schedule.packs.at(-1);
 
   return (
     <Animated.View style={{ flex: 1, backgroundColor: p.bg, transitionProperty: 'backgroundColor', transitionDuration: reduceMotion ? 150 : 600, transitionTimingFunction: 'ease-in-out' }}>
@@ -98,8 +97,11 @@ export default function Settings() {
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Pill</T>
             {pill ? (
               <>
-              <DetailRow p={p} label="Layout" value={`${pill.schedule.activeDays} active · ${pill.schedule.breakDays} off`} onEdit={() => router.push('/edit-layout')} />
-              {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} /> : null}
+                <DetailRow p={p} label="Pill" value={pill.brand ?? 'Not listed'} onEdit={() => router.push('/edit-pill')} />
+                <DetailRow p={p} label="Layout" value={`${pill.schedule.activeDays} active · ${pill.schedule.breakDays} off`} />
+                {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} /> : null}
+                <DetailRow p={p} label="Packs left" value={pill.left === null ? 'Not counted' : String(pill.left)} onEdit={() => router.push('/edit-stock')} />
+                <DetailRow p={p} label="Country" value={countryName(profile?.country ?? null)} onEdit={() => router.push('/edit-country')} />
                 <GhostButton p={p} label="Stop the pill" onPress={confirmStop} />
               </>
             ) : (

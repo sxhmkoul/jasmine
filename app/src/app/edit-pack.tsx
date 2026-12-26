@@ -1,16 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { DatePicker } from '@/components/date-picker';
 import { Step } from '@/components/step';
 import { GhostButton, PrimaryButton, T } from '@/components/ui';
-import { getActivePill, setPackStart, type ActivePill } from '@/data/pill';
+import { getActivePill, movePack, removePack, type ActivePill } from '@/data/pill';
+import { syncReminder } from '@/data/reminder';
 import { useDb } from '@/db/provider';
-import { addDays, diffDays, toYmd } from '@/domain/dates';
-import { packStartFor, pillDay } from '@/domain/pill';
+import { addDays, toYmd } from '@/domain/dates';
+import { startSummary } from '@/domain/pill';
 import { space, usePalette } from '@/theme';
 
-/** Change the date the current pack started. */
+/** Correct the date the current pack started, or take back a pack that was not started. */
 export default function EditPack() {
   const db = useDb();
   const router = useRouter();
@@ -23,28 +25,30 @@ export default function EditPack() {
   useEffect(() => {
     void getActivePill(db).then((a) => {
       setPill(a);
-      if (a) setDate(packStartFor(a.schedule, today));
+      setDate(a?.schedule.packs.at(-1) ?? null);
     });
-  }, [db, today]);
+  }, [db]);
 
   if (!pill || !date) return null;
-  const current = packStartFor(pill.schedule, today);
-  // Move the whole schedule by the same number of days, so earlier packs stay lined up.
-  const newScheduleStart = current ? addDays(pill.schedule.startDate, diffDays(current, date)) : date;
-  const preview = pillDay({ ...pill.schedule, startDate: newScheduleStart }, today);
-  const summary =
-    preview.kind === 'before-start'
-      ? 'Choose a date that is not in the future.'
-      : preview.kind === 'break'
-        ? `Today would be break day ${preview.dayInPhase}. No pill today.`
-        : `Today would be pill ${preview.dayInPhase} of ${pill.schedule.activeDays}.`;
-  const unchanged = date === current;
+  const { packs } = pill.schedule;
+  const before = packs.at(-2);
 
   async function save() {
-    if (!pill) return;
-    const result = await setPackStart(db, pill, newScheduleStart);
-    if (result === 'doses-before') setBlocked(true);
-    else router.back();
+    if (!pill || !date) return;
+    if ((await movePack(db, pill, date)) === 'doses-before') return setBlocked(true);
+    await syncReminder(db);
+    router.back();
+  }
+
+  function confirmRemove() {
+    Alert.alert('Take back this pack?', 'Jasmine goes back to the pack before it. Pills marked on days that pack does not cover are removed.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Take it back',
+        style: 'destructive',
+        onPress: () => { if (pill) void removePack(db, pill).then(() => syncReminder(db)).then(() => router.back()); },
+      },
+    ]);
   }
 
   return (
@@ -53,13 +57,14 @@ export default function EditPack() {
       lead="Choose the day you took the first pill of this pack."
       footer={() => (
         <>
-          <PrimaryButton p={p} label="Save" disabled={unchanged || preview.kind === 'before-start'} onPress={() => void save()} />
+          <PrimaryButton p={p} label="Save" disabled={date === packs.at(-1)} onPress={() => void save()} />
           <GhostButton p={p} label="Cancel" onPress={() => router.back()} />
         </>
       )}>
-      <DatePicker p={p} value={date} max={today} onChange={(d) => { setBlocked(false); setDate(d); }} />
-      <T p={p} v="bodyStrong" accessibilityLiveRegion="polite">{summary}</T>
+      <DatePicker p={p} value={date} min={before && addDays(before, 1)} max={today} onChange={(d) => { setBlocked(false); setDate(d); }} />
+      <T p={p} v="bodyStrong" accessibilityLiveRegion="polite">{startSummary({ ...pill.schedule, packs: [date] }, today)}</T>
       {blocked ? <T p={p} v="callout" c="ink2" style={{ marginTop: space.xxs }}>You have pills logged before that date. Choose an earlier date, or undo those pills first.</T> : null}
+      {before ? <GhostButton p={p} label="I haven’t started this pack" tone="danger" onPress={confirmRemove} /> : null}
     </Step>
   );
 }

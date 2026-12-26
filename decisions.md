@@ -173,7 +173,7 @@
 - Rejected: Stitch's reminder time and late-window fields without working behaviour; a native date picker (it needs a new native build).
 - Rests on: designer's feedback after first run, 2026-12-21.
 
-## 2026-12-21 · Pack position by start date or pill number; reminder time uses the system picker
+## 2026-12-21 · Pack position by start date or pill number; reminder time uses the system picker [rolling forward superseded 2026-12-26]
 - Decided by: the designer (a date picker for where she is in the pack, a time picker for the reminder); Claude (default) for the details
 - Why: people remember the day they opened a pack more easily than a pill number, and typing hours and minutes is slower than the picker they already know.
 - Defaults chosen by Claude:
@@ -209,7 +209,7 @@
 - Rejected: marking today as missed before the day ends; predicting a bleed for pill users from past periods.
 - Rests on: build of the Calendar screen, 2026-12-21.
 
-## 2026-12-21 · Settings, app lock and release hardening
+## 2026-12-21 · Settings, app lock and release hardening [regrouping superseded 2026-12-26]
 - Decided by: Claude (default)
 - Why: privacy is the product's main promise, so the lock, the reminder control and deleting everything come before the controls that need new data models.
 - Defaults chosen by Claude:
@@ -286,3 +286,43 @@
 - Why: it matches Today and does not show what the app is for.
 - Rejected: a jasmine flower or a droplet. The design has no floral imagery, and a droplet gives the subject away.
 - Rests on: DESIGN.md.
+
+## 2026-12-26 · Each pack starts on the day its first pill is really taken
+- Decided by: the designer (packs are started from any pill, and sometimes on a random day after running out); Claude (default) for the details
+- Why: packs were assumed to follow back to back, so one started late put every later day, break and missed pill on the wrong date.
+- Defaults chosen by Claude:
+  - A pack begins only when the person starts it. Until then Today says a new pack is due, and those days are not marked as missed.
+  - More days without a pill than the pack's break gives a note with the number of days and "Check your leaflet, or ask a doctor or pharmacist." It gives no instruction on what to do. The note stays for the first seven days of the new pack.
+  - Starting a pack early ends the old one the day before. The newest pack can be moved or taken back.
+  - Existing logs are kept. An update writes down the back-to-back packs the app had been showing, so nothing moves.
+  - Changing the pill or its layout keeps the pack start dates.
+  - "Done" on the reminder when a pack is due starts it that day.
+- Rejected: asking which numbered pill was taken first. All 21 Yasmin pills are identical, so only the dates matter.
+- Rests on: the designer's request, 2026-12-24; [Yasmin leaflet, UK](https://www.medicines.org.uk/emc/files/pil.1607.pdf?view=pil).
+
+## 2026-12-26 · The pack is drawn as the real strip, and tapping a pill marks it
+- Decided by: the designer (a real pill in place of dots, matte and realistic, made with three.js, from a photo of the strip); Claude (default) for the form
+- Why: the strip on the screen matches the one in the hand, including pills taken out of order.
+- Defaults chosen by Claude:
+  - The pictures are rendered once by the scripts in `design/pill-art` and shipped as images. three.js is not in the app.
+  - They are the one exception to "no gradients".
+  - Pills in the strip are unmarked, because the "DO" mark reads as a face at that size. The marked pill is used where it is large.
+- Rejected: live 3D in the app (weight and battery for a picture that does not move).
+- Rests on: the designer's request and photo, 2026-12-24.
+
+## 2026-12-26 · Packs left are counted, with a reminder a week before another is needed
+- Decided by: the designer (warn before running out); Claude (default) for the details
+- Defaults chosen by Claude:
+  - Counting is optional. One pack is one strip. Starting a pack takes one off.
+  - The reminder comes once, at 10:00, seven days before the first day with no pack. It says only "Reminder".
+- Rests on: the designer's request, 2026-12-24.
+
+## 2026-12-26 · The pill is chosen from a list inside the app; the country is asked once
+- Decided by: the designer (choose the pill by name, ask the country in setup); Claude (default) for the list in the app
+- Why: looking a pill up in a public medicine service would send its name to a server, and the app has no network code.
+- Defaults chosen by Claude:
+  - The list starts with Yasmin. Any other pill is set up by its layout.
+  - The country is prefilled from the phone's time zone and region, can be skipped, and stays on the phone.
+  - No pill is chosen in advance.
+- Rejected: a live medicine lookup; an AI assistant for now, because it would send health questions to a server. A searchable FAQ with sources comes instead.
+- Rests on: the designer's request, 2026-12-24; "Production Android builds remove the INTERNET permission", 2026-12-14.
