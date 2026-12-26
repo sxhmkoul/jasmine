@@ -11,7 +11,7 @@ import { beadAt, beadText, onBeads, type Bead } from '@/domain/ring';
 import { radius, space, type Palette } from '@/theme';
 import { palettes } from '@/theme/palette';
 
-import { Droplet } from './marks';
+import { PeriodMark } from './period-mark';
 import { PillDot } from './pill-picture';
 import { T } from './ui';
 
@@ -26,7 +26,7 @@ function Mark({ bead, p, size, look, angle }: { bead: Bead; p: Palette; size: nu
   const own = palettes[bead.phase][scheme];
   const dot = Math.min(16, size);
   if (bead.kind === 'taken') return <PillDot look={look} size={size} />;
-  if (bead.kind === 'bleed' || bead.kind === 'expected') return <Droplet p={p} mark={bead.kind === 'bleed' ? 'logged' : 'expected'} size={dot * 0.85} />;
+  if (bead.kind === 'bleed' || bead.kind === 'expected') return <PeriodMark p={p} mark={bead.kind === 'bleed' ? 'logged' : 'expected'} size={Math.min(24, size * 1.05)} />;
   if (bead.kind === 'break') return <View style={{ width: dot, height: 3, borderRadius: 2, backgroundColor: own.cta, transform: [{ rotate: `${angle + 90}deg` }] }} />;
   if (bead.kind === 'missed') return <View style={{ width: size * 0.87, height: size * 0.87, borderRadius: size, borderWidth: 2.5, borderColor: p.signal }} />;
   if (bead.kind === 'plain') return <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: own.line }} />;
@@ -85,8 +85,8 @@ export function DayRing({ p, beads, look, pillDay, ringLabel, today, date, day, 
   const r = (size - BOX) / 2;
   const gap = (2 * Math.PI * r) / beads.length;
   const pill = Math.min(23, gap * 0.75);
-  const todaySize = pillDay ? Math.min(BOX, gap * 1.24) : 28;
   const now = Math.max(0, beads.findIndex((b) => b.today));
+  const todaySize = pillDay || beads[now]?.kind === 'bleed' ? Math.min(BOX, gap * 1.24) : 28;
   const canOpen = beads.every((b) => b.date !== null);
 
   /** The bead under the finger, and whether the words show it instead of today. */
@@ -200,8 +200,12 @@ export function DayRing({ p, beads, look, pillDay, ringLabel, today, date, day, 
                     <Mark bead={b} p={p} size={pill} look={look} angle={angle} />
                   ) : pillDay ? (
                     <PillToday bead={b} p={p} size={todaySize} look={look} />
+                  ) : b.kind === 'bleed' ? (
+                    <View style={{ width: todaySize, height: todaySize, borderRadius: radius.full, borderWidth: 3, borderColor: p.cta, backgroundColor: p.card, alignItems: 'center', justifyContent: 'center' }}>
+                      <PeriodMark p={p} size={todaySize * 0.6} />
+                    </View>
                   ) : (
-                    <View style={{ width: todaySize, height: todaySize, borderRadius: radius.full, backgroundColor: b.kind === 'bleed' ? p.bleed : p.cta }} />
+                    <View style={{ width: todaySize, height: todaySize, borderRadius: radius.full, backgroundColor: p.cta }} />
                   )}
                   {i === pick ? <View style={{ position: 'absolute', width: b.today ? todaySize + 8 : pill + 12, height: b.today ? todaySize + 8 : pill + 12, borderRadius: radius.full, borderWidth: 2.5, borderColor: p.ink }} /> : null}
                 </View>

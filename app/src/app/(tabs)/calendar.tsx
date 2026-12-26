@@ -4,7 +4,8 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DAY_SCALE, Droplet } from '@/components/marks';
+import { DAY_SCALE } from '@/components/marks';
+import { PeriodMark } from '@/components/period-mark';
 import { PillDot } from '@/components/pill-picture';
 import { Card, Press, T } from '@/components/ui';
 import { getCalendarData } from '@/data/logs';
@@ -39,8 +40,8 @@ function Legend({ p, look }: { p: Palette; /** Null when there is no pill. */ lo
           { glyph: <DoseGlyph p={p} mark="break" look={look} />, label: 'Break' },
         ]
       : []),
-    { glyph: <Droplet p={p} mark="logged" />, label: 'Period' },
-    ...(look ? [] : [{ glyph: <Droplet p={p} mark="expected" />, label: 'Expected' }]),
+    { glyph: <PeriodMark p={p} />, label: 'Period' },
+    ...(look ? [] : [{ glyph: <PeriodMark p={p} mark="expected" />, label: 'Expected' }]),
   ];
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.xs }}>
@@ -144,7 +145,7 @@ export default function Calendar() {
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 15 }}>
                           {m.dose ? <DoseGlyph p={p} mark={m.dose} look={lookOf(pill?.brand ?? null)} /> : null}
-                          {m.bleed ? <Droplet p={p} mark={m.bleed} /> : null}
+                          {m.bleed ? <PeriodMark p={p} mark={m.bleed} /> : null}
                         </View>
                       </Press>
                     </View>

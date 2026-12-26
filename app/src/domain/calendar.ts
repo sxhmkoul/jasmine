@@ -22,6 +22,15 @@ export type CalendarContext = {
   trackedFrom?: string | null;
 };
 
+/** Whether a day that has come was a bleeding day: inside a period, or with light, medium or heavy flow logged. */
+export function bled(date: string, c: Pick<CalendarContext, 'today' | 'periods' | 'bleedingDays' | 'defaultPeriodLength'>): boolean {
+  if (date > c.today) return false;
+  return c.bleedingDays.has(date) || c.periods.some((p) => {
+    const d = diffDays(p.startDate, date);
+    return d >= 0 && d < (p.lengthDays ?? c.defaultPeriodLength);
+  });
+}
+
 /**
  * The marks for one calendar day (DESIGN.md, "Day states").
  * A pill day with no record is missed once the day has passed, and shows nothing today or later.
@@ -41,17 +50,8 @@ export function dayMarks(date: string, c: CalendarContext): DayMarks {
     }
   }
 
-  let bleed: BleedMark = null;
-  if (date <= c.today) {
-    const inPeriod = c.periods.some((p) => {
-      const d = diffDays(p.startDate, date);
-      return d >= 0 && d < (p.lengthDays ?? c.defaultPeriodLength);
-    });
-    if (inPeriod || c.bleedingDays.has(date)) bleed = 'logged';
-  } else if (c.prediction && date >= c.prediction.from && date <= c.prediction.to) {
-    bleed = 'expected';
-  }
-  return { dose, bleed };
+  const expected = date > c.today && c.prediction !== null && date >= c.prediction.from && date <= c.prediction.to;
+  return { dose, bleed: bled(date, c) ? 'logged' : expected ? 'expected' : null };
 }
 
 /** The weeks of a month, Monday first, as rows of 7 dates; days outside the month are null. */

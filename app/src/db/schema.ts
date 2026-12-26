@@ -96,6 +96,8 @@ export const profile = sqliteTable('profile', {
   stockNotificationId: text('stock_notification_id'),
   /** Decides which pills and which leaflet come first. Null when she skipped the question. */
   country: text('country', { enum: ['IN', 'GB', 'US', 'other'] }),
+  /** The picture for a period day: a soft drop, or a rose for someone who wants it to be less obvious. */
+  periodLook: text('period_look', { enum: ['drop', 'rose'] }).notNull().default('drop'),
   /** Ask for the phone's fingerprint, face or screen lock when the app opens. */
   appLock: integer('app_lock', { mode: 'boolean' }).notNull().default(false),
   onboardedAt: integer('onboarded_at', { mode: 'timestamp_ms' }).notNull(),

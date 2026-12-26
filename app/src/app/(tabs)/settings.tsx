@@ -115,6 +115,11 @@ export default function Settings() {
           </Card>
 
           <Card p={p}>
+            <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Period</T>
+            <DetailRow p={p} label="Picture" value={profile?.periodLook === 'rose' ? 'Rose' : 'Drop'} onEdit={() => router.push('/edit-period-look')} />
+          </Card>
+
+          <Card p={p}>
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Reminder</T>
             <DetailRow p={p} label="Daily reminder" value={formatReminder(profile?.reminderTime ?? null)} onEdit={() => router.push('/edit-reminder')} />
           </Card>

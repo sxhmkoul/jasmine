@@ -8,6 +8,7 @@ import { radius, space, type Palette } from '@/theme';
 
 import { RingMark } from './marks';
 import { Note } from './note';
+import { PeriodMark } from './period-mark';
 import { Card, GhostButton, Press, PrimaryButton, T, TileButton } from './ui';
 
 /** Glass on iOS 26, a solid pill with an outline everywhere else (DESIGN.md, "Surfaces and depth"). */
@@ -183,7 +184,7 @@ const FLOW_LABEL = { none: 'None', spotting: 'Spotting', light: 'Light', medium:
 export function LogGrid({ p, summary, periodDay, onOpen }: { p: Palette; summary: DaySummary; periodDay: number | null; onOpen: () => void }) {
   const { fontScale } = useWindowDimensions();
   const cells = [
-    { title: 'Flow', value: summary.flow ? FLOW_LABEL[summary.flow] : periodDay !== null ? `Period day ${periodDay} · add flow` : null },
+    { title: 'Flow', value: summary.flow ? FLOW_LABEL[summary.flow] : periodDay !== null ? `Period day ${periodDay} · add flow` : null, bleeding: summary.flow ? summary.flow !== 'none' : periodDay !== null },
     { title: 'How I feel', value: summary.moods.join(', ') || null },
     { title: 'Symptoms', value: summary.symptoms.join(', ') || null },
     { title: 'Note', value: summary.note || null },
@@ -198,7 +199,10 @@ export function LogGrid({ p, summary, periodDay, onOpen }: { p: Palette; summary
             onPress={onOpen}
             accessibilityLabel={`${c.title}: ${c.value ?? 'not logged'}`}
             style={{ flexBasis: fontScale > 1.4 ? '100%' : '47%', flexGrow: 1, minHeight: 88, borderRadius: radius.card, padding: space.md, backgroundColor: p.card, gap: space.xxs }}>
-            <T p={p} v="label">{c.title}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs }}>
+              <T p={p} v="label" style={{ flexShrink: 1 }}>{c.title}</T>
+              {c.bleeding ? <PeriodMark p={p} size={22} /> : null}
+            </View>
             <T p={p} v="callout" c="ink2" numberOfLines={2}>{c.value ?? 'Tap to log'}</T>
           </Press>
         ))}

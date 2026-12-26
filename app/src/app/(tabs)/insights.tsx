@@ -4,7 +4,6 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Droplet } from '@/components/marks';
 import { Card, T } from '@/components/ui';
 import { getSymptomDays } from '@/data/logs';
 import { getActivePill, getDoses, getFirstDose, getPillRanges } from '@/data/pill';
@@ -59,7 +58,7 @@ function Cycles({ p, rows }: { p: Palette; rows: CycleRow[] }) {
       })}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.xxs }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Droplet p={p} mark="logged" />
+          <View style={{ width: 16, height: 10, borderRadius: 4, backgroundColor: p.bleed }} />
           <T p={p} v="caption" c="ink2">Period</T>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

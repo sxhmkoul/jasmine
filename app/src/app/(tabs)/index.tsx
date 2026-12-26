@@ -11,11 +11,12 @@ import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
 import { MAX_POCKETS, Strip } from '@/components/strip';
 import { DetailRow, DoseCard, GapCard, Header, LogGrid, LowStockCard, QuestionCard } from '@/components/today';
-import { getDaySummary, type DaySummary } from '@/data/logs';
+import { getCalendarData, getDaySummary, type DaySummary } from '@/data/logs';
 import { getActivePill, getDoses, getFirstDose, getLastTaken, getPillRanges, markDose, setPocket, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getPeriods, setGapAnswer, startPeriod, undoPeriod } from '@/data/profile';
 import { onReminderDone } from '@/data/reminder';
 import { useDb, useProfile } from '@/db/provider';
+import { bled } from '@/domain/calendar';
 import { classifyGaps, cycleDay, gapToAsk, inPeriod, predictNext, type GapAnswer } from '@/domain/cycle';
 import { addDays, parseYmd, toYmd } from '@/domain/dates';
 import { hasHelp } from '@/domain/help';
@@ -44,6 +45,8 @@ export default function Today() {
   /** Days with no pill before this pack, or so far when a new one is due. Null when that is within the pack's break. */
   const [off, setOff] = useState<number | null>(null);
   const [answeredGap, setAnsweredGap] = useState<string | null>(null);
+  /** Days of this pack with flow logged. */
+  const [flowDays, setFlowDays] = useState<ReadonlySet<string>>(new Set());
   const [log, setLog] = useState<DaySummary>({ flow: null, moods: [], symptoms: [], note: '' });
   /** The day just marked as taken, and whether it was marked as skipped before, so Undo can put that back. */
   const [undoFor, setUndoFor] = useState<{ date: string; wasSkipped: boolean } | null>(null);
@@ -65,6 +68,7 @@ export default function Today() {
       const until = pillDay(s, now).kind === 'due' ? now : start;
       setOff(longBreak(s, await getLastTaken(db, active, until), until));
       setDoses(await getDoses(db, addDays(start, -1), now));
+      setFlowDays((await getCalendarData(db, start, now)).bleedingDays);
     }
   }, [db]);
 
@@ -232,7 +236,7 @@ export default function Today() {
     const question = questionDate(schedule, today, new Set(doses.map((d) => d.date)));
     const todayDose = doseByDate.get(today);
     const inPack = day.kind === 'active' || day.kind === 'break' ? day : null;
-    const beads = inPack && packBeads(schedule, inPack, new Map(doses.map((d) => [d.date, d.status])), today, trackedFrom);
+    const beads = inPack && packBeads(schedule, inPack, new Map(doses.map((d) => [d.date, d.status])), today, trackedFrom, (date) => bled(date, { today, periods: periodList, bleedingDays: flowDays, defaultPeriodLength: profile?.periodLength ?? 5 }));
     const packStart = day.kind === 'before-start' ? null : day.packStart;
     const taken = doses.filter((d) => packStart !== null && d.date >= packStart && d.status === 'taken');
     const emptied = pockets(schedule.activeDays, taken);

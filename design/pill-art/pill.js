@@ -15,6 +15,9 @@ if (MARK) {
   c.beginPath(); c.roundRect(0.25 - w, -h, 2 * w, 2 * h, w * .8); c.stroke();
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
+// slit=1: a score line across the pill, wide and deep enough to read at 12 points. It fades out before the edge.
+const SLIT = q.get('slit') === '1';
+if (SLIT) { const fade = c.createLinearGradient(0, 0, M, 0); for (const [at, tone] of [[.05, '#fff'], [.16, '#000'], [.84, '#000'], [.95, '#fff']]) fade.addColorStop(at, tone); c.strokeStyle = fade; c.lineCap = 'butt'; c.lineWidth = +(q.get('line') || .13) * M / 2; c.beginPath(); c.moveTo(0, M / 2); c.lineTo(M, M / 2); c.stroke(); }
 const soft = document.createElement('canvas'); soft.width = soft.height = M; const sc = soft.getContext('2d', { willReadFrequently: true }); sc.filter = 'blur(7px)'; sc.drawImage(hm, 0, 0);
 const px = sc.getImageData(0, 0, M, M).data;
 const mark = (x, y) => { const u = Math.min(M - 2, Math.max(0, (x * .5 + .5) * (M - 1))), v = Math.min(M - 2, Math.max(0, (.5 - y * .5) * (M - 1))); const i = u | 0, j = v | 0, f = u - i, g = v - j, a = (I, J) => px[(J * M + I) * 4] / 255; return (a(i, j) * (1 - f) + a(i + 1, j) * f) * (1 - g) + (a(i, j + 1) * (1 - f) + a(i + 1, j + 1) * f) * g; };

@@ -1,8 +1,9 @@
-// Renders the images in app/assets/images/pack with three.js in headless Chrome. The app ships the pictures, never the 3D engine.
+// Renders the images in app/assets/images/pack and app/assets/images/period with three.js in headless Chrome. The app ships the pictures, never the 3D engine.
 // Usage: npm install --ignore-scripts, then npm run render. Set CHROME if Chrome is somewhere else.
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), url = require('url');
 const esbuild = require('esbuild');
 const OUT = path.join(__dirname, '../../app/assets/images/pack');
+const PERIOD = path.join(__dirname, '../../app/assets/images/period');
 // The reminder's pop-up is native Android and reads its pictures from its own module.
 const POPUP = path.join(__dirname, '../../app/modules/ring/android/src/main/res/drawable-nodpi');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -15,15 +16,20 @@ const JOBS = [
   ['strip', 'silver-foil', 'look=silver&pocket=0'],
   ['pill', 'yasmin', 'mark=1&shadow=0&v=1.06&tilt=16&size=168&line=0.05&deep=0.04&color=%23F4E9C6'],
   ['pill', 'white', 'mark=0&shadow=0&v=1.06&tilt=16&size=168&color=%23FBFAF6'],
-  // The pills on the day ring, drawn at 28 points or less. A mark that small looks like a face, so they are plain.
-  ['pill', 'dot-yellow', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104'],
-  ['pill', 'dot-white', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104&color=%23FBFAF6'],
+  // The pills on the day ring, drawn at 28 points or less. The imprint looks like a face that small, so they have a score line instead.
+  ['pill', 'dot-yellow', 'mark=0&slit=1&line=0.17&deep=0.1&spin=35&shadow=0&edge=1&v=1.16&tilt=16&size=104'],
+  ['pill', 'dot-white', 'mark=0&slit=1&line=0.17&deep=0.1&spin=35&shadow=0&edge=1&v=1.16&tilt=16&size=104&color=%23FBFAF6'],
+  // A bleeding day: the drop, and the rose for anyone who picks it in Settings. The small rose has fewer petals, so they stay apart.
+  ...['drop', 'rose'].flatMap((shape) => ['', '-dark'].flatMap((mode) => {
+    const look = `shape=${shape}${mode && '&dark=1'}${shape === 'rose' ? '&tilt=24&v=1.15' : '&v=1.05'}`;
+    return [['mark', shape + mode, look + '&size=132', PERIOD], ['mark', shape + '-small' + mode, look + '&size=72' + (shape === 'rose' ? '&petals=13' : ''), PERIOD]];
+  })),
   ['pill', 'ring_pill_yellow', 'mark=1&size=840', POPUP],
   ['pill', 'ring_pill_white', 'mark=0&size=840&color=%23FBFAF6', POPUP],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pill-art-'));
-for (const dir of [OUT, POPUP]) fs.mkdirSync(dir, { recursive: true });
-for (const s of ['strip', 'pill']) {
+for (const dir of [OUT, PERIOD, POPUP]) fs.mkdirSync(dir, { recursive: true });
+for (const s of ['strip', 'pill', 'mark']) {
   esbuild.buildSync({ entryPoints: [path.join(__dirname, s + '.js')], bundle: true, format: 'iife', outfile: path.join(tmp, s + '.bundle.js'), logLevel: 'error' });
   fs.writeFileSync(path.join(tmp, s + '.html'), `<!doctype html><body><script src="${s}.bundle.js"></script>`);
 }

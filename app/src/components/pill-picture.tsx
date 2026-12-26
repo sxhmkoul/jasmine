@@ -9,7 +9,7 @@ const DOT = { yellow: require('@/assets/images/pack/dot-yellow.png'), white: req
 /** The small pictures leave this much room around the pill for its rim and shadow. */
 const ROOM = 1.16;
 
-/** The pill as a mark on the ring or in the calendar. Plain, because an imprint this small looks like a face. */
+/** The pill as a mark on the ring or in the calendar. It has a score line, so it reads as a tablet; the real imprint looks like a face this small. */
 export function PillDot({ look, size }: { look: Look; size: number }) {
   const box = size * ROOM;
   return <Image source={DOT[look]} style={{ width: box, height: box }} fadeDuration={0} accessible={false} />;

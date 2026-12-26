@@ -27,8 +27,8 @@ export function isMissed(date: string, today: string, trackedFrom: string | null
   return date < today && trackedFrom !== null && date >= trackedFrom;
 }
 
-/** The current pack, starting at the top of the ring. */
-export function packBeads(s: PillSchedule, day: PackDay, doses: ReadonlyMap<string, 'taken' | 'skipped'>, today: string, trackedFrom: string | null): Bead[] {
+/** The current pack, starting at the top of the ring. A break day with bleeding shows the bleeding; on a pill day the pill comes first. */
+export function packBeads(s: PillSchedule, day: PackDay, doses: ReadonlyMap<string, 'taken' | 'skipped'>, today: string, trackedFrom: string | null, bled: (date: string) => boolean = () => false): Bead[] {
   const length = packLength(s);
   if (length > MAX_DAYS) {
     const now = Math.floor((day.packDay - 1) / 7);
@@ -40,7 +40,7 @@ export function packBeads(s: PillSchedule, day: PackDay, doses: ReadonlyMap<stri
   return Array.from({ length }, (_, i) => {
     const date = addDays(day.packStart, i);
     const status = doses.get(date);
-    const kind = i >= s.activeDays ? 'break' : status === 'taken' ? 'taken' : status === 'skipped' || isMissed(date, today, trackedFrom) ? 'missed' : 'plain';
+    const kind = i >= s.activeDays ? (bled(date) ? 'bleed' : 'break') : status === 'taken' ? 'taken' : status === 'skipped' || isMissed(date, today, trackedFrom) ? 'missed' : 'plain';
     return { kind, today: date === today, phase: phaseFor(s, i), date };
   });
 }
@@ -75,7 +75,8 @@ export function beadText(b: Bead, today: string): string {
   if (b.kind === 'taken') return 'Pill taken';
   if (b.kind === 'missed') return 'Pill missed';
   if (b.kind === 'break') return 'Break day';
-  if (b.kind === 'bleed') return 'Period day';
+  // Only a pack has a Rest phase, so this is its break.
+  if (b.kind === 'bleed') return b.phase === 'rest' ? 'Break day, bleeding' : 'Period day';
   if (b.today) return 'Today';
   return b.kind === 'plain' ? 'Nothing marked' : 'Ordinary day';
 }
@@ -88,6 +89,7 @@ export function packRingLabel(s: PillSchedule, day: PackDay, beads: readonly Bea
     parts.push(`${count('taken')} ${count('taken') === 1 ? 'pill' : 'pills'} taken`);
     if (count('missed')) parts.push(`${count('missed')} missed`);
   }
+  if (count('bleed')) parts.push(`${count('bleed')} ${count('bleed') === 1 ? 'day' : 'days'} of bleeding`);
   if (s.breakDays) parts.push(`break from day ${s.activeDays + 1}`);
   return parts.join(', ');
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { dayMarks } from './calendar.ts';
+import { bled, dayMarks } from './calendar.ts';
 import { addDays } from './dates.ts';
 import { pillDay, type PackDay, type PillSchedule } from './pill.ts';
 import { beadAt, beadText, cycleBeads, onBeads, packBeads, packRingLabel } from './ring.ts';
@@ -80,4 +80,15 @@ test('bleeding is only drawn for days that have come, and no estimate means no r
   assert.equal(cycleBeads({ lastStart: '2026-12-01', periodDays: 5, prediction, today: '2026-12-02' })!.filter((b) => b.kind === 'bleed').length, 2);
   assert.equal(cycleBeads({ lastStart: '2026-12-01', periodDays: 5, prediction: null, today: '2026-12-02' }), null);
   assert.equal(cycleBeads({ lastStart: '2026-12-01', periodDays: 5, prediction, today: '2027-03-02' }), null);
+});
+
+test('a break day with bleeding shows the bleeding, and a pill day still shows the pill', () => {
+  const s = { activeDays: 21, breakDays: 7, packs: ['2026-12-01'] };
+  const today = '2026-12-24';
+  const bleeding = new Set(['2026-12-05', '2026-12-23', '2026-12-24', '2026-12-25']);
+  const beads = packBeads(s, at(s, today), new Map([['2026-12-05', 'taken']]), today, '2026-12-05', (d) => bled(d, { today, periods: [], bleedingDays: bleeding, defaultPeriodLength: 5 }));
+  assert.equal(beads[4].kind, 'taken');
+  assert.deepEqual(beads.slice(21).map((b) => b.kind), ['break', 'bleed', 'bleed', 'break', 'break', 'break', 'break']);
+  assert.equal(beadText(beads[22], today), 'Break day, bleeding');
+  assert.match(packRingLabel(s, at(s, today), beads), /2 days of bleeding, break from day 22/);
 });

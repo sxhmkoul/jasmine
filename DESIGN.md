@@ -224,10 +224,10 @@ Every state has its own shape. Colour is secondary.
 
 | State | Mark |
 |---|---|
-| Dose taken | The pill, as a small picture with a thin dark edge |
+| Dose taken | The pill, as a small picture with a thin dark edge and a score line across it |
 | Dose missed or late | Hollow ring in `signal` |
-| Logged bleeding | Filled droplet in `bleed` |
-| Expected bleeding | Dashed droplet outline in `bleed` |
+| Logged bleeding | A plump, matte drop in warm clay, as a small picture. Never dark, glossy or pointed. A rose instead, for someone who picks it in Settings |
+| Expected bleeding | Dashed outline in `bleed`: of a droplet, or a circle with the rose |
 | Break day | Short horizontal dash in secondary text colour |
 | Fertile estimate (only when trying to conceive) | Hollow diamond in secondary text colour |
 | Today | Date inside a filled circle in the primary button colour |
@@ -264,7 +264,7 @@ On iPhone the native tab bar may ignore a custom font. If it does, its labels us
 - **iOS:** the native tab bar and the header pills use the system glass material. Cards are opaque. Text never sits on a translucent layer without a solid layer behind it.
 - **Android:** the native tab bar is solid, and the header pills are solid in the card colour with a 1px outline. No blur.
 - With Reduce Transparency on, iOS uses the Android treatment.
-- No gradients and no coloured shadows, except inside the pictures of the pill and its pack. Shadows are limited to one soft shadow under floating bars and the day sheet.
+- No gradients and no coloured shadows, except inside the pictures of the pill, its pack, the drop and the rose. Shadows are limited to one soft shadow under floating bars and the day sheet.
 
 ## Components
 
@@ -272,7 +272,7 @@ On iPhone the native tab bar may ignore a custom font. If it does, its labels us
 
 The Today screen has, from the top: header, the day ring, an optional question, the dose card, "Log today", and a detail card.
 
-- **Day ring:** one bead per day of the pack or cycle, clockwise from the top, like a dial pill pack. The words sit inside: the date, "Day 10", "of your pill pack", then "Break starts in 11 days". Beads use the day states: a small picture of the pill for one taken (pale yellow for Yasmin, white for any other, without its imprint, because a mark that small looks like a face), a hollow `signal` ring for one missed, a dash for a break day, a droplet for bleeding and a dashed droplet for the expected period. A day with nothing to say is a small dot. Each bead keeps the tint of its own day, so a pack shows Renew, Glow, Settle and Rest around the ring. Today's bead is larger: an open ring while a pill is due, which the pill drops into once taken. It shows position, never a score, and never fertile days. A pack of more than 42 days has one bead per week. Above 1.2 times text size the words move above a smaller ring. With no estimate, or before a pack starts, there is no ring and the same words are a title. A tap on the ring opens the nearest day. Beads sit closer together than a fingertip, so holding the ring and sliding circles one day at a time and shows it in the words, and lifting the finger opens it. Days to come can be read this way but not opened. A screen reader steps through the days by swiping up or down and opens one with a double tap. The line under the ring says so. The weekly beads of a long pack do not open.
+- **Day ring:** one bead per day of the pack or cycle, clockwise from the top, like a dial pill pack. The words sit inside: the date, "Day 10", "of your pill pack", then "Break starts in 11 days". Beads use the day states: a small picture of the pill for one taken (pale yellow for Yasmin, white for any other, with a score line in place of its imprint, because the imprint looks like a face that small), a hollow `signal` ring for one missed, a dash for a break day, the drop (or rose) for bleeding and a dashed outline for the expected period. A break day with bleeding shows the drop, and a pill day with bleeding still shows the pill. A day with nothing to say is a small dot. Each bead keeps the tint of its own day, so a pack shows Renew, Glow, Settle and Rest around the ring. Today's bead is larger: an open ring while a pill is due, which the pill drops into once taken. It shows position, never a score, and never fertile days. A pack of more than 42 days has one bead per week. Above 1.2 times text size the words move above a smaller ring. With no estimate, or before a pack starts, there is no ring and the same words are a title. A tap on the ring opens the nearest day. Beads sit closer together than a fingertip, so holding the ring and sliding circles one day at a time and shows it in the words, and lifting the finger opens it. Days to come can be read this way but not opened. A screen reader steps through the days by swiping up or down and opens one with a double tap. The line under the ring says so. The weekly beads of a long pack do not open.
 - **Subtitle:** it for a scheduled date has no "Prediction". For a predicted period it reads "Period expected Jun 18–21 · Prediction".
 - **Question:** if yesterday's dose is unmarked, a white card above the dose card shows a hollow `signal` ring, "Did you take Wednesday's pill?", the date, and Yes and No buttons on `tile`. Answering removes it.
 - **Dose card by method:**
@@ -303,11 +303,11 @@ On Today, for periods without a pill, a card appears when two period starts are 
 
 ### Calendar
 
-Title, then a white card holding the month (Monday first, previous and next buttons, a live title) and a legend under it. Each day shows its date and up to two marks: a pill mark (the pill for one taken, missed ring, break dash) and a bleed mark (filled droplet for logged bleeding, dashed droplet for expected bleeding). Today is the date in a filled circle. A pill day with no record is missed once the day has passed, but only from the first recorded pill on; earlier days are blank, because they were never tracked. A day is logged bleeding when it is inside a period or has light, medium or heavy flow. Expected bleeding comes from the cycle prediction and is not shown on a pill schedule, where the break is the expected bleed. Tapping a past or current day opens the day sheet for it; future days cannot be tapped. The tint is the same as Today's.
+Title, then a white card holding the month (Monday first, previous and next buttons, a live title) and a legend under it. Each day shows its date and up to two marks: a pill mark (the pill for one taken, missed ring, break dash) and a bleed mark (the drop or rose for logged bleeding, a dashed outline for expected bleeding). Today is the date in a filled circle. A pill day with no record is missed once the day has passed, but only from the first recorded pill on; earlier days are blank, because they were never tracked. A day is logged bleeding when it is inside a period or has light, medium or heavy flow. Expected bleeding comes from the cycle prediction and is not shown on a pill schedule, where the break is the expected bleed. Tapping a past or current day opens the day sheet for it; future days cannot be tapped. The tint is the same as Today's.
 
 ### Day sheet
 
-A full-screen modal in today's tint, titled with the day ("Today"), the date and its place ("Day 10 of your pack"). Sections in order: Pill (only on an active pill day: the pill with its imprint inside a ring, empty until it is taken; Taken or Skipped; and the time, which can be added or changed but not set later than now; on a day with no pack in use, a line says so), About day 10 (a card with what the leaflet says about that day of the pack, always with its page, and what was logged on the same day of up to six earlier packs or cycles; nothing is guessed, and with neither there is no card), Period (only on the day a period started: "Remove this period", which asks once, keeps the day's flow, symptoms and note, and closes the sheet), Flow (None, Spotting, Light, Medium, Heavy, one choice each with a droplet icon that grows with the amount; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
+A full-screen modal in today's tint, titled with the day ("Today"), the date and its place ("Day 10 of your pack"). Sections in order: Pill (only on an active pill day: the pill with its imprint inside a ring, empty until it is taken; Taken or Skipped; and the time, which can be added or changed but not set later than now; on a day with no pack in use, a line says so), About day 10 (a card with what the leaflet says about that day of the pack, always with its page, and what was logged on the same day of up to six earlier packs or cycles; nothing is guessed, and with neither there is no card), Period (only on the day a period started: "Remove this period", which asks once, keeps the day's flow, symptoms and note, and closes the sheet), Flow (None, Spotting, Light, Medium, Heavy, one choice each: one small drop for spotting, then one, two and three drops, or roses; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
 
 On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
 
@@ -342,7 +342,7 @@ Nothing is saved until the last step. Only the pill is offered as a method until
 
 ### Settings
 
-Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, with Edit buttons, Questions about that pill, and Stop the pill; without one: Set up the pill), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
+Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, with Edit buttons, Questions about that pill, and Stop the pill; without one: Set up the pill), Period (the picture for a period day, Drop or Rose, with Edit), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, period picture, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
 
 App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app, including any open sheet, and the content is hidden from screen readers.
 
@@ -402,11 +402,11 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 
 ## Do not
 
-- Pink as a default colour, floral or mascot imagery, or gendered copy.
+- Pink as a default colour, floral or mascot imagery, or gendered copy. The rose is the one flower, and only for someone who picks it.
 - Streaks, scores, badges, completion meters or loss framing.
 - A "Prediction" label on a scheduled date.
 - A fertile window or ovulation estimate while a hormonal method is active.
-- Gradients, glow, idle animation or looping motion. The pictures of the pill and its pack are the one exception to gradients.
+- Gradients, glow, idle animation or looping motion. The pictures of the pill, its pack, the drop and the rose are the one exception to gradients.
 - Colour as the only difference between two states.
 - Phase names shown as words in the interface.
 - Text on a translucent layer without a solid layer behind it.

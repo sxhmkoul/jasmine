@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `period_look` text DEFAULT 'drop' NOT NULL;

@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import { AboutDay, type EarlierDay } from '@/components/about-day';
 import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
+import { PeriodMarks } from '@/components/period-mark';
 import { PillPicture } from '@/components/pill-picture';
 import { Step } from '@/components/step';
 import { formatTime, timeOf, TimeRow, type TimeOfDay } from '@/components/time-field';
@@ -23,13 +24,19 @@ import { lookOf } from '@/domain/pills';
 import { sameDayOfCycle, sameDayOfPack } from '@/domain/same-day';
 import { radius, space, type, usePalette, type Palette } from '@/theme';
 
-const FLOWS: { key: Flow; label: string; size: number; symbol: SymbolViewProps['name'] }[] = [
-  { key: 'none', label: 'None', size: 14, symbol: { ios: 'minus', android: 'remove', web: 'remove' } },
-  { key: 'spotting', label: 'Spotting', size: 12, symbol: { ios: 'drop', android: 'water_drop', web: 'water_drop' } },
-  { key: 'light', label: 'Light', size: 14, symbol: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' } },
-  { key: 'medium', label: 'Medium', size: 18, symbol: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' } },
-  { key: 'heavy', label: 'Heavy', size: 22, symbol: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' } },
+/** The amount is shown by how many drops there are; spotting is one small one. */
+const FLOWS: { key: Flow; label: string; drops: number; size: number }[] = [
+  { key: 'none', label: 'None', drops: 0, size: 0 },
+  { key: 'spotting', label: 'Spotting', drops: 1, size: 11 },
+  { key: 'light', label: 'Light', drops: 1, size: 20 },
+  { key: 'medium', label: 'Medium', drops: 2, size: 20 },
+  { key: 'heavy', label: 'Heavy', drops: 3, size: 20 },
 ];
+
+function FlowIcon({ p, drops, size }: { p: Palette; drops: number; size: number }) {
+  if (!drops) return <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} size={14} tintColor={p.ink} />;
+  return <PeriodMarks p={p} count={drops} size={size} />;
+}
 
 /** How many earlier packs or cycles a day looks back on. */
 const EARLIER = 6;
@@ -210,7 +217,7 @@ export default function DaySheet() {
               label={f.label}
               selected={flow === f.key}
               onPress={() => setFlow(flow === f.key ? null : f.key)}
-              icon={<SymbolView name={f.symbol} size={f.size} tintColor={p.ink} />}
+              icon={<FlowIcon p={p} drops={f.drops} size={f.size} />}
             />
           ))}
         </View>

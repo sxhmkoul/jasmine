@@ -243,6 +243,7 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 - **Life events:** pregnant (starts a pregnancy entry and pauses predictions), and pregnancy ended (outcome options: birth, loss, termination, prefer not to say).
 - **Reminders:** per-reminder time and on/off, neutral text on/off, and a heads-up before an expected bleed.
 - **Privacy:** lock on/off and timeout, discreet icon and name, delete all data.
+- **Period picture:** a drop, or a rose for someone who wants it to be less obvious.
 - **Symptoms:** add, rename, hide or reorder.
 - **Backup:**
   - export an encrypted file

@@ -14,6 +14,10 @@ export async function setCountry(db: Db, country: Country): Promise<void> {
   await db.update(profile).set({ country }).where(eq(profile.id, 1));
 }
 
+export async function setPeriodLook(db: Db, periodLook: 'drop' | 'rose'): Promise<void> {
+  await db.update(profile).set({ periodLook }).where(eq(profile.id, 1));
+}
+
 /** Removes everything Jasmine stores, and every scheduled reminder. The app returns to first-run setup. */
 export async function deleteEverything(db: Db): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();

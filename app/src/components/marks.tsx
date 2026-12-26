@@ -1,7 +1,5 @@
 import { View } from 'react-native';
 
-import type { BleedMark } from '@/domain/calendar';
-import type { Palette } from '@/theme';
 
 /** The app's mark: a ring of beads with one larger, as in the app icon (scripts/make-icon.mjs). */
 export function RingMark({ color, size }: { color: string; size: number }) {
@@ -22,23 +20,3 @@ export function RingMark({ color, size }: { color: string; size: number }) {
  * Each date is also read out in full, and the day sheet shows it at any size.
  */
 export const DAY_SCALE = 1.4;
-
-/** A droplet: filled for logged bleeding, a dashed outline for expected bleeding. */
-export function Droplet({ p, mark, size = 9 }: { p: Palette; mark: Exclude<BleedMark, null>; size?: number }) {
-  const filled = mark === 'logged';
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2 + 0.5,
-        borderTopRightRadius: 0,
-        transform: [{ rotate: '-45deg' }],
-        backgroundColor: filled ? p.bleed : 'transparent',
-        borderWidth: filled ? 0 : 1.5,
-        borderStyle: 'dashed',
-        borderColor: p.bleed,
-      }}
-    />
-  );
-}

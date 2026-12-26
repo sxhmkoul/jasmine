@@ -377,3 +377,21 @@
   - A long break is counted in full days without a pill everywhere, because "days since the last pill" is one more and is easy to mix up near the limit.
 - Rejected: An AI assistant, because it would need a network connection or a large model on the phone, and could be wrong without showing it. Advice worked out from the person's own log, because that could make the app a medical device.
 - Rests on: UK Yasmin leaflet, June 2026; FSRH, "Recommended Actions after Incorrect Use of Combined Hormonal Contraception", March 2020, amended July 2021; FSRH, "Combined Hormonal Contraception", January 2019, amended October 2023; app/src/domain/help.ts
+
+## 2026-12-27 · A period day is a soft, matte drop, and a rose for anyone who picks it
+- Decided by: the designer (a drop made with three.js that is not spooky, a rose as an idea or an option); Claude (default) for which one comes first
+- Why: The drop is understood without being explained. A rose is not, but someone who chose it knows what it means, and it says less to a person who sees the screen.
+- Defaults chosen by Claude:
+  - The drop is the default. The rose is under Settings, Period, Picture. The words next to it stay the same.
+  - The pictures are rendered by `design/pill-art/mark.js`, with a brighter pair for dark mode. three.js is not in the app.
+  - Amount of flow is shown by the number of drops, not by their size.
+  - Expected bleeding stays an outline, so something that has not happened never looks like something that has.
+  - On the ring, a break day with bleeding now shows the drop. Before, a person on the pill never saw their bleeding there.
+- Rejected: A realistic drop of blood, dark and glossy. The designer found it spooky. The rose for everyone. It reads as decoration, and flowers by default would mark the app as "for women".
+- Rests on: the designer's request, 2026-12-27; "A pill taken is drawn as the pill, on the ring and in the calendar", 2026-12-26; PRODUCT.md, "Language is gender-neutral"
+
+## 2026-12-27 · The small pills on the ring and in the calendar have a line across them
+- Decided by: the designer (to see how it looks)
+- Why: Without it a small pill can pass for a plain dot.
+- Defaults chosen by Claude: The real Yasmin has "DO" in a hexagon and no line, so the line is only on the small marks. The large pill and the strip stay true to the real one.
+- Rests on: the designer's request, 2026-12-27; "A pill taken is drawn as the pill, on the ring and in the calendar", 2026-12-26
