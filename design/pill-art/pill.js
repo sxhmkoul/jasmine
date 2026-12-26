@@ -58,4 +58,9 @@ for (let n = 0; n < PASSES; n++) {
 const out = document.createElement('canvas'); out.width = out.height = SIZE; const o = out.getContext('2d'), im = o.createImageData(SIZE, SIZE);
 for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const s = ((SIZE - 1 - y) * SIZE + x) * 4, d = (y * SIZE + x) * 4, A = acc[s + 3] / PASSES; im.data[d + 3] = A; for (let k = 0; k < 3; k++) im.data[d + k] = A > 0 ? Math.min(255, acc[s + k] / PASSES * 255 / A) : 0; }
 o.putImageData(im, 0, 0);
+// edge=1: a thin dark rim and a short shadow, so a pale pill the size of a fingernail still stands out on a pale page.
+if (q.get('edge') === '1') {
+  const copy = document.createElement('canvas'); copy.width = copy.height = SIZE; copy.getContext('2d').drawImage(out, 0, 0);
+  const u = SIZE / 30; o.clearRect(0, 0, SIZE, SIZE); o.filter = `drop-shadow(0 0 ${.55 * u}px rgba(84,58,20,.9)) drop-shadow(0 ${.9 * u}px ${.9 * u}px rgba(42,28,12,.35))`; o.drawImage(copy, 0, 0);
+}
 document.body.innerHTML = ''; const pre = document.createElement('pre'); pre.id = 'png'; pre.textContent = out.toDataURL('image/png'); document.body.append(pre); document.title = 'done';

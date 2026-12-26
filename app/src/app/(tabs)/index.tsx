@@ -165,7 +165,7 @@ export default function Today() {
     return (
       <>
         {beads && lastStart ? (
-          <DayRing p={p} beads={beads} pillDue={false} ringLabel={`Day ${cycleDay(lastStart, today)} of your cycle`} date={dateLabel} day={cycleDay(lastStart, today)} of="of your cycle" lines={lines} />
+          <DayRing p={p} beads={beads} look="white" pillDay={false} today={today} onOpen={openDay} ringLabel={`Day ${cycleDay(lastStart, today)} of your cycle`} date={dateLabel} day={cycleDay(lastStart, today)} of="of your cycle" lines={lines} />
         ) : (
           <View style={{ gap: space.xxs }}>
             <T p={p} v="caption" c="ink2">{dateLabel}</T>
@@ -248,7 +248,7 @@ export default function Today() {
     return (
       <>
         {beads && inPack ? (
-          <DayRing p={p} beads={beads} pillDue={day.kind === 'active'} ringLabel={packRingLabel(schedule, inPack, beads)} date={dateLabel} day={inPack.packDay} of="of your pill pack" lines={[subtitle(day)]} />
+          <DayRing p={p} beads={beads} look={lookOf(pill.brand)} pillDay={day.kind === 'active'} today={today} onOpen={openDay} ringLabel={packRingLabel(schedule, inPack, beads)} date={dateLabel} day={inPack.packDay} of="of your pill pack" lines={[subtitle(day)]} />
         ) : (
           <View style={{ gap: space.xxs }}>
             <T p={p} v="caption" c="ink2">{dateLabel}</T>

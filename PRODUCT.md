@@ -204,7 +204,8 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 
 **Day sheet** (a bottom sheet over Today or Calendar)
 - The date, flow chips (none, spotting, light, medium, heavy), and symptom chips grouped as Body, Mood and Other, each with an intensity.
-- The dose status for that day, a note, and Done.
+- The dose status and time for that day, a note, and Done.
+- About that day: what the pill's leaflet says about it, with the page, and what was logged on the same day of earlier packs or cycles. Nothing is predicted.
 - Fertility section, shown when trying to conceive or when turned on in Settings:
   - basal temperature, with a time and °C/°F
   - "Disturbed" for a fever, poor sleep or alcohol, which excludes that reading
@@ -256,7 +257,8 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 | Goal switch | Settings | Confirm sheet. Trying to conceive with a hormonal method active → asks whether to end the method today |
 | Calendar day | Calendar | Opens the Day sheet. Future dates show the prediction and accept an edit to it |
 | Month swipe / Today button | Calendar | Scrolls months / returns to the current month |
-| Ring segment | Today | Shows that day's date and status as an inline label |
+| Day on the ring | Today | Tap → opens that day. Hold and slide → shows each day's date and status in the middle, and lifting opens it. Days to come do not open |
+| Time taken | Day sheet | Adds or changes the time of a pill marked as taken. A time later than now cannot be saved |
 | Start break now | Today (flexible extended pill only) | Starts the break today, once the minimum number of active days is met |
 | Start a new pack | Today | Choose the day its first pill is taken, up to today. One pack comes off the count. No bleed is predicted for a skipped break |
 | Pill in the strip | Today | On a pill day: marks today's pill as taken from that pocket. If today's pill is already marked: moves it to that pocket |

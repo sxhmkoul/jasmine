@@ -326,3 +326,21 @@
   - No pill is chosen in advance.
 - Rejected: a live medicine lookup; an AI assistant for now, because it would send health questions to a server. A searchable FAQ with sources comes instead.
 - Rests on: the designer's request, 2026-12-24; "Production Android builds remove the INTERNET permission", 2026-12-14.
+
+## 2026-12-26 · A pill taken is drawn as the pill, on the ring and in the calendar
+- Decided by: Saksham, from mock-ups
+- Why: It ties the ring to the strip in the hand, and a pill, an open ring and a dash are easier to tell apart than dots.
+- Rejected: The imprint on small pills, because "DO" in a hexagon looks like a face at that size. A 3D engine in the app, because a picture looks the same and costs nothing to run.
+- Rests on: design/pill-art; DESIGN.md, "Day states"
+
+## 2026-12-26 · Any day on the ring opens with a tap, and holding slides from day to day
+- Decided by: Saksham asked for days that open; Claude, default, for how
+- Why: Twenty-eight beads leave about 31 points for each, under the 44 a fingertip needs. Sliding shows the day in words before it opens, so a near miss costs nothing.
+- Rejected: Larger beads, because a pack would no longer fit. A label that needs a second tap to open, because it adds a step to every visit.
+- Rests on: app/src/components/day-ring.tsx
+
+## 2026-12-26 · The day sheet shows the leaflet and the person's own history, never "typical" symptoms
+- Decided by: Saksham approved the plan; Claude, default, for the wording
+- Why: No reliable source says what a person feels on, say, day 12 of a pack. The leaflet and earlier packs are facts.
+- Rejected: Day-by-day symptom articles like other trackers, because they would be guesses.
+- Rests on: UK Yasmin leaflet, June 2026, pages 9, 11, 12 and 14; app/src/domain/leaflet.ts

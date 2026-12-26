@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LockGate } from '@/components/lock-gate';
 import { ReminderSync } from '@/components/reminder-sync';
@@ -34,12 +35,14 @@ function Routes() {
 
 export default function RootLayout() {
   return (
-    <DbProvider>
-      <StatusBar style="auto" />
-      <ReminderSync />
-      <LockGate>
-        <Routes />
-      </LockGate>
-    </DbProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <DbProvider>
+        <StatusBar style="auto" />
+        <ReminderSync />
+        <LockGate>
+          <Routes />
+        </LockGate>
+      </DbProvider>
+    </GestureHandlerRootView>
   );
 }

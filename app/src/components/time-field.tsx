@@ -19,8 +19,36 @@ function use24Hour(): boolean {
   }
 }
 
+/** The time of day of a moment, or null. */
+export function timeOf(d: Date | null): TimeOfDay | null {
+  return d && { hour: d.getHours(), minute: d.getMinutes() };
+}
+
 export function formatTime(t: TimeOfDay): string {
   return toDate(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+/** One line with a time that may not be known yet: the phone's own compact picker on iPhone, its clock dialog on Android. */
+export function TimeRow({ p, label, value, start, onChange }: { p: Palette; label: string; value: TimeOfDay | null; /** Where the picker opens when there is no time yet. */ start: TimeOfDay; onChange: (t: TimeOfDay) => void }) {
+  const is24Hour = use24Hour();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+      <T p={p} v="body">{label}</T>
+      {Platform.OS === 'ios' && value ? (
+        <DateTimePicker mode="time" display="compact" value={toDate(value)} accentColor={p.cta} onValueChange={(_, d) => onChange({ hour: d.getHours(), minute: d.getMinutes() })} accessibilityLabel={label} />
+      ) : (
+        <Press
+          accessibilityLabel={value ? `${label}, ${formatTime(value)}. Change` : `Add ${label.toLowerCase()}`}
+          onPress={() => {
+            if (Platform.OS === 'ios') onChange(start);
+            else DateTimePickerAndroid.open({ mode: 'time', value: toDate(value ?? start), is24Hour, onValueChange: (_, d) => onChange({ hour: d.getHours(), minute: d.getMinutes() }) });
+          }}
+          style={{ minHeight: 44, paddingHorizontal: space.md, borderRadius: 22, backgroundColor: p.card, borderWidth: 1, borderColor: p.line, alignItems: 'center', justifyContent: 'center' }}>
+          <T p={p} v="label">{value ? formatTime(value) : 'Add a time'}</T>
+        </Press>
+      )}
+    </View>
+  );
 }
 
 /**

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { dayMarks } from './calendar.ts';
 import { addDays } from './dates.ts';
 import { pillDay, type PackDay, type PillSchedule } from './pill.ts';
-import { cycleBeads, packBeads, packRingLabel } from './ring.ts';
+import { beadAt, beadText, cycleBeads, onBeads, packBeads, packRingLabel } from './ring.ts';
 
 const s: PillSchedule = { packs: ['2026-12-01'], activeDays: 21, breakDays: 7 };
 const at = (schedule: PillSchedule, date: string) => pillDay(schedule, date) as PackDay;
@@ -27,6 +27,31 @@ test('days before the first recorded pill are not missed, on the ring or in the 
   const ctx = { today: '2026-12-12', schedule: s, doses, periods: [], bleedingDays: new Set<string>(), prediction: null, defaultPeriodLength: 5, trackedFrom: '2026-12-10' };
   assert.equal(dayMarks('2026-12-09', ctx).dose, null);
   assert.equal(dayMarks('2026-12-11', ctx).dose, 'missed');
+});
+
+test('a touch picks the nearest bead by its angle', () => {
+  const size = 312;
+  for (const count of [28, 35, 13]) {
+    for (let i = 0; i < count; i++) {
+      const a = ((i + 0.5) / count) * 2 * Math.PI;
+      const at = (r: number) => beadAt(count, size, size / 2 + r * Math.sin(a), size / 2 - r * Math.cos(a));
+      assert.equal(at(137), i);
+      assert.equal(at(100), i);
+    }
+  }
+  assert.ok(onBeads(size, 156, 19));
+  assert.ok(!onBeads(size, 156, 156));
+  assert.ok(!onBeads(size, 156, 80));
+});
+
+test('each bead knows its day and says what it is', () => {
+  const beads = packBeads(s, at(s, '2026-12-03'), new Map([['2026-12-01', 'taken'], ['2026-12-02', 'skipped']]), '2026-12-03', '2026-12-01');
+  assert.equal(beads[0].date, '2026-12-01');
+  assert.equal(beads[27].date, '2026-12-28');
+  const say = (i: number) => beadText(beads[i], '2026-12-03');
+  assert.deepEqual([say(0), say(1), say(2), say(3), say(27)], ['Pill taken', 'Pill missed', 'Today', 'Still to come', 'Break day, still to come']);
+  const long: PillSchedule = { packs: ['2026-12-01'], activeDays: 84, breakDays: 7 };
+  assert.ok(packBeads(long, at(long, '2026-12-16'), new Map(), '2026-12-16', null).every((b) => b.date === null));
 });
 
 test('a long pack has one bead per week', () => {

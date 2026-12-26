@@ -95,6 +95,11 @@ export async function markDose(db: Db, pill: ActivePill, date: string, status: '
   await writeDose(db, pill.id, date, status, at, slot);
 }
 
+/** Changes the time a pill was taken, or clears it. */
+export async function setDoseTime(db: Db, date: string, at: Date | null): Promise<void> {
+  await db.update(pillDoses).set({ takenAt: at }).where(and(eq(pillDoses.date, date), eq(pillDoses.status, 'taken')));
+}
+
 /** Moves a pill already marked as taken to another pocket of the pack. */
 export async function setPocket(db: Db, date: string, slot: number): Promise<void> {
   await db.update(pillDoses).set({ slot }).where(eq(pillDoses.date, date));

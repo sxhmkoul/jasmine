@@ -51,7 +51,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test src/domain/pill.test.ts src/domain/cycle.test.ts src/domain/calendar.test.ts src/domain/ring.test.ts src/domain/insights.test.ts src/domain/blister.test.ts src/domain/stock.test.ts src/domain/pills.test.ts",
+    "test": "node --test src/domain/pill.test.ts src/domain/cycle.test.ts src/domain/calendar.test.ts src/domain/ring.test.ts src/domain/insights.test.ts src/domain/blister.test.ts src/domain/stock.test.ts src/domain/pills.test.ts src/domain/same-day.test.ts src/domain/leaflet.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "private": true

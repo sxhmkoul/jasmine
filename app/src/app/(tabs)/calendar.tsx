@@ -5,6 +5,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DAY_SCALE, Droplet } from '@/components/marks';
+import { PillDot } from '@/components/pill-picture';
 import { Card, Press, T } from '@/components/ui';
 import { getCalendarData } from '@/data/logs';
 import { getActivePill, getFirstDose, getPillRanges, type ActivePill } from '@/data/pill';
@@ -14,6 +15,7 @@ import { dayMarks, monthWeeks, type DoseMark } from '@/domain/calendar';
 import { predictNext } from '@/domain/cycle';
 import { parseYmd, toYmd } from '@/domain/dates';
 import { todayPhase } from '@/domain/phase';
+import { lookOf, type Look } from '@/domain/pills';
 import { radius, space, usePalette, type Palette } from '@/theme';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -21,29 +23,30 @@ const FULL = { weekday: 'long', month: 'long', day: 'numeric' } as const;
 const DOSE_LABEL = { taken: 'pill taken', missed: 'pill missed', break: 'break day' } as const;
 const BLEED_LABEL = { logged: 'bleeding', expected: 'bleeding expected' } as const;
 
-function DoseGlyph({ p, mark }: { p: Palette; mark: Exclude<DoseMark, null> }) {
-  if (mark === 'taken') return <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: p.ink }} />;
+function DoseGlyph({ p, mark, look }: { p: Palette; mark: Exclude<DoseMark, null>; look: Look }) {
+  // On a white card a pale pill needs an outline at this size.
+  if (mark === 'taken') return <View style={{ borderRadius: 8, borderWidth: 1, borderColor: p.ink2, width: 14, height: 14, alignItems: 'center', justifyContent: 'center' }}><PillDot look={look} size={12} /></View>;
   if (mark === 'missed') return <View style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: p.signal }} />;
   return <View style={{ width: 9, height: 2, borderRadius: 1, backgroundColor: p.ink2 }} />;
 }
 
-function Legend({ p, withPill }: { p: Palette; withPill: boolean }) {
+function Legend({ p, look }: { p: Palette; /** Null when there is no pill. */ look: Look | null }) {
   const items: { glyph: React.ReactNode; label: string }[] = [
-    ...(withPill
+    ...(look
       ? [
-          { glyph: <DoseGlyph p={p} mark="taken" />, label: 'Pill taken' },
-          { glyph: <DoseGlyph p={p} mark="missed" />, label: 'Missed' },
-          { glyph: <DoseGlyph p={p} mark="break" />, label: 'Break' },
+          { glyph: <DoseGlyph p={p} mark="taken" look={look} />, label: 'Pill taken' },
+          { glyph: <DoseGlyph p={p} mark="missed" look={look} />, label: 'Missed' },
+          { glyph: <DoseGlyph p={p} mark="break" look={look} />, label: 'Break' },
         ]
       : []),
     { glyph: <Droplet p={p} mark="logged" />, label: 'Period' },
-    ...(withPill ? [] : [{ glyph: <Droplet p={p} mark="expected" />, label: 'Expected' }]),
+    ...(look ? [] : [{ glyph: <Droplet p={p} mark="expected" />, label: 'Expected' }]),
   ];
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.xs }}>
       {items.map((i) => (
         <View key={i.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 12, alignItems: 'center' }}>{i.glyph}</View>
+          <View style={{ width: 16, alignItems: 'center' }}>{i.glyph}</View>
           <T p={p} v="caption" c="ink2">{i.label}</T>
         </View>
       ))}
@@ -139,8 +142,8 @@ export default function Calendar() {
                         <View style={{ width: circle, height: circle, borderRadius: circle, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.cta : 'transparent' }}>
                           <T p={p} v="callout" maxFontSizeMultiplier={DAY_SCALE} c={isToday ? 'onCta' : future ? 'ink2' : 'ink'} style={{ fontWeight: isToday ? '700' : '400' }}>{parseYmd(ymd).getDate()}</T>
                         </View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 10 }}>
-                          {m.dose ? <DoseGlyph p={p} mark={m.dose} /> : null}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 15 }}>
+                          {m.dose ? <DoseGlyph p={p} mark={m.dose} look={lookOf(pill?.brand ?? null)} /> : null}
                           {m.bleed ? <Droplet p={p} mark={m.bleed} /> : null}
                         </View>
                       </Press>
@@ -150,7 +153,7 @@ export default function Calendar() {
               </View>
             ))}
           </Card>
-          <Legend p={p} withPill={schedule !== null} />
+          <Legend p={p} look={pill ? lookOf(pill.brand) : null} />
           {schedule ? <T p={p} v="callout" c="ink2">On the pill, a bleed is expected during the break.</T> : null}
           <T p={p} v="callout" c="ink2">Tap a day to log it.</T>
         </ScrollView>

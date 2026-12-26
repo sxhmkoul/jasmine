@@ -12,6 +12,10 @@ const JOBS = [
   ['strip', 'silver-empty', 'look=silver&full=0'],
   ['strip', 'silver-foil', 'look=silver&pocket=0'],
   ['pill', 'yasmin', 'mark=1&shadow=0&v=1.06&tilt=16&size=168&line=0.05&deep=0.04&color=%23F4E9C6'],
+  ['pill', 'white', 'mark=0&shadow=0&v=1.06&tilt=16&size=168&color=%23FBFAF6'],
+  // The pills on the day ring, drawn at 28 points or less. A mark that small looks like a face, so they are plain.
+  ['pill', 'dot-yellow', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104'],
+  ['pill', 'dot-white', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104&color=%23FBFAF6'],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pill-art-'));
 fs.mkdirSync(OUT, { recursive: true });
@@ -19,7 +23,9 @@ for (const s of ['strip', 'pill']) {
   esbuild.buildSync({ entryPoints: [path.join(__dirname, s + '.js')], bundle: true, format: 'iife', outfile: path.join(tmp, s + '.bundle.js'), logLevel: 'error' });
   fs.writeFileSync(path.join(tmp, s + '.html'), `<!doctype html><body><script src="${s}.bundle.js"></script>`);
 }
-for (const [scene, name, options] of JOBS) {
+// Name pictures to render only those: node render.cjs dot-yellow dot-white
+const only = process.argv.slice(2);
+for (const [scene, name, options] of JOBS.filter((j) => !only.length || only.includes(j[1]))) {
   const page = url.pathToFileURL(path.join(tmp, scene + '.html')).href + '#' + options;
   const dom = execFileSync(CHROME, ['--headless=new', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--no-first-run', '--disable-background-networking', '--user-data-dir=' + path.join(tmp, 'profile'), '--virtual-time-budget=600000', '--timeout=200000', '--dump-dom', page], { maxBuffer: 1 << 28, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const png = dom.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);

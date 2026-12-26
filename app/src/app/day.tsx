@@ -3,16 +3,23 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
+import { AboutDay, type EarlierDay } from '@/components/about-day';
+import { Note } from '@/components/note';
+import { PillPicture } from '@/components/pill-picture';
 import { Step } from '@/components/step';
+import { formatTime, timeOf, TimeRow, type TimeOfDay } from '@/components/time-field';
 import { Chip, GhostButton, PrimaryButton, T } from '@/components/ui';
-import { addCustomSymptom, getDayLog, getSymptoms, saveDayLog, type Symptom } from '@/data/logs';
-import { getActivePill, getDoses, markDose, undoDose, type ActivePill } from '@/data/pill';
+import { addCustomSymptom, getDayLog, getDaySummary, getSymptoms, saveDayLog, type DaySummary, type Symptom } from '@/data/logs';
+import { getActivePill, getDoses, markDose, setDoseTime, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getPeriods, undoPeriod } from '@/data/profile';
 import { useDb, useProfile } from '@/db/provider';
-import type { Flow } from '@/domain/cycle';
+import { cycleDay, type Flow } from '@/domain/cycle';
 import { parseYmd, toYmd } from '@/domain/dates';
+import { bleedFact, dayFact, type Fact } from '@/domain/leaflet';
 import { todayPhase } from '@/domain/phase';
 import { pillDay, type Phase } from '@/domain/pill';
+import { lookOf } from '@/domain/pills';
+import { sameDayOfCycle, sameDayOfPack } from '@/domain/same-day';
 import { radius, space, type, usePalette, type Palette } from '@/theme';
 
 const FLOWS: { key: Flow; label: string; size: number; symbol: SymbolViewProps['name'] }[] = [
@@ -22,6 +29,17 @@ const FLOWS: { key: Flow; label: string; size: number; symbol: SymbolViewProps['
   { key: 'medium', label: 'Medium', size: 18, symbol: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' } },
   { key: 'heavy', label: 'Heavy', size: 22, symbol: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' } },
 ];
+
+/** How many earlier packs or cycles a day looks back on. */
+const EARLIER = 6;
+/** Past this many days, "day 40 of your cycle" says more about a period not logged than about the day. */
+const LONGEST_CYCLE = 60;
+
+function described(s: DaySummary, dose: Dose['status'] | undefined): string | null {
+  const flow = FLOWS.find((f) => f.key === s.flow);
+  const parts = [dose === 'skipped' ? 'Pill missed' : null, flow && flow.key !== 'none' ? (flow.key === 'spotting' ? 'Spotting' : `${flow.label} flow`) : null, ...s.symptoms, ...s.moods, s.note ? `“${s.note}”` : null].filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+}
 
 const row = { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs } as const;
 
@@ -34,7 +52,7 @@ function Section({ p, title, children }: { p: Palette; title: string; children: 
   );
 }
 
-/** The day sheet: flow, how she feels, symptoms and a note for one day, past or present. */
+/** The day sheet: the pill, flow, how she feels, symptoms and a note for one day, past or present, and what is known about that day. */
 export default function DaySheet() {
   const db = useDb();
   const router = useRouter();
@@ -52,7 +70,10 @@ export default function DaySheet() {
   const [custom, setCustom] = useState('');
   const [pill, setPill] = useState<ActivePill | null>(null);
   const [dose, setDose] = useState<'taken' | 'skipped' | null>(null);
-  const [doseBefore, setDoseBefore] = useState<'taken' | 'skipped' | null>(null);
+  const [saved, setSaved] = useState<Dose | null>(null);
+  const [time, setTime] = useState<TimeOfDay | null>(null);
+  const [earlier, setEarlier] = useState<EarlierDay[]>([]);
+  const [cycle, setCycle] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [startsPeriod, setStartsPeriod] = useState(false);
 
@@ -64,7 +85,14 @@ export default function DaySheet() {
       setStartsPeriod(periodList.some((x) => x.startDate === date));
       setPill(active);
       setDose(doses[0]?.status ?? null);
-      setDoseBefore(doses[0]?.status ?? null);
+      setSaved(doses[0] ?? null);
+      setTime(timeOf(doses[0]?.takenAt ?? null));
+      const starts = periodList.map((x) => x.startDate);
+      const begun = starts.findLast((x) => x <= date);
+      const n = !active && begun ? cycleDay(begun, date) : null;
+      setCycle(n !== null && n <= LONGEST_CYCLE ? n : null);
+      const same = active ? sameDayOfPack(active.schedule, date, EARLIER) : sameDayOfCycle(starts, date, EARLIER);
+      setEarlier(await Promise.all(same.map(async (x) => ({ date: x.date, text: described(await getDaySummary(db, x.date), (await getDoses(db, x.date, x.date))[0]?.status) }))));
       setOptions(list);
       setFlow(log.flow);
       setPicked(log.symptomIds);
@@ -83,11 +111,24 @@ export default function DaySheet() {
     setCustom('');
   }
 
+  /** The chosen time as a moment. A pill taken after midnight for the day before keeps its real day. */
+  function takenAt(): Date | null {
+    if (!time) return dose === 'taken' && saved?.status !== 'taken' && date === today ? new Date() : null;
+    const at = saved?.takenAt ? new Date(saved.takenAt) : parseYmd(date);
+    if (saved?.takenAt && at.getHours() === time.hour && at.getMinutes() === time.minute) return at;
+    at.setHours(time.hour, time.minute, 0, 0);
+    return at;
+  }
+  const notYet = dose === 'taken' && time !== null && takenAt()! > new Date();
+
   async function save() {
     await saveDayLog(db, date, { flow, note, symptomIds: picked });
-    if (pill && dose !== doseBefore) {
-      if (dose) await markDose(db, pill, date, dose, date === today ? new Date() : null);
-      else await undoDose(db, date);
+    if (pill) {
+      const at = dose === 'taken' ? takenAt() : null;
+      if (dose === null) {
+        if (saved) await undoDose(db, date);
+      } else if (dose !== saved?.status) await markDose(db, pill, date, dose, at);
+      else if (dose === 'taken' && at?.getTime() !== saved.takenAt?.getTime()) await setDoseTime(db, date, at);
     }
     router.back();
   }
@@ -103,33 +144,52 @@ export default function DaySheet() {
   const heading = date === today ? 'Today' : parseYmd(date).toLocaleDateString([], { weekday: 'long' });
   const moods = options.filter((o) => o.category === 'mood');
   const body = options.filter((o) => o.category !== 'mood');
-  const pillKind = pill && pillDay(pill.schedule, date).kind;
+  const place = pill && pillDay(pill.schedule, date);
+  const inPack = place && (place.kind === 'active' || place.kind === 'break') ? place : null;
+  const bled = flow !== null && flow !== 'none';
+  const facts = pill && inPack ? [bled ? bleedFact(pill.brand, inPack) : null, dayFact(pill.brand, profile?.country ?? null, inPack)].filter((x): x is Fact => x !== null) : [];
+  const full = parseYmd(date).toLocaleDateString([], { ...(date === today ? { weekday: 'short', month: 'short' } : { month: 'long' }), day: 'numeric', ...(date.slice(0, 4) === today.slice(0, 4) ? null : { year: 'numeric' }) });
+  const position = inPack ? `Day ${inPack.packDay} of your pack` : cycle !== null ? `Day ${cycle} of your cycle` : null;
+  const [hour, minute] = (profile?.reminderTime ?? '20:00').split(':').map(Number);
 
   return (
     <Step
       title={heading}
       tint={tint}
-      lead={parseYmd(date).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
+      lead={position ? `${full} · ${position}` : full}
       footer={() => (
         <>
-          <PrimaryButton p={p} label="Save entry" onPress={() => void save()} />
+          <PrimaryButton p={p} label="Save entry" disabled={notYet} onPress={() => void save()} />
           <GhostButton p={p} label="Cancel" onPress={() => router.back()} />
         </>
       )}>
-      {pillKind === 'due' ? (
+      {place?.kind === 'due' ? (
         <Section p={p} title="Pill">
           <T p={p} v="callout" c="ink2">No pack was in use on this day. If you started one, add it with “Start a new pack” on Today.</T>
         </Section>
       ) : null}
 
-      {pillKind === 'active' ? (
+      {pill && inPack?.kind === 'active' ? (
         <Section p={p} title="Pill">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <View style={{ width: 64, height: 64, borderRadius: radius.full, borderWidth: 3, borderColor: dose === 'skipped' ? p.signal : p.cta, backgroundColor: p.card, alignItems: 'center', justifyContent: 'center' }}>
+              {dose === 'taken' ? <PillPicture look={lookOf(pill.brand)} size={46} /> : null}
+            </View>
+            <View style={{ flex: 1 }}>
+              <T p={p} v="bodyStrong">{dose === 'taken' ? (time ? `Taken at ${formatTime(time)}` : 'Taken') : dose === 'skipped' ? 'Skipped' : 'Not marked yet'}</T>
+              <T p={p} v="callout" c="ink2">Pill {inPack.dayInPhase} of {pill.schedule.activeDays}</T>
+            </View>
+          </View>
           <View style={row} accessibilityRole="radiogroup">
             <Chip p={p} role="radio" label="Taken" selected={dose === 'taken'} onPress={() => setDose(dose === 'taken' ? null : 'taken')} />
             <Chip p={p} role="radio" label="Skipped" selected={dose === 'skipped'} onPress={() => setDose(dose === 'skipped' ? null : 'skipped')} />
           </View>
+          {dose === 'taken' ? <TimeRow p={p} label="Time taken" value={time} start={{ hour, minute }} onChange={setTime} /> : null}
+          {notYet ? <Note p={p}>That time has not come yet today. Choose an earlier one.</Note> : null}
         </Section>
       ) : null}
+
+      <AboutDay p={p} title={`About day ${inPack ? inPack.packDay : cycle}`} facts={facts} earlier={earlier} unit={pill ? 'pack' : 'cycle'} />
 
       {startsPeriod ? (
         <Section p={p} title="Period">
