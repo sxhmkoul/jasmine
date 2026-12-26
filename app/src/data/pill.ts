@@ -15,6 +15,14 @@ export type ActivePill = {
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+const listeners = new Set<() => void>();
+
+/** Calls back when a pill is marked or unmarked, because that can change when the reminder should ring. */
+export function onDoseChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
 /** The current pill regime, or null when none is set up. */
 export async function getActivePill(db: Db): Promise<ActivePill | null> {
   const rows = await db
@@ -93,6 +101,7 @@ async function writeDose(db: Db | Tx, pillId: number, date: string, status: 'tak
  */
 export async function markDose(db: Db, pill: ActivePill, date: string, status: 'taken' | 'skipped', at: Date | null, slot: number | null = null): Promise<void> {
   await writeDose(db, pill.id, date, status, at, slot);
+  listeners.forEach((fn) => fn());
 }
 
 /** Changes the time a pill was taken, or clears it. */
@@ -107,6 +116,7 @@ export async function setPocket(db: Db, date: string, slot: number): Promise<voi
 
 export async function undoDose(db: Db, date: string): Promise<void> {
   await db.delete(pillDoses).where(eq(pillDoses.date, date));
+  listeners.forEach((fn) => fn());
 }
 
 /** Puts every pill of the regime in the pack that was in use that day. A pill that changes pack loses its pocket. */

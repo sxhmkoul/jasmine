@@ -88,6 +88,10 @@ export const profile = sqliteTable('profile', {
   reminderNotificationId: text('reminder_notification_id'),
   /** 'beep' is Jasmine's watch beep, 'phone' the phone's own notification sound. */
   reminderSound: text('reminder_sound', { enum: ['beep', 'phone'] }).notNull().default('beep'),
+  /** How many minutes the watch beep goes on when nobody picks up the phone. */
+  ringMinutes: integer('ring_minutes').notNull().default(5),
+  /** The pop-up shows the pill, even on the lock screen, instead of only "Reminder". */
+  ringShowsPill: integer('ring_shows_pill', { mode: 'boolean' }).notNull().default(false),
   /** The reminder that packs are running low, or null when none is set. */
   stockNotificationId: text('stock_notification_id'),
   /** Decides which pills and which leaflet come first. Null when she skipped the question. */

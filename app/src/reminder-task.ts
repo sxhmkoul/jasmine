@@ -1,12 +1,17 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { AppRegistry, Platform } from 'react-native';
 
-import { handleReminderResponse } from '@/data/reminder';
+import { handleReminderResponse, syncReminder } from '@/data/reminder';
+import { openDb } from '@/db/client';
 import { canRing } from '@/notifications';
+import { canPopUp } from '@/ring';
 
 const TASK = 'reminder-done';
 
-// Android runs this when Done is tapped while Jasmine is in the background or closed.
+// The pop-up runs this when it is answered while Jasmine is closed (modules/ring, AnswerService).
+if (canPopUp) AppRegistry.registerHeadlessTask('JasmineRing', () => async () => syncReminder(await openDb()));
+
+// Android runs this when Done is tapped on the plain notification while Jasmine is in the background or closed.
 if (Platform.OS === 'android' && canRing) {
   // Loaded only here: importing it fails in a build without the native module.
   // eslint-disable-next-line @typescript-eslint/no-require-imports

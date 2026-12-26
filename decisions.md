@@ -237,7 +237,7 @@
 - Rejected: a fixed range of accepted cycle lengths, which would throw away true long cycles.
 - Rests on: the designer's "Yes please", 2026-12-23.
 
-## 2026-12-24 · The reminder rings like a digital watch and can mark the pill
+## 2026-12-24 · The reminder rings like a digital watch and can mark the pill [Android part superseded 2026-12-26]
 - Decided by: the designer (watch beep, marking the pill from the reminder); Claude (default) for the details
 - Why: a distinct sound is recognised without reading the phone, and marking from the reminder saves opening the app.
 - Defaults chosen by Claude:
@@ -328,19 +328,31 @@
 - Rests on: the designer's request, 2026-12-24; "Production Android builds remove the INTERNET permission", 2026-12-14.
 
 ## 2026-12-26 · A pill taken is drawn as the pill, on the ring and in the calendar
-- Decided by: Saksham, from mock-ups
+- Decided by: the designer, from mock-ups
 - Why: It ties the ring to the strip in the hand, and a pill, an open ring and a dash are easier to tell apart than dots.
 - Rejected: The imprint on small pills, because "DO" in a hexagon looks like a face at that size. A 3D engine in the app, because a picture looks the same and costs nothing to run.
 - Rests on: design/pill-art; DESIGN.md, "Day states"
 
 ## 2026-12-26 · Any day on the ring opens with a tap, and holding slides from day to day
-- Decided by: Saksham asked for days that open; Claude, default, for how
+- Decided by: the designer (days that open); Claude (default) for how
 - Why: Twenty-eight beads leave about 31 points for each, under the 44 a fingertip needs. Sliding shows the day in words before it opens, so a near miss costs nothing.
 - Rejected: Larger beads, because a pack would no longer fit. A label that needs a second tap to open, because it adds a step to every visit.
 - Rests on: app/src/components/day-ring.tsx
 
 ## 2026-12-26 · The day sheet shows the leaflet and the person's own history, never "typical" symptoms
-- Decided by: Saksham approved the plan; Claude, default, for the wording
+- Decided by: the designer (the plan); Claude (default) for the wording
 - Why: No reliable source says what a person feels on, say, day 12 of a pack. The leaflet and earlier packs are facts.
 - Rejected: Day-by-day symptom articles like other trackers, because they would be guesses.
 - Rests on: UK Yasmin leaflet, June 2026, pages 9, 11, 12 and 14; app/src/domain/leaflet.ts
+
+## 2026-12-26 · On Android the reminder beeps until the phone is picked up, and pops up over the lock screen
+- Decided by: the designer (four beeps, stopping on pick-up, 5 minutes by default, a pop-up like a gate-entry app); Claude (default) for the details
+- Why: One short sound is easy to miss, and answering on the pop-up takes one tap.
+- Defaults chosen by Claude:
+  - Picking up the phone only stops the sound. Marking a pill always takes a tap, so a phone moved by someone else records nothing.
+  - The pop-up says only "Reminder" until the person chooses to see the pill on it.
+  - It is set as an alarm clock, so it rings at the exact minute and may go on beeping. Android then shows the alarm icon, and on some phones the time of the next alarm, on the lock screen.
+  - It uses the alarm volume, and still stays quiet on silent and Do Not Disturb.
+  - It stays quiet on break days and on days already marked.
+- Rejected: Repeated notifications, because each one adds to the list and none can tell that the phone was picked up. Marking the pill on pick-up. Drawing the pop-up with the app's own screens, because the app would have to start and unlock its database first.
+- Rests on: the designer's request, 2026-12-24; app/modules/ring; DESIGN.md, "Reminder pop-up"

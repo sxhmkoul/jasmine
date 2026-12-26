@@ -73,6 +73,8 @@ What these users have in common:
   - A privacy policy states that nothing is collected.
 - **Medical content:** no medical instructions beyond what the method's leaflet states.
 - **Notifications on Android 12 and later** can be delayed by exact-alarm restrictions and battery optimisation.
+- **The Android reminder** keeps its time, its words and any answer the app has not read yet in a small file outside the encrypted database, because it must work while the app is closed. It holds no history. Some phone brands also block pop-ups over the lock screen until the person allows them in the phone's own settings.
+- **Google Play** takes the full-screen permission away from apps that are not alarm or calling apps. The person can give it back in the phone's settings; without it the reminder is a notification that still beeps.
 - **Builds:** SQLCipher requires development or production builds made with EAS, so Expo Go cannot run the app. iOS builds need a paid Apple Developer account.
 - **Localisation:** the app launches in English only. Every string is externalised so more languages can be added later. Dates, the first day of the week, number formats and temperature units follow the device locale. Layouts support right-to-left languages.
 - **Accessibility:** must meet WCAG 2.2 AA, including:
@@ -86,7 +88,7 @@ What these users have in common:
 - **Deleting data:** one confirmed action in Settings deletes everything, irreversibly.
 - **Notifications:**
   - Every notification is opt-in, set up per reminder.
-  - Notification text is neutral by default ("Reminder"), and the method or body is never named on the lock screen.
+  - Notification text is always neutral ("Reminder"). The reminder pop-up is neutral too, unless the person chooses to see the pill on it, and that choice says it shows on the lock screen.
   - The app never asks for a notification permission again after it has been refused.
 - **No streaks, scores, badges or completion meters.** A missed dose is recorded as a fact, with no loss framing.
 - **No rating prompts, upsells or nagging.**
@@ -247,6 +249,7 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 | Today's action button (Take, Change patch, Insert ring, Remove ring) | Today | Pending → done, with the time recorded. A 5-second Undo appears, a haptic tick plays, and the ring fills today's segment |
 | Undo | Today | Done → pending. The record is removed |
 | Reminder notification | System | Tap → opens Today. The "Done" action marks the dose without opening the app |
+| Reminder pop-up (Android) | System | I took it or Done → marked, with Undo for 6 seconds. In 10 minutes → rings again. Skip today → marked as skipped. Picking up the phone → silent, nothing marked |
 | Missed-dose row | Today | Yes → recorded as taken on that day. No → recorded as missed. Dismiss → asked again on the next launch, up to 3 days back |
 | Flow chip | Today, Day sheet | Opens the Day sheet. Selecting a level saves immediately. Selecting the same level again clears it |
 | Symptom chip | Day sheet | Off → intensity 1 → 2 → 3 with each tap. Long-press clears it |

@@ -3,6 +3,8 @@
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), url = require('url');
 const esbuild = require('esbuild');
 const OUT = path.join(__dirname, '../../app/assets/images/pack');
+// The reminder's pop-up is native Android and reads its pictures from its own module.
+const POPUP = path.join(__dirname, '../../app/modules/ring/android/src/main/res/drawable-nodpi');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const JOBS = [
   ['strip', 'amber-full', 'look=amber'],
@@ -16,20 +18,22 @@ const JOBS = [
   // The pills on the day ring, drawn at 28 points or less. A mark that small looks like a face, so they are plain.
   ['pill', 'dot-yellow', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104'],
   ['pill', 'dot-white', 'mark=0&shadow=0&edge=1&v=1.16&tilt=16&size=104&color=%23FBFAF6'],
+  ['pill', 'ring_pill_yellow', 'mark=1&size=840', POPUP],
+  ['pill', 'ring_pill_white', 'mark=0&size=840&color=%23FBFAF6', POPUP],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pill-art-'));
-fs.mkdirSync(OUT, { recursive: true });
+for (const dir of [OUT, POPUP]) fs.mkdirSync(dir, { recursive: true });
 for (const s of ['strip', 'pill']) {
   esbuild.buildSync({ entryPoints: [path.join(__dirname, s + '.js')], bundle: true, format: 'iife', outfile: path.join(tmp, s + '.bundle.js'), logLevel: 'error' });
   fs.writeFileSync(path.join(tmp, s + '.html'), `<!doctype html><body><script src="${s}.bundle.js"></script>`);
 }
 // Name pictures to render only those: node render.cjs dot-yellow dot-white
 const only = process.argv.slice(2);
-for (const [scene, name, options] of JOBS.filter((j) => !only.length || only.includes(j[1]))) {
+for (const [scene, name, options, dir = OUT] of JOBS.filter((j) => !only.length || only.includes(j[1]))) {
   const page = url.pathToFileURL(path.join(tmp, scene + '.html')).href + '#' + options;
   const dom = execFileSync(CHROME, ['--headless=new', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--no-first-run', '--disable-background-networking', '--user-data-dir=' + path.join(tmp, 'profile'), '--virtual-time-budget=600000', '--timeout=200000', '--dump-dom', page], { maxBuffer: 1 << 28, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const png = dom.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
   if (!png) throw new Error(`${name}: no picture came back`);
-  fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(png[1], 'base64'));
-  console.log(name, fs.statSync(path.join(OUT, name + '.png')).size, 'bytes');
+  fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(png[1], 'base64'));
+  console.log(name, fs.statSync(path.join(dir, name + '.png')).size, 'bytes');
 }

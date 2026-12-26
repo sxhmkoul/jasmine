@@ -3,9 +3,11 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { handleReminderResponse, syncReminder } from '@/data/reminder';
+import { onDoseChange } from '@/data/pill';
 import { useDb } from '@/db/provider';
+import { onRingAnswer } from '@/ring';
 
-/** Keeps the scheduled reminder right, and handles its Done button while the app is running or opened by it. */
+/** Keeps the scheduled reminder right, and saves its answers while the app is running or opened by it. */
 export function ReminderSync() {
   const db = useDb();
 
@@ -13,7 +15,11 @@ export function ReminderSync() {
     const sync = () => void syncReminder(db).catch(() => {});
     sync();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') sync(); });
-    return () => sub.remove();
+    const subs = [onDoseChange(sync), onRingAnswer(sync)];
+    return () => {
+      sub.remove();
+      subs.forEach((off) => off());
+    };
   }, [db]);
 
   useEffect(() => {

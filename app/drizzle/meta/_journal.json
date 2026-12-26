@@ -43,6 +43,13 @@
       "when": 1798279680152,
       "tag": "0005_parallel_white_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798286646132,
+      "tag": "0006_loud_sheva_callister",
+      "breakpoints": true
     }
   ]
 }

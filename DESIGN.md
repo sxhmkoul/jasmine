@@ -327,7 +327,7 @@ Steps, in order, on the Still tint. Each step has a title, one line of lead text
 4. **Which country are you in?** (when a method is chosen): India, United Kingdom, United States, Somewhere else, prefilled from the phone's time zone and region. "Continue" or "Skip". The line under the title says the answer stays on the phone.
 5. **Which pill do you take?** A row for each pill Jasmine knows, with its picture and layout, then "My pill isn't listed", which opens the layout presets (21+7, 24+4, 28 with no break) and custom active and break days. Nothing is chosen in advance.
 6. **Where are you in this pack?** Two ways to answer: the date she started the pack (month grid, no future dates) or today's pill number. A line under the control says what today is: "Today is pill 10 of 21" or "Today is break day 2". Continue stays off until a date is chosen.
-7. **A daily reminder?** (only with the pill): the phone's own time picker (a spinner on iPhone, the system clock dialog on Android, following the phone's 12 or 24-hour setting), "Turn on the reminder" and "No reminder". Notification permission is requested on this step only. The reminder reads "Reminder" and is hidden on the lock screen.
+7. **A daily reminder?** (only with the pill): the phone's own time picker (a spinner on iPhone, the system clock dialog on Android, following the phone's 12 or 24-hour setting), "Turn on the reminder" and "No reminder". Notification permission is requested on this step only, with a card for each Android setting the reminder still needs. The reminder says only "Reminder".
 8. **You're all set** is shown only when no pill is tracked, because the reminder step saves for pill users.
 
 Nothing is saved until the last step. Only the pill is offered as a method until the others are built.
@@ -338,11 +338,33 @@ Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack s
 
 App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app, including any open sheet, and the content is hidden from screen readers.
 
-The reminder screen has the on/off switch and time, then Sound (Watch beep, Phone's sound, and "Try it", which shows the reminder once). On Android, a "Ring on time" card with an Allow button appears until the phone's "Alarms & reminders" permission is given. With a pill, the reminder has one button, "Done": it marks the pill for the day the reminder rang and clears the reminder. On Android the app stays closed; on iPhone the button opens it. On a break day Done only clears the reminder. The reminder says only "Reminder" and stays off the lock screen whatever sound is chosen.
+The reminder screen has the on/off switch and time, then Sound (Watch beep or Phone's sound), how long the beeps go on (1, 3, 5 or 10 minutes; 5 to start with), what the pop-up shows (Only "Reminder", or Today's pill), and "Try it". On Android, a card with an Allow button appears for each phone setting that is still off: "Alarms & reminders", and opening over the lock screen.
+
+With the watch beep on Android, the reminder is the pop-up described under Reminder pop-up. On iPhone, and with the phone's own sound, it is a plain notification that says only "Reminder" and stays off the lock screen. With a pill it has one button, "Done", which marks the pill for the day the reminder rang. On Android the app stays closed; on iPhone the button opens it.
 
 Stopping the pill and deleting everything are the only actions that ask for confirmation. Delete everything removes every log, the pill schedule and the reminder, rewrites the database file so deleted rows are gone from it, and returns the app to setup.
 
 Not built yet: life events (Pregnancy, Pregnancy loss, Stopped contraception), changing what is tracked, other contraceptive methods, import, and encrypted export.
+
+### Reminder pop-up
+
+Android only. Four beeps each second, again and again, until the phone is picked up, unlocked, a volume or power button is pressed, a button is tapped, or the chosen minutes run out. Picking up the phone only stops the sound. It never marks the pill.
+
+The pop-up is drawn by the phone, not by the app's screens, so it opens at once over the lock screen while the app is closed. From top to bottom: the time, one picture, a title, one line, and the buttons at the bottom within reach of a thumb.
+
+| | Only "Reminder" (default) | Today's pill |
+|---|---|---|
+| Colours | Warm neutral, whatever the phase | The phase of that day |
+| Picture | The app's ring of beads | The pill, 200 points wide |
+| Words | "Reminder" | "Time for today's pill", "Day 17 of your pack" |
+| Buttons | Done, In 10 minutes | I took it, In 10 minutes, Skip today |
+| After the main button | "Done at 9:02 PM", Undo | A tick on the pill, "Taken at 9:02 PM", "4 pills left in this strip", Undo |
+
+- It closes by itself 6 seconds after an answer.
+- On the day a new pack is due, the line says "The first pill of a new pack" and there is no skip button.
+- While the phone is in use, Android shows a notification at the top instead of the pop-up. The notification says only "Reminder" in both versions, with Done and In 10 minutes.
+- It does not ring on break days, or for a day already marked. Without a pill it rings every day.
+- It uses the alarm volume. On silent or Do Not Disturb it makes no sound, on vibrate and during a call it only vibrates, and the pop-up still opens.
 
 ### Home-screen widget
 

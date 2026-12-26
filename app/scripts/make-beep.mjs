@@ -1,4 +1,5 @@
-// Writes assets/sounds/watch_beep.wav: a synthesised double beep, once a second, in the style of a digital watch alarm.
+// Writes assets/sounds/watch_beep.wav: four short beeps, once a second, in the style of a digital watch alarm.
+// It is whole seconds long, so the Android reminder can repeat it without a gap (modules/ring).
 // Run with `node scripts/make-beep.mjs`. A new sound needs a new native build and a new Android channel id.
 import { writeFileSync } from 'node:fs';
 
@@ -6,12 +7,14 @@ const RATE = 32000;
 const TONE = 4096; // Hz: 32768 Hz watch crystal divided by 8
 const ON = 0.0625;
 const GAP = 0.0625;
-const PAIRS = 8;
+const BEEPS = 4;
+const SECONDS = 8;
 const EDGE = 0.002; // fade each beep in and out so it does not click
 
-const samples = new Float64Array(Math.ceil((PAIRS - 1 + 2 * ON + GAP + 0.05) * RATE));
-for (let pair = 0; pair < PAIRS; pair++) {
-  for (const start of [pair, pair + ON + GAP]) {
+const samples = new Float64Array(SECONDS * RATE);
+for (let second = 0; second < SECONDS; second++) {
+  for (let beep = 0; beep < BEEPS; beep++) {
+    const start = second + beep * (ON + GAP);
     for (let i = 0; i < ON * RATE; i++) {
       const t = i / RATE;
       const w = 2 * Math.PI * TONE * t;
