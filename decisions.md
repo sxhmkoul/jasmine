@@ -395,3 +395,9 @@
 - Why: Without it a small pill can pass for a plain dot.
 - Defaults chosen by Claude: The real Yasmin has "DO" in a hexagon and no line, so the line is only on the small marks. The large pill and the strip stay true to the real one.
 - Rests on: the designer's request, 2026-12-27; "A pill taken is drawn as the pill, on the ring and in the calendar", 2026-12-26
+
+## 2026-12-27 · The licence is GPL version 3 only, and Saksham Koul holds the copyright
+- Decided by: the designer (GPL-3.0 and the holder); Claude (default) for "version 3 only"
+- Why: "Or any later version" would accept terms that are not written yet, and it can be added later but not taken back.
+- Defaults chosen by Claude: The copyright line is in NOTICE.md, because the licence text may not be changed. Expo's MIT notice moved there from `app/LICENSE`, because some template files are still in the app.
+- Rests on: "Open source under GPL-3.0", 2026-12-14; LICENSE; NOTICE.md
