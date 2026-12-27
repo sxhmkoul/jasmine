@@ -454,3 +454,11 @@
 - Rejected: Only changing Still, because the brick red and rust on period days look the same way. A dark orange for Glow, because a button dark enough for white text still looks like rust.
 - Rests on: Contrast checked in all ten sets against the limits in DESIGN.md.
 - Risk: Rest is now closer to pink than before, on break and period days only.
+
+## 2026-12-28 · Android builds take Expo's libraries from the installed packages
+- Decided by: the designer (to add the fix); Claude (default) for how
+- Why: Maven Central refused the build server with "429 Too Many Requests" three times in a row, and Gradle stops there, before it looks at the copies inside the npm packages.
+- Defaults chosen by Claude: A small config plugin keeps the two Expo families away from every online site. All other libraries are fetched as before.
+- Rejected: Waiting for the limit to pass, because the third try failed the same way 45 minutes later.
+- Risk: If a later Expo package comes without its own copy, the build fails with "Could not find". The plugin is then removed.
+- Rests on: all 19 libraries found in a test against a server that refuses everything; app/plugins/with-bundled-expo-libraries.js

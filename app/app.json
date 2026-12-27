@@ -36,6 +36,7 @@
     "plugins": [
       "expo-router",
       "./plugins/with-flower-icons",
+      "./plugins/with-bundled-expo-libraries",
       [
         "expo-splash-screen",
         {
