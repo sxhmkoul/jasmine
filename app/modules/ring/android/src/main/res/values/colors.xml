@@ -1,0 +1,4 @@
+<resources>
+  <!-- What the white flower stands on. src/components/opening.tsx and design/pill-art/flower-cut.js use the same green. -->
+  <color name="jasmine_leaf">#2F6B4A</color>
+</resources>

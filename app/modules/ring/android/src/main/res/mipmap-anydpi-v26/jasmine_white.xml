@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/jasmine_leaf" />
+  <foreground android:drawable="@mipmap/jasmine_white_foreground" />
+  <monochrome android:drawable="@mipmap/jasmine_mark" />
+</adaptive-icon>

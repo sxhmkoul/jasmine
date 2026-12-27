@@ -264,7 +264,7 @@ On iPhone the native tab bar may ignore a custom font. If it does, its labels us
 - **iOS:** the native tab bar and the header pills use the system glass material. Cards are opaque. Text never sits on a translucent layer without a solid layer behind it.
 - **Android:** the native tab bar is solid, and the header pills are solid in the card colour with a 1px outline. No blur.
 - With Reduce Transparency on, iOS uses the Android treatment.
-- No gradients and no coloured shadows, except inside the pictures of the pill, its pack, the drop and the rose. Shadows are limited to one soft shadow under floating bars and the day sheet.
+- No gradients and no coloured shadows, except inside the pictures of the pill, its pack, the drop, the rose and the jasmine flower. Shadows are limited to one soft shadow under floating bars and the day sheet.
 
 ## Components
 
@@ -365,12 +365,13 @@ The pop-up is drawn by the phone, not by the app's screens, so it opens at once 
 | | Only "Reminder" (default) | Today's pill |
 |---|---|---|
 | Colours | Warm neutral, whatever the phase | The phase of that day |
-| Picture | The app's ring of beads | The pill, 200 points wide |
+| Picture | A closed jasmine bud | The pill, 200 points wide |
 | Words | "Reminder" | "Time for today's pill", "Day 17 of your pack" |
 | Buttons | Done, In 10 minutes | I took it, In 10 minutes, Skip today |
-| After the main button | "Done at 9:02 PM", Undo | A tick on the pill, "Taken at 9:02 PM", "4 pills left in this strip", Undo |
+| After the main button | The flower opens and gets a tick, "Done at 9:02 PM", Undo | The flower opens in place of the pill and gets a tick, "Taken at 9:02 PM", "4 pills left in this strip", Undo |
 
 - It closes by itself 6 seconds after an answer.
+- The flower is the one chosen in Settings. The white one stands on a leaf green disc. With system animations off it is open at once.
 - On the day a new pack is due, the line says "The first pill of a new pack" and there is no skip button.
 - While the phone is in use, Android shows a notification at the top instead of the pop-up. The notification says only "Reminder" in both versions, with Done and In 10 minutes.
 - It does not ring on break days, or for a day already marked. Without a pill it rings every day.
@@ -386,6 +387,8 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 - A screen waits for all its records before it shows a day's state. A pill not read yet must never look missed. Calendar turns to another month at once and draws the marks when that month's records are in.
 - While a screen loads, the space behind it is in the app's own background colour, light or dark.
 - Marking a dose, once it is saved: the label cross-fades to "Taken at 8:02 pm", the pill settles into today's ring over 300ms, and one soft success haptic fires on the same frame.
+- When the app starts, the bud on the start screen opens into the flower in about 1 second, then fades to the first screen. It plays once per start and not when the app comes back from the background. A tap skips it. The app lock asks after it.
+- The flower opens in two places only: the start of the app and the reminder pop-up. The Take pill button does not play it.
 - A phase change cross-fades the tint over 600ms.
 - On iPhone, sheets follow the finger and close with a swipe down. On Android they are full screen and close with Back.
 - Nothing loops, bounces for its own sake or moves on its own.
@@ -400,17 +403,19 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 
 ## Icons and assets
 
-- The app's mark is a ring of beads in the four phase tints, with one larger bead, on the warm neutral. It says nothing about periods, so it is discreet on a home screen. `app/scripts/make-icon.mjs` draws the app icon (light, dark and tinted on iOS; adaptive and themed on Android), the splash image, and the plain white notification icon. The header uses the same ring in one colour.
+- The app's mark is a five-petalled jasmine flower, drawn in 3D and shipped as pictures. There are two: pink on cream (`#F9F3EA`, the one to start with) and white on leaf green (`#2F6B4A`). It names the app and says nothing about periods.
+- On Android, Settings has a choice between the two under App icon. It changes the home-screen icon, the start screen (from Android 12) and the pop-up. Android may drop the old icon from the home screen when it changes, and the screen says so. On iPhone the icon is pink, with dark and tinted versions.
+- `npm run flower` in `design/pill-art` draws every version: the icons, the start screen, the opening, and the flat one-colour mark for the header and the notification icon.
 - Icons come from `expo-symbols`: SF Symbols on iOS and Material Symbols on Android, drawn by the system. Arrows, ticks, plus and minus are icons too, never text characters. The app makes no network requests, so no font, icon or image loads from a server.
 - Allo is bundled as static font files registered in `app.json`.
 
 ## Do not
 
-- Pink as a default colour, floral or mascot imagery, or gendered copy. The rose is the one flower, and only for someone who picks it.
+- Pink as a colour of the interface, floral decoration, mascots, or gendered copy. The jasmine flower belongs to the icon, the header mark, the start of the app, the reminder pop-up and its own setting. The rose is only for someone who picks it.
 - Streaks, scores, badges, completion meters or loss framing.
 - A "Prediction" label on a scheduled date.
 - A fertile window or ovulation estimate while a hormonal method is active.
-- Gradients, glow, idle animation or looping motion. The pictures of the pill, its pack, the drop and the rose are the one exception to gradients.
+- Gradients, glow, idle animation or looping motion. The pictures of the pill, its pack, the drop, the rose and the jasmine flower are the one exception to gradients.
 - Colour as the only difference between two states.
 - Phase names shown as words in the interface.
 - Text on a translucent layer without a solid layer behind it.

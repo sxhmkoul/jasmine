@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -37,6 +38,7 @@ import android.widget.TextView
 import org.json.JSONObject
 import java.lang.ref.WeakReference
 import java.util.Date
+import java.util.concurrent.Future
 import kotlin.math.roundToInt
 
 /**
@@ -48,6 +50,8 @@ class RingActivity : Activity() {
   private lateinit var words: JSONObject
   private lateinit var colors: JSONObject
   private var trying = false
+  private var white = false
+  private lateinit var moments: Future<Bitmap>
   /** When it last came to the front, on the phone's running clock. */
   private var shownAt = 0L
   /** The number of the answer given, or null while it still asks. */
@@ -64,6 +68,8 @@ class RingActivity : Activity() {
       window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
     }
     open = WeakReference(this)
+    white = Flower.chosen(this) == Flower.WHITE
+    moments = FlowerView.read(this, white)
     read()
     ask()
   }
@@ -226,24 +232,26 @@ class RingActivity : Activity() {
 
   private fun below(space: Int) = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { bottomMargin = dp(space.toFloat()) }
 
-  /** The pill, or Jasmine's ring when the reminder is kept private. */
-  private fun picture(tick: Boolean): View {
-    val pill = when (word("picture")) { "yellow" -> R.drawable.ring_pill_yellow; "white" -> R.drawable.ring_pill_white; else -> 0 }
-    val size = dp(if (pill != 0) 200f else 150f)
+  /** The pill, or Jasmine's closed flower when the reminder is kept private. Once it is taken, the flower opens. */
+  private fun picture(done: Boolean): View {
+    val pill = if (done) 0 else when (word("picture")) { "yellow" -> R.drawable.ring_pill_yellow; "white" -> R.drawable.ring_pill_white; else -> 0 }
+    val size = dp(200f)
     return FrameLayout(this).apply {
       layoutParams = LinearLayout.LayoutParams(size, size)
       clipChildren = false
-      // The picture is larger than the pill, to leave room for its shadow.
-      val drawn = if (pill != 0) dp(200f * ROOM) else size
-      addView(
-        if (pill != 0) ImageView(context).apply { setImageResource(pill) } else MarkView(context, cta),
-        FrameLayout.LayoutParams(drawn, drawn, Gravity.CENTER),
-      )
-      if (tick) {
+      if (pill != 0) {
+        // The picture is larger than the pill, to leave room for its shadow.
+        addView(ImageView(context).apply { setImageResource(pill) }, FrameLayout.LayoutParams(dp(200f * ROOM), dp(200f * ROOM), Gravity.CENTER))
+        return@apply
+      }
+      val flower = FlowerView(context, white, moments)
+      addView(flower, FrameLayout.LayoutParams(dp(214f), dp(214f), Gravity.CENTER))
+      if (done) {
+        flower.open()
         val badge = TickView(context, cta, color("onCta", Color.WHITE), color("bg", Color.WHITE))
-        addView(badge, FrameLayout.LayoutParams(dp(64f), dp(64f), if (pill != 0) Gravity.BOTTOM or Gravity.END else Gravity.CENTER))
+        addView(badge, FrameLayout.LayoutParams(dp(56f), dp(56f), Gravity.BOTTOM or Gravity.END))
         badge.apply { scaleX = 0.6f; scaleY = 0.6f; alpha = 0f }
-          .animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300).setInterpolator(DecelerateInterpolator())
+          .animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(FlowerView.OPENING_MS * 2 / 3).setDuration(300).setInterpolator(DecelerateInterpolator())
       }
     }
   }

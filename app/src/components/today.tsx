@@ -6,7 +6,7 @@ import type { DaySummary } from '@/data/logs';
 import { longBreakText, type PillDay } from '@/domain/pill';
 import { radius, space, type Palette } from '@/theme';
 
-import { RingMark } from './marks';
+import { FlowerMark } from './marks';
 import { Note } from './note';
 import { PeriodMark } from './period-mark';
 import { Card, GhostButton, Icon, Press, PrimaryButton, T, TileButton } from './ui';
@@ -31,7 +31,7 @@ export function Header({ p }: { p: Palette }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'space-between', alignItems: 'center' }}>
       <Pill p={p}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-          <RingMark color={p.onCta} size={20} />
+          <FlowerMark color={p.onCta} size={20} />
         </View>
         <T p={p} v="headline" style={{ fontSize: 18, lineHeight: 24 }}>
           Jasmine

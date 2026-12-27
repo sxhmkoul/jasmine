@@ -95,7 +95,7 @@ What these users have in common:
 - **No fertile window or ovulation estimate while a hormonal method is active.** Off hormones, the fertile window is off by default. It turns on when the person chooses it or sets the goal "Trying to conceive", and is always labelled as an estimate that is not for contraception.
 - **No "avoid pregnancy" mode.**
 - **Predictions are labelled as predictions and are always editable.** For irregular cycles they show a date range, never a single date.
-- **Language is gender-neutral and assumes nothing about sexuality or partners.** No pink default and no floral imagery that marks the app as "for women".
+- **Language is gender-neutral and assumes nothing about sexuality or partners.** The interface is not pink and has no floral decoration. The app's mark is a jasmine flower, for its name, in pink or white.
 - **Pregnancy outcomes are recorded with neutral options and no baby-size content.** Predictions pause until the next period, and ending a pregnancy never deletes history.
 - **Nothing is behind a paywall, now or later.**
 

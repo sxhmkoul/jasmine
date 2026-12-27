@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import type { Db } from '@/db/client';
 import { contraception, dayLogs, daySymptoms, periods, pillDoses, pillPacks, profile, symptoms } from '@/db/schema';
 import type { Country } from '@/domain/pills';
+import { setFlower } from '@/flower';
 import { ringOff } from '@/ring';
 
 export async function setAppLock(db: Db, on: boolean): Promise<void> {
@@ -22,6 +23,7 @@ export async function setPeriodLook(db: Db, periodLook: 'drop' | 'rose'): Promis
 export async function deleteEverything(db: Db): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
   ringOff();
+  setFlower('pink');
   await db.transaction(async (tx) => {
     await tx.delete(pillDoses);
     await tx.delete(pillPacks);

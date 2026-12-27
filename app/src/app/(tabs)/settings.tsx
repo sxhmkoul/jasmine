@@ -15,6 +15,7 @@ import { deleteEverything, setAppLock } from '@/data/settings';
 import { useDb, useProfile } from '@/db/provider';
 import { parseYmd, toYmd } from '@/domain/dates';
 import { countryName } from '@/domain/pills';
+import { canChooseFlower, getFlower } from '@/flower';
 import { resetOnboarding } from '@/onboarding';
 import { space, usePalette } from '@/theme';
 import { useTint } from '@/use-tint';
@@ -34,9 +35,13 @@ export default function Settings() {
   const reduceMotion = useReducedMotion();
   const p = usePalette(useTint());
   const [pill, setPill] = useState<ActivePill | null | undefined>(undefined);
+  const [flower, setFlower] = useState(getFlower);
   const [lockMessage, setLockMessage] = useState<string | null>(null);
 
-  useFocusEffect(useCallback(() => { void getActivePill(db).then(setPill); }, [db]));
+  useFocusEffect(useCallback(() => {
+    void getActivePill(db).then(setPill);
+    setFlower(getFlower());
+  }, [db]));
 
   async function toggleLock(on: boolean) {
     setLockMessage(null);
@@ -137,6 +142,13 @@ export default function Settings() {
                 {lockMessage ? <T p={p} v="callout" c="ink2" accessibilityLiveRegion="polite">{lockMessage}</T> : null}
                 <T p={p} v="callout" c="ink2">Everything stays on this phone. There is no account, no cloud and no tracking.</T>
               </Card>
+
+              {canChooseFlower ? (
+                <Card p={p}>
+                  <T p={p} v="headline" style={{ marginBottom: space.xxs }}>App icon</T>
+                  <DetailRow p={p} label="Flower" value={flower === 'white' ? 'White' : 'Pink'} mark="arrow" onEdit={() => router.push('/edit-flower')} />
+                </Card>
+              ) : null}
 
               <Card p={p} style={{ gap: space.sm }}>
                 <T p={p} v="headline">Your data</T>

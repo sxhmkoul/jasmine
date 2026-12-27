@@ -1,0 +1,9 @@
+<resources>
+  <!-- The start screen of the white flower. The pink one is in app.json. See Flower.kt. -->
+  <style name="JasmineStartWhite" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <item name="android:windowSplashScreenBackground">@color/jasmine_leaf</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/jasmine_white_start</item>
+    <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    <item name="android:windowLightStatusBar">false</item>
+  </style>
+</resources>

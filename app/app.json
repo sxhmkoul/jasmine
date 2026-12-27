@@ -35,15 +35,16 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-flower-icons",
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#F9F3EA",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120,
+          "imageWidth": 214,
           "dark": {
             "backgroundColor": "#17130F",
-            "image": "./assets/images/splash-icon-dark.png"
+            "image": "./assets/images/splash-icon.png"
           }
         }
       ],

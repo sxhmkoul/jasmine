@@ -55,6 +55,7 @@
 - Rests on: [Apple Community](https://discussions.apple.com/thread/255402108); [University of Michigan](https://si.umich.edu/about-umsi/news/pregnancy-apps-and-online-spaces-fail-support-individuals-grieving-pregnancy-loss)
 
 ## 2026-12-14 · Gender-neutral language and no pink or floral default
+- Changed on 2026-12-27: the app's mark is a jasmine flower, pink by default. The rest stands.
 - Decided by: Claude (default)
 - Why: Pink, flowery apps embarrass users and gendered imagery excludes trans, nonbinary and intersex people who menstruate.
 - Rejected: Conventional "for women" styling.
@@ -282,6 +283,7 @@
 - Rests on: the designer's answer, 2026-12-24.
 
 ## 2026-12-24 · The app icon is the ring, drawn by a script
+- Replaced on 2026-12-27 by the jasmine flower.
 - Decided by: Claude (default)
 - Why: it matches Today and does not show what the app is for.
 - Rejected: a jasmine flower or a droplet. The design has no floral imagery, and a droplet gives the subject away.
@@ -426,3 +428,16 @@
   - When the two middle gaps are far apart (1.7 times or more), the reported length is used as the usual one.
 - Rejected: Leaving short gaps out of the estimate. They can be real, and the app cannot tell.
 - Rests on: [Jain, Munro and Critchley, 2023, FIGO Systems 1 and 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10952771/), "Frequency"; app/src/domain/cycle.test.ts
+
+## 2026-12-27 · The app's mark is a jasmine flower, pink on cream, with a white one to choose
+- Decided by: the designer (the flower, both versions, the choice in Settings, pink on the light screen as the default, and the opening at the start); Claude (default) for the details
+- Why: The app is named after the flower, and a bud that opens gives the start of the app and a taken pill one shared moment.
+- Defaults chosen by Claude:
+  - The flower stays in the icon, the header, the start of the app, the pop-up and its setting. The rest of the interface has no pink and no flowers.
+  - The flower opens in the reminder pop-up but not on the Take pill button, because that button is used every day.
+  - The app lock asks after the flower, so the prompt does not cover it.
+  - The home-screen icon changes only once the app is left, because Android can close an app whose icon changes while it is open.
+  - Deleting everything sets the flower back to pink.
+- Rejected: The ring of beads as the icon. One flower for everyone. The choice on iPhone for now, because it needs an iPhone build to try.
+- Risk: Some people find pink, flowery period apps embarrassing to open, and the default icon is now both. The white flower on green is the answer for them, but it has to be found in Settings.
+- Rests on: Designer's instruction, 2026-12-27; [Washington.edu, 2017](https://washington.edu/news/2017/05/02/period-tracking-apps-failing-users-in-basic-ways-study-finds); DESIGN.md, "Icons and assets"

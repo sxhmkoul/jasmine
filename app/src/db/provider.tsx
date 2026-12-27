@@ -1,7 +1,7 @@
-import * as SplashScreen from 'expo-splash-screen';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { useOpening } from '@/components/opening';
 import { getProfile, type Profile } from '@/data/profile';
 
 import { openDb, type Db } from './client';
@@ -9,17 +9,18 @@ import { openDb, type Db } from './client';
 type Ready = { db: Db; profile: Profile | null; reloadProfile: () => Promise<void> };
 const DbContext = createContext<Ready | null>(null);
 
-/** Opens the encrypted database and reads the settings row before the splash screen hides, so the right first screen shows. */
+/** Opens the encrypted database and reads the settings row before the opening ends, so the right first screen shows. */
 export function DbProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState<{ db: Db; profile: Profile | null } | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const { ready: showApp } = useOpening();
 
   useEffect(() => {
     openDb()
       .then(async (db) => setReady({ db, profile: await getProfile(db) }))
       .catch(setError)
-      .finally(() => void SplashScreen.hideAsync());
-  }, []);
+      .finally(showApp);
+  }, [showApp]);
 
   const reloadProfile = useCallback(async () => {
     if (!ready) return;

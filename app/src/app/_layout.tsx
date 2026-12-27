@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LockGate } from '@/components/lock-gate';
+import { Opening } from '@/components/opening';
 import { ReminderSync } from '@/components/reminder-sync';
 import { DbProvider, useProfile } from '@/db/provider';
 import type { Palette } from '@/theme';
@@ -26,6 +27,7 @@ function Routes() {
         <Stack.Screen name="edit-stock" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-country" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit-period-look" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-flower" options={{ presentation: 'modal' }} />
         <Stack.Screen name="pill-help" options={{ presentation: 'modal' }} />
         <Stack.Screen name="start-pill" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-period" options={{ presentation: 'modal' }} />
@@ -49,15 +51,17 @@ export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <DbProvider>
-        <StatusBar style="auto" />
-        <ReminderSync />
-        <ThemeProvider value={THEMES[scheme]}>
-          <LockGate>
-            <Routes />
-          </LockGate>
-        </ThemeProvider>
-      </DbProvider>
+      <StatusBar style="auto" />
+      <Opening>
+        <DbProvider>
+          <ReminderSync />
+          <ThemeProvider value={THEMES[scheme]}>
+            <LockGate>
+              <Routes />
+            </LockGate>
+          </ThemeProvider>
+        </DbProvider>
+      </Opening>
     </GestureHandlerRootView>
   );
 }

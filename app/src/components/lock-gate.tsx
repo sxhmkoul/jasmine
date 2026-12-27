@@ -6,13 +6,15 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { useProfile } from '@/db/provider';
 import { space, usePalette } from '@/theme';
 
+import { useOpening } from './opening';
 import { PrimaryButton, T } from './ui';
 
 /**
  * iOS presents sheets above the app's root view, so a cover inside that view would leave an open sheet readable.
  * There the cover goes in an overlay on the window itself. Android draws sheets inside the root view.
+ * When the app starts no sheet is open, and an overlay would hide the opening flower.
  */
-const Cover = Platform.OS === 'ios' ? FullWindowOverlay : Fragment;
+const Over = Platform.OS === 'ios' ? FullWindowOverlay : Fragment;
 
 /** The app locks again after this long in the background. */
 const RELOCK_AFTER_MS = 5 * 60 * 1000;
@@ -26,6 +28,8 @@ export function LockGate({ children }: { children: ReactNode }) {
   const { profile } = useProfile();
   const enabled = profile?.appLock === true;
   const [locked, setLocked] = useState(enabled);
+  const [starting, setStarting] = useState(enabled);
+  const { opened } = useOpening();
   const [failed, setFailed] = useState(false);
   const prompting = useRef(false);
   const leftAt = useRef<number | null>(null);
@@ -37,8 +41,10 @@ export function LockGate({ children }: { children: ReactNode }) {
     setFailed(false);
     try {
       const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Jasmine' });
-      if (result.success) setLocked(false);
-      else setFailed(true);
+      if (result.success) {
+        setLocked(false);
+        setStarting(false);
+      } else setFailed(true);
     } finally {
       prompting.current = false;
     }
@@ -61,10 +67,12 @@ export function LockGate({ children }: { children: ReactNode }) {
   }, [enabled]);
 
   useEffect(() => {
-    if (enabled && locked) void unlock();
-  }, [enabled, locked, unlock]);
+    // The prompt waits for the flower, or it would cover it.
+    if (enabled && locked && opened) void unlock();
+  }, [enabled, locked, opened, unlock]);
 
   const covered = enabled && locked;
+  const Cover = starting ? Fragment : Over;
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered}>

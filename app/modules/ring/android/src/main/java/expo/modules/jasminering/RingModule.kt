@@ -1,5 +1,6 @@
 package expo.modules.jasminering
 
+import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -15,15 +16,27 @@ import java.lang.ref.WeakReference
 class RingModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+  private val app: Application?
+    get() = appContext.reactContext?.applicationContext as? Application
 
   override fun definition() = ModuleDefinition {
     Name("JasmineRing")
 
     Events(ANSWER)
 
-    OnCreate { live = WeakReference(this@RingModule) }
+    OnCreate {
+      live = WeakReference(this@RingModule)
+      app?.registerActivityLifecycleCallbacks(Flower.WhenAway)
+    }
 
-    OnDestroy { if (live?.get() === this@RingModule) live = null }
+    OnDestroy {
+      if (live?.get() === this@RingModule) live = null
+      app?.unregisterActivityLifecycleCallbacks(Flower.WhenAway)
+    }
+
+    Function("flower") { Flower.chosen(context) }
+
+    Function("setFlower") { flower: String -> Flower.choose(context, flower) }
 
     Function("set") { settings: String -> Ring.set(context, JSONObject(settings)) }
 

@@ -2,6 +2,6 @@
   "name": "jasmine-pill-art",
   "private": true,
   "description": "Renders the pill and pack images in app/assets/images/pack. Not part of the app.",
-  "scripts": { "render": "node render.cjs" },
+  "scripts": { "render": "node render.cjs", "flower": "node flower.cjs" },
   "dependencies": { "esbuild": "^0.25.0", "three": "0.188.0" }
 }
