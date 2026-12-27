@@ -225,7 +225,7 @@
   - The Gradle memory settings are on every EAS profile, so a release build does not run out of memory like the first two development builds.
 - Rests on: the security and performance audit, and the Settings section of DESIGN.md.
 
-## 2026-12-23 · A very long gap between periods is asked about, not averaged in
+## 2026-12-23 · A very long gap between periods is asked about, not averaged in [cut-off refined 2026-12-27]
 - Decided by: the designer (ask about it); Claude (default) for the cut-off and the answers
 - Why: one unlogged period turns two cycles into one of double length, and the estimated range stays useless for months.
 - Defaults chosen by Claude:
@@ -417,3 +417,12 @@
 - Why: For a moment after opening, Today and Calendar drew every pill taken as missed. That is a false statement about a person's contraception, even if it is short.
 - Defaults chosen by Claude: Today stays empty under its header until everything is read. Calendar turns the month at once and adds the marks after. There is no spinner, because reading takes a moment and a spinner would flash.
 - Rests on: the design review, 2026-12-27; DESIGN.md, "Motion"
+
+## 2026-12-27 · A gap of 38 days or fewer is never questioned as a missed period
+- Decided by: the designer (to fix the wrong question); Claude (default) for the rule
+- Why: With two 28-day cycles and a period logged 10 or 14 days later, the short gap was taken as the usual cycle. The app then asked whether a period was missed inside an ordinary cycle, and left both ordinary cycles out of the estimate.
+- Defaults chosen by Claude:
+  - 38 days is the longest cycle FIGO counts as normal.
+  - When the two middle gaps are far apart (1.7 times or more), the reported length is used as the usual one.
+- Rejected: Leaving short gaps out of the estimate. They can be real, and the app cannot tell.
+- Rests on: [Jain, Munro and Critchley, 2023, FIGO Systems 1 and 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10952771/), "Frequency"; app/src/domain/cycle.test.ts

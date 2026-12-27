@@ -35,30 +35,39 @@ export type Gap = { from: string; to: string; days: number; status: 'counted' | 
 /** A gap this many times the usual cycle probably hides a period that was not logged. */
 const LONG_GAP = 1.7;
 
-/** The middle value, or the lower of the two middle ones, so a second long gap cannot drag the usual length up. */
-function lowerMedian(values: readonly number[]): number {
-  const v = [...values].sort((a, b) => a - b);
-  return v[Math.floor((v.length - 1) / 2)];
+/** The longest cycle FIGO counts as normal (24 to 38 days). A gap this long is an ordinary cycle and is never questioned. */
+const NORMAL_MAX = 38;
+
+/**
+ * The usual cycle, judged from the other gaps: the middle value, or the lower of the two middle ones,
+ * so a second long gap cannot drag it up. When those two are far apart the history does not settle it,
+ * and the person's reported length decides. With fewer than two gaps, the reported length or the one other gap.
+ */
+function usualLength(others: readonly number[], reportedLength: number | null): number | null {
+  if (others.length < 2) return reportedLength ?? others[0] ?? null;
+  const v = [...others].sort((a, b) => a - b);
+  const lower = v[Math.floor((v.length - 1) / 2)];
+  const upper = v[Math.floor(v.length / 2)];
+  return upper >= lower * LONG_GAP ? (reportedLength ?? lower) : lower;
 }
 
 /**
  * Sorts every gap between starts into cycles that count towards the estimate, gaps to ask about, and gaps left out.
- * "Usual" is the median of the other gaps when there are two or more, otherwise the person's reported length,
- * or failing that the one other gap.
- * Irregular cycles are never questioned, and neither is a gap no longer than one already confirmed as a real cycle.
+ * Irregular cycles are never questioned, and neither is a gap of normal length or one no longer than a gap
+ * already confirmed as a real cycle.
  * A long gap that overlaps time on the pill is left out without asking.
  */
 export function classifyGaps(starts: readonly string[], reportedLength: number | null, irregular: boolean, context: GapContext = {}): Gap[] {
   const answers = context.answers ?? {};
   const gaps = cycleLengths(starts).map((days, i) => ({ from: starts[i], to: starts[i + 1], days }));
-  const confirmed = Math.max(0, ...gaps.filter((g) => answers[g.to] === 'long').map((g) => g.days));
+  const unquestioned = Math.max(NORMAL_MAX, ...gaps.filter((g) => answers[g.to] === 'long').map((g) => g.days));
   return gaps.map((g) => {
     const answer = answers[g.to];
     if (answer === 'long') return { ...g, status: 'counted' };
     if (answer === 'left-out') return { ...g, status: 'left-out' };
     const others = gaps.filter((o) => o.to !== g.to && answers[o.to] !== 'left-out').map((o) => o.days);
-    const usual = others.length >= 2 ? lowerMedian(others) : (reportedLength ?? others[0] ?? null);
-    if (irregular || usual === null || g.days <= confirmed || g.days < usual * LONG_GAP) return { ...g, status: 'counted' };
+    const usual = usualLength(others, reportedLength);
+    if (irregular || usual === null || g.days <= unquestioned || g.days < usual * LONG_GAP) return { ...g, status: 'counted' };
     const onPill = (context.pill ?? []).some((r) => r.from < g.to && r.to > g.from);
     return { ...g, status: onPill ? 'left-out' : 'ask' };
   });

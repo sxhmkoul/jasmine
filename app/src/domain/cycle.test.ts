@@ -125,6 +125,27 @@ test('with no reported length, one other gap is enough to judge by', () => {
   assert.deepEqual(statuses(startsFrom(28, 56), null), ['counted', 'ask']);
 });
 
+test('a period logged early does not make ordinary cycles look long', () => {
+  for (const reported of [28, null]) {
+    for (const early of [10, 14]) {
+      const s = startsFrom(28, 28, early);
+      assert.deepEqual(statuses(s, reported), ['counted', 'counted', 'counted']);
+      assert.equal(gapToAsk(classifyGaps(s, reported, false)), null);
+    }
+  }
+  assert.deepEqual(statuses(startsFrom(28, 10), null), ['counted', 'counted']);
+  assert.deepEqual(statuses(startsFrom(28, 10, 12), 28), ['counted', 'counted', 'counted']);
+});
+
+test('when the history is split, long cycles are judged by the reported length', () => {
+  assert.deepEqual(statuses(startsFrom(45, 47, 20), 45), ['counted', 'counted', 'counted']);
+  assert.deepEqual(statuses(startsFrom(28, 56, 10), 28), ['counted', 'ask', 'counted'], 'a real miss is still asked about');
+});
+
+test('a missed log is still found in short cycles', () => {
+  assert.deepEqual(statuses(startsFrom(23, 23, 46, 23), 23), ['counted', 'counted', 'ask', 'counted']);
+});
+
 test('a long pill gap does not hide a missed log elsewhere', () => {
   const s = startsFrom(28, 56, 120);
   const pill = [{ from: addDays(s[2], 10), to: addDays(s[2], 100) }];
