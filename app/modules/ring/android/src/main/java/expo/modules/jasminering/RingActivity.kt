@@ -264,12 +264,21 @@ class RingActivity : Activity() {
     setTextColor(color)
   }
 
-  /** Allo, as the app bundles it, or the phone's own font. */
+  /**
+   * Allo, as the app bundles it, or the phone's own font. Each file is read by itself: Expo writes the family file (xml_allo) for
+   * the support library, and Android's own reader crashes on it. A font must never be the reason a reminder does not open.
+   */
   private fun allo(weight: Int): Typeface {
-    val id = resources.getIdentifier("xml_allo", "font", packageName)
-    val family = if (id != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) resources.getFont(id) else Typeface.DEFAULT
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(family, weight, false)
-    else Typeface.create(family, if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+    val file = when { weight >= 800 -> "allo_extra_bold"; weight >= 700 -> "allo_bold"; weight >= 500 -> "allo_medium"; else -> "allo_regular" }
+    val id = resources.getIdentifier(file, "font", packageName)
+    if (id != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      try {
+        return resources.getFont(id)
+      } catch (e: RuntimeException) {
+        // The phone's own font, below.
+      }
+    }
+    return Typeface.create(Typeface.DEFAULT, if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
   }
 
   private fun button(label: String, look: Int, act: () -> Unit) = Button(this).apply {
