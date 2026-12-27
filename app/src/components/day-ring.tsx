@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { useColorScheme, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
@@ -13,7 +12,7 @@ import { palettes } from '@/theme/palette';
 
 import { PeriodMark } from './period-mark';
 import { PillDot } from './pill-picture';
-import { T } from './ui';
+import { Icon, T } from './ui';
 
 /** The box each bead sits in: as wide as today's bead with a pill in it. */
 const BOX = 38;
@@ -41,7 +40,7 @@ function PillToday({ bead, p, size, look }: { bead: Bead; p: Palette; size: numb
   return (
     <View style={{ width: size, height: size, borderRadius: radius.full, borderWidth: 3, borderColor: missed ? p.signal : p.cta, backgroundColor: p.card, alignItems: 'center', justifyContent: 'center' }}>
       {missed ? (
-        <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={size * 0.45} tintColor={p.signal} />
+        <Icon p={p} name="close" size={size * 0.45} c="signal" />
       ) : (
         <Animated.View
           style={{

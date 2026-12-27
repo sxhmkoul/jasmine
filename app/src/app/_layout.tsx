@@ -1,11 +1,14 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LockGate } from '@/components/lock-gate';
 import { ReminderSync } from '@/components/reminder-sync';
 import { DbProvider, useProfile } from '@/db/provider';
+import type { Palette } from '@/theme';
+import { palettes } from '@/theme/palette';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -35,15 +38,25 @@ function Routes() {
   );
 }
 
+/** What the navigator paints behind a screen that is still loading. Without it that is light grey, in dark mode too. */
+const behind = (base: typeof DefaultTheme, p: Palette) => ({
+  ...base,
+  colors: { ...base.colors, primary: p.cta, background: p.bg, card: p.card, text: p.ink, border: p.line },
+});
+const THEMES = { light: behind(DefaultTheme, palettes.still.light), dark: behind(DarkTheme, palettes.still.dark) };
+
 export default function RootLayout() {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <DbProvider>
         <StatusBar style="auto" />
         <ReminderSync />
-        <LockGate>
-          <Routes />
-        </LockGate>
+        <ThemeProvider value={THEMES[scheme]}>
+          <LockGate>
+            <Routes />
+          </LockGate>
+        </ThemeProvider>
       </DbProvider>
     </GestureHandlerRootView>
   );

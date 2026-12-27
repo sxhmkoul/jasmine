@@ -7,12 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DAY_SCALE } from '@/components/marks';
 import { PeriodMark } from '@/components/period-mark';
 import { PillDot } from '@/components/pill-picture';
-import { Card, Press, T } from '@/components/ui';
+import { Card, Icon, Press, T } from '@/components/ui';
 import { getCalendarData } from '@/data/logs';
 import { getActivePill, getFirstDose, getPillRanges, type ActivePill } from '@/data/pill';
 import { getPeriods } from '@/data/profile';
+import type { Db } from '@/db/client';
 import { useDb, useProfile } from '@/db/provider';
-import { dayMarks, monthWeeks, type DoseMark } from '@/domain/calendar';
+import { dayMarks, monthWeeks, type DayMarks, type DoseMark } from '@/domain/calendar';
 import { predictNext } from '@/domain/cycle';
 import { parseYmd, toYmd } from '@/domain/dates';
 import { todayPhase } from '@/domain/phase';
@@ -55,6 +56,25 @@ function Legend({ p, look }: { p: Palette; /** Null when there is no pill. */ lo
   );
 }
 
+/** The records behind the marks of one month, read together. */
+type Data = {
+  /** The first day of the month they were read for. */
+  from: string;
+  pill: ActivePill | null;
+  trackedFrom: string | null;
+  periods: Awaited<ReturnType<typeof getPeriods>>;
+  pillRanges: { from: string; to: string }[];
+  logs: Awaited<ReturnType<typeof getCalendarData>>;
+};
+
+async function read(db: Db, from: string, to: string): Promise<Data> {
+  const pill = await getActivePill(db);
+  const [trackedFrom, periods, pillRanges, logs] = await Promise.all([pill ? getFirstDose(db, pill) : null, getPeriods(db), getPillRanges(db, toYmd(new Date())), getCalendarData(db, from, to)]);
+  return { from, pill, trackedFrom, periods, pillRanges, logs };
+}
+
+const NO_MARKS: DayMarks = { dose: null, bleed: null };
+
 export default function Calendar() {
   const db = useDb();
   const { fontScale } = useWindowDimensions();
@@ -67,42 +87,37 @@ export default function Calendar() {
     const d = parseYmd(today);
     return { year: d.getFullYear(), month: d.getMonth() };
   });
-  const [pill, setPill] = useState<ActivePill | null>(null);
-  const [periodsList, setPeriodsList] = useState<Awaited<ReturnType<typeof getPeriods>>>([]);
-  const [pillRanges, setPillRanges] = useState<{ from: string; to: string }[]>([]);
-  const [trackedFrom, setTrackedFrom] = useState<string | null>(null);
-  const [data, setData] = useState<Awaited<ReturnType<typeof getCalendarData>>>({ doses: new Map(), bleedingDays: new Set() });
+  const [data, setData] = useState<Data | null>(null);
 
   const weeks = useMemo(() => monthWeeks(cursor.year, cursor.month), [cursor]);
   const from = weeks[0].find((d) => d) as string;
   const to = [...weeks[weeks.length - 1]].reverse().find((d) => d) as string;
 
-  const load = useCallback(async () => {
-    const active = await getActivePill(db);
-    setTrackedFrom(active ? await getFirstDose(db, active) : null);
-    setPill(active);
-    setPeriodsList(await getPeriods(db));
-    setPillRanges(await getPillRanges(db, toYmd(new Date())));
-    setData(await getCalendarData(db, from, to));
-  }, [db, from, to]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useFocusEffect(useCallback(() => {
+    let current = true;
+    void read(db, from, to).then((next) => { if (current) setData(next); });
+    return () => { current = false; };
+  }, [db, from, to]));
 
+  const pill = data?.pill ?? null;
+  const periodsList = data?.periods ?? [];
   const schedule = pill?.schedule ?? null;
   const starts = periodsList.map((x) => x.startDate);
   const last = periodsList.length ? periodsList[periodsList.length - 1] : null;
   const phase = todayPhase({ schedule, lastPeriodStart: last?.startDate ?? null, periodLength: last?.lengthDays ?? profile?.periodLength ?? null, today });
   const p = usePalette(phase);
-  const prediction = useMemo(() => (schedule ? null : predictNext(starts, profile?.cycleLength ?? null, profile?.irregular ?? false, { answers: Object.fromEntries(periodsList.map((x) => [x.startDate, x.gapAnswer])), pill: pillRanges })), [schedule, starts, periodsList, pillRanges, profile]);
-  const ctx = { today, schedule, doses: data.doses, periods: periodsList, bleedingDays: data.bleedingDays, prediction, defaultPeriodLength: profile?.periodLength ?? 5, trackedFrom };
+  const prediction = schedule ? null : predictNext(starts, profile?.cycleLength ?? null, profile?.irregular ?? false, { answers: Object.fromEntries(periodsList.map((x) => [x.startDate, x.gapAnswer])), pill: data?.pillRanges ?? [] });
+  // The month turns at once. Its marks wait for its own records, because a pill not read yet would look missed.
+  const ctx = data?.from === from ? { today, schedule, doses: data.logs.doses, periods: periodsList, bleedingDays: data.logs.bleedingDays, prediction, defaultPeriodLength: profile?.periodLength ?? 5, trackedFrom: data.trackedFrom } : null;
 
   const shift = (n: number) => setCursor((c) => {
     const d = new Date(c.year, c.month + n, 1);
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const title = new Date(cursor.year, cursor.month, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
-  const nav = (text: string, label: string, n: number) => (
+  const nav = (icon: 'back' | 'next', label: string, n: number) => (
     <Press onPress={() => shift(n)} accessibilityLabel={label} style={{ width: 44, height: 44, borderRadius: radius.full, backgroundColor: p.tile, alignItems: 'center', justifyContent: 'center' }}>
-      <T p={p} v="headline" maxFontSizeMultiplier={DAY_SCALE}>{text}</T>
+      <Icon p={p} name={icon} size={24} />
     </Press>
   );
 
@@ -113,9 +128,9 @@ export default function Calendar() {
           <T p={p} v="title" accessibilityRole="header">Calendar</T>
           <Card p={p} style={{ gap: space.xs }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              {nav('‹', 'Previous month', -1)}
+              {nav('back', 'Previous month', -1)}
               <T p={p} v="bodyStrong" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1, textAlign: 'center' }}>{title}</T>
-              {nav('›', 'Next month', 1)}
+              {nav('next', 'Next month', 1)}
             </View>
             <View style={{ flexDirection: 'row' }}>
               {WEEKDAYS.map((d, i) => (
@@ -128,7 +143,7 @@ export default function Calendar() {
               <View key={r} style={{ flexDirection: 'row' }}>
                 {week.map((ymd, i) => {
                   if (!ymd) return <View key={i} style={{ flex: 1, height: 52 }} />;
-                  const m = dayMarks(ymd, ctx);
+                  const m = ctx ? dayMarks(ymd, ctx) : NO_MARKS;
                   const isToday = ymd === today;
                   const future = ymd > today;
                   const label = [parseYmd(ymd).toLocaleDateString([], FULL), isToday ? 'today' : null, m.dose ? DOSE_LABEL[m.dose] : null, m.bleed ? BLEED_LABEL[m.bleed] : null].filter(Boolean).join(', ');
@@ -139,7 +154,7 @@ export default function Calendar() {
                         onPress={() => router.push({ pathname: '/day', params: { date: ymd } })}
                         accessibilityLabel={label}
                         accessibilityState={{ disabled: future }}
-                        style={{ alignSelf: 'stretch', minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                        style={{ alignSelf: 'stretch', minHeight: 52, borderRadius: radius.input, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                         <View style={{ width: circle, height: circle, borderRadius: circle, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.cta : 'transparent' }}>
                           <T p={p} v="callout" maxFontSizeMultiplier={DAY_SCALE} c={isToday ? 'onCta' : future ? 'ink2' : 'ink'} style={{ fontWeight: isToday ? '700' : '400' }}>{parseYmd(ymd).getDate()}</T>
                         </View>
@@ -154,9 +169,9 @@ export default function Calendar() {
               </View>
             ))}
           </Card>
-          <Legend p={p} look={pill ? lookOf(pill.brand) : null} />
+          {data ? <Legend p={p} look={pill ? lookOf(pill.brand) : null} /> : null}
           {schedule ? <T p={p} v="callout" c="ink2">On the pill, a bleed is expected during the break.</T> : null}
-          <T p={p} v="callout" c="ink2">Tap a day to log it.</T>
+          {data ? <T p={p} v="callout" c="ink2">Tap a day to log it.</T> : null}
         </ScrollView>
       </SafeAreaView>
     </Animated.View>

@@ -5,7 +5,7 @@ import { parseYmd, toYmd } from '@/domain/dates';
 import { radius, space, type Palette } from '@/theme';
 
 import { DAY_SCALE } from './marks';
-import { Card, Press, T } from './ui';
+import { Card, Icon, Press, T } from './ui';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -27,17 +27,17 @@ export function DatePicker({ p, value, min, max, openOn, onChange }: { p: Palett
   const atMax = month.getFullYear() === parseYmd(max).getFullYear() && month.getMonth() === parseYmd(max).getMonth();
   const atMin = min !== undefined && month.getFullYear() === parseYmd(min).getFullYear() && month.getMonth() === parseYmd(min).getMonth();
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
-  const nav = (text: string, label: string, onPress: () => void, disabled = false) => (
+  const nav = (icon: 'back' | 'next', label: string, onPress: () => void, disabled = false) => (
     <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} style={{ width: 44, height: 44, borderRadius: radius.full, backgroundColor: p.tile, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }}>
-      <T p={p} v="headline" maxFontSizeMultiplier={DAY_SCALE}>{text}</T>
+      <Icon p={p} name={icon} size={24} />
     </Press>
   );
   return (
     <Card p={p} style={{ gap: space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {nav('‹', 'Previous month', () => shift(-1), atMin)}
+        {nav('back', 'Previous month', () => shift(-1), atMin)}
         <T p={p} v="bodyStrong" accessibilityRole="header" style={{ flex: 1, textAlign: 'center' }}>{month.toLocaleDateString([], { month: 'long', year: 'numeric' })}</T>
-        {nav('›', 'Next month', () => shift(1), atMax)}
+        {nav('next', 'Next month', () => shift(1), atMax)}
       </View>
       <View style={{ flexDirection: 'row' }}>
         {DAYS.map((d, i) => (

@@ -1,10 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { Step } from '@/components/step';
-import { Card, PrimaryButton, Press, T } from '@/components/ui';
+import { Card, Icon, PrimaryButton, Press, T } from '@/components/ui';
 import { getActivePill, type ActivePill } from '@/data/pill';
 import { useDb, useProfile } from '@/db/provider';
 import { grouped, helpFor, search, sourcesOf, type Answer, type Part } from '@/domain/help';
@@ -30,9 +29,9 @@ function PartText({ p, part, last }: { p: Palette; part: Part; /** The next part
 function AnswerRow({ p, answer, open, first, onToggle }: { p: Palette; answer: Answer; open: boolean; first: boolean; onToggle: () => void }) {
   return (
     <View style={{ borderTopWidth: first ? 0 : 1, borderColor: p.chip }}>
-      <Press onPress={onToggle} accessibilityState={{ expanded: open }} style={{ minHeight: 52, paddingVertical: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Press onPress={onToggle} accessibilityState={{ expanded: open }} style={{ minHeight: 52, marginHorizontal: -space.xs, paddingHorizontal: space.xs, paddingVertical: space.sm, borderRadius: radius.input, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <T p={p} v="bodyStrong" style={{ flex: 1 }}>{answer.question}</T>
-        <SymbolView name={open ? { ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' } : { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }} size={22} tintColor={p.ink2} />
+        <Icon p={p} name={open ? 'up' : 'down'} size={22} c="ink2" />
       </Press>
       {open ? (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>

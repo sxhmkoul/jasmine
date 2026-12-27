@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import { AboutDay, type EarlierDay } from '@/components/about-day';
@@ -8,9 +7,10 @@ import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
 import { PeriodMarks } from '@/components/period-mark';
 import { PillPicture } from '@/components/pill-picture';
-import { Step } from '@/components/step';
+import { Step, type Scroller } from '@/components/step';
 import { formatTime, timeOf, TimeRow, type TimeOfDay } from '@/components/time-field';
-import { Chip, GhostButton, PrimaryButton, T } from '@/components/ui';
+import type { DayPart } from '@/components/today';
+import { Chip, GhostButton, Icon, PrimaryButton, T } from '@/components/ui';
 import { addCustomSymptom, getDayLog, getDaySummary, getSymptoms, saveDayLog, type DaySummary, type Symptom } from '@/data/logs';
 import { getActivePill, getDoses, markDose, setDoseTime, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getPeriods, undoPeriod } from '@/data/profile';
@@ -23,6 +23,7 @@ import { pillDay, type Phase } from '@/domain/pill';
 import { lookOf } from '@/domain/pills';
 import { sameDayOfCycle, sameDayOfPack } from '@/domain/same-day';
 import { radius, space, type, usePalette, type Palette } from '@/theme';
+import { useDiscardGuard } from '@/use-discard-guard';
 
 /** The amount is shown by how many drops there are; spotting is one small one. */
 const FLOWS: { key: Flow; label: string; drops: number; size: number }[] = [
@@ -34,7 +35,7 @@ const FLOWS: { key: Flow; label: string; drops: number; size: number }[] = [
 ];
 
 function FlowIcon({ p, drops, size }: { p: Palette; drops: number; size: number }) {
-  if (!drops) return <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} size={14} tintColor={p.ink} />;
+  if (!drops) return <Icon p={p} name="minus" size={14} />;
   return <PeriodMarks p={p} count={drops} size={size} />;
 }
 
@@ -51,14 +52,25 @@ function described(s: DaySummary, dose: Dose['status'] | undefined): string | nu
 
 const row = { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs } as const;
 
-function Section({ p, title, children }: { p: Palette; title: string; children: React.ReactNode }) {
+/** `scroll` is given to the part the sheet opens at, which then moves itself to the top once. */
+function Section({ p, title, scroll, children }: { p: Palette; title: string; scroll?: RefObject<Scroller | null>; children: React.ReactNode }) {
+  const landed = useRef(false);
   return (
-    <View style={{ gap: space.xs, marginTop: space.xs }}>
+    <View
+      onLayout={(e) => {
+        if (!scroll || landed.current) return;
+        landed.current = true;
+        scroll.current?.scrollTo({ y: e.nativeEvent.layout.y - space.md, animated: false });
+      }}
+      style={{ gap: space.xs, marginTop: space.xs }}>
       <T p={p} v="headline" accessibilityRole="header">{title}</T>
       {children}
     </View>
   );
 }
+
+/** What the sheet opened with, to tell whether anything has changed since. */
+type Saved = { flow: Flow | null; symptomIds: number[]; note: string; time: TimeOfDay | null };
 
 /** The day sheet: the pill, flow, how she feels, symptoms and a note for one day, past or present, and what is known about that day. */
 export default function DaySheet() {
@@ -67,7 +79,7 @@ export default function DaySheet() {
   const { profile } = useProfile();
   const [tint, setTint] = useState<Phase>('still');
   const p = usePalette(tint);
-  const params = useLocalSearchParams<{ date?: string }>();
+  const params = useLocalSearchParams<{ date?: string; part?: DayPart }>();
   const today = toYmd(new Date());
   const date = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
 
@@ -82,7 +94,7 @@ export default function DaySheet() {
   const [time, setTime] = useState<TimeOfDay | null>(null);
   const [earlier, setEarlier] = useState<EarlierDay[]>([]);
   const [cycle, setCycle] = useState<number | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [was, setWas] = useState<Saved | null>(null);
   const [startsPeriod, setStartsPeriod] = useState(false);
 
   useEffect(() => {
@@ -105,9 +117,23 @@ export default function DaySheet() {
       setFlow(log.flow);
       setPicked(log.symptomIds);
       setNote(log.note);
-      setLoaded(true);
+      setWas({ ...log, time: timeOf(doses[0]?.takenAt ?? null) });
     })();
   }, [db, date, profile?.periodLength]);
+
+  const changed =
+    was !== null &&
+    (flow !== was.flow ||
+      note !== was.note ||
+      custom.trim() !== '' ||
+      dose !== (saved?.status ?? null) ||
+      time?.hour !== was.time?.hour ||
+      time?.minute !== was.time?.minute ||
+      picked.length !== was.symptomIds.length ||
+      picked.some((id) => !was.symptomIds.includes(id)));
+  const leave = useDiscardGuard(changed);
+
+  const scroll = useRef<Scroller>(null);
 
   const toggle = (id: number) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
@@ -130,7 +156,9 @@ export default function DaySheet() {
   const notYet = dose === 'taken' && time !== null && takenAt()! > new Date();
 
   async function save() {
-    await saveDayLog(db, date, { flow, note, symptomIds: picked });
+    // One typed but not added yet counts too.
+    const own = await addCustomSymptom(db, custom);
+    await saveDayLog(db, date, { flow, note, symptomIds: own === null || picked.includes(own) ? picked : [...picked, own] });
     if (pill) {
       const at = dose === 'taken' ? takenAt() : null;
       if (dose === null) {
@@ -138,17 +166,17 @@ export default function DaySheet() {
       } else if (dose !== saved?.status) await markDose(db, pill, date, dose, at);
       else if (dose === 'taken' && at?.getTime() !== saved.takenAt?.getTime()) await setDoseTime(db, date, at);
     }
-    router.back();
+    leave();
   }
 
   function confirmRemovePeriod() {
     Alert.alert('Remove this period?', 'Jasmine forgets that a period started on this day. Flow, symptoms and notes you logged are kept.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => void undoPeriod(db, date).then(() => router.back()) },
+      { text: 'Remove', style: 'destructive', onPress: () => void undoPeriod(db, date).then(() => (changed ? setStartsPeriod(false) : leave())) },
     ]);
   }
 
-  if (!loaded) return null;
+  if (!was) return null;
   const heading = date === today ? 'Today' : parseYmd(date).toLocaleDateString([], { weekday: 'long' });
   const moods = options.filter((o) => o.category === 'mood');
   const body = options.filter((o) => o.category !== 'mood');
@@ -164,6 +192,7 @@ export default function DaySheet() {
     <Step
       title={heading}
       tint={tint}
+      scroll={scroll}
       lead={position ? `${full} · ${position}` : full}
       footer={() => (
         <>
@@ -207,7 +236,7 @@ export default function DaySheet() {
         </Section>
       ) : null}
 
-      <Section p={p} title="Flow">
+      <Section p={p} title="Flow" scroll={params.part === 'flow' ? scroll : undefined}>
         <View style={row} accessibilityRole="radiogroup">
           {FLOWS.map((f) => (
             <Chip
@@ -223,7 +252,7 @@ export default function DaySheet() {
         </View>
       </Section>
 
-      <Section p={p} title="How I feel">
+      <Section p={p} title="How I feel" scroll={params.part === 'feel' ? scroll : undefined}>
         <View style={row}>
           {moods.map((m) => (
             <Chip key={m.id} p={p} label={m.name} selected={picked.includes(m.id)} onPress={() => toggle(m.id)} />
@@ -231,7 +260,7 @@ export default function DaySheet() {
         </View>
       </Section>
 
-      <Section p={p} title="Symptoms">
+      <Section p={p} title="Symptoms" scroll={params.part === 'symptoms' ? scroll : undefined}>
         <View style={row}>
           {body.map((s) => (
             <Chip key={s.id} p={p} label={s.name} selected={picked.includes(s.id)} onPress={() => toggle(s.id)} />
@@ -253,7 +282,7 @@ export default function DaySheet() {
         </View>
       </Section>
 
-      <Section p={p} title="Note">
+      <Section p={p} title="Note" scroll={params.part === 'note' ? scroll : undefined}>
         <TextInput
           value={note}
           onChangeText={setNote}

@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,11 +10,12 @@ import { DayRing } from '@/components/day-ring';
 import { HelpButton } from '@/components/help-button';
 import { Note } from '@/components/note';
 import { MAX_POCKETS, Strip } from '@/components/strip';
-import { DetailRow, DoseCard, GapCard, Header, LogGrid, LowStockCard, QuestionCard } from '@/components/today';
+import { DetailRow, DoseCard, GapCard, Header, LogGrid, LowStockCard, Marked, QuestionCard, type DayPart } from '@/components/today';
 import { getCalendarData, getDaySummary, type DaySummary } from '@/data/logs';
 import { getActivePill, getDoses, getFirstDose, getLastTaken, getPillRanges, markDose, setPocket, undoDose, type ActivePill, type Dose } from '@/data/pill';
 import { getPeriods, setGapAnswer, startPeriod, undoPeriod } from '@/data/profile';
 import { onReminderDone } from '@/data/reminder';
+import type { Db } from '@/db/client';
 import { useDb, useProfile } from '@/db/provider';
 import { bled } from '@/domain/calendar';
 import { classifyGaps, cycleDay, gapToAsk, inPeriod, predictNext, type GapAnswer } from '@/domain/cycle';
@@ -32,127 +33,170 @@ const WEEKDAY = { weekday: 'long' } as const;
 const SHORT = { month: 'short', day: 'numeric' } as const;
 const FULL = { weekday: 'long', month: 'short', day: 'numeric' } as const;
 
+/** Everything Today shows, read together, so no screen is drawn from half of it: a pill not read yet would look missed. */
+type Data = {
+  /** Reads and changes count up, so a slow read that started before a change does not bring the old state back. */
+  turn: number;
+  today: string;
+  pill: ActivePill | null;
+  doses: Dose[];
+  periods: Awaited<ReturnType<typeof getPeriods>>;
+  pillRanges: { from: string; to: string }[];
+  log: DaySummary;
+  /** The first pill recorded, or null. */
+  trackedFrom: string | null;
+  /** Days with no pill before this pack, or so far when a new one is due. Null when that is within the pack's break. */
+  off: number | null;
+  /** Days of this pack with flow logged. */
+  flowDays: ReadonlySet<string>;
+};
+
+let turns = 0;
+const nextTurn = () => ++turns;
+
+async function read(db: Db): Promise<Data> {
+  const turn = nextTurn();
+  const today = toYmd(new Date());
+  const [pill, periods, pillRanges, log] = await Promise.all([getActivePill(db), getPeriods(db), getPillRanges(db, today), getDaySummary(db, today)]);
+  const base = { turn, today, pill, periods, pillRanges, log };
+  if (!pill) return { ...base, doses: [], trackedFrom: null, off: null, flowDays: new Set() };
+  const { schedule } = pill;
+  const start = packStartFor(schedule, today) ?? today;
+  const until = pillDay(schedule, today).kind === 'due' ? today : start;
+  const [trackedFrom, lastTaken, doses, month] = await Promise.all([getFirstDose(db, pill), getLastTaken(db, pill, until), getDoses(db, addDays(start, -1), today), getCalendarData(db, start, today)]);
+  return { ...base, doses, trackedFrom, off: longBreak(schedule, lastTaken, until), flowDays: month.bleedingDays };
+}
+
+/** What can be taken back for a few seconds. Only the newest one is offered. */
+type Undo = { kind: 'pill'; date: string; /** It was marked as skipped before, so Undo puts that back. */ wasSkipped: boolean } | { kind: 'period' | 'gap'; date: string };
+
 export default function Today() {
   const db = useDb();
   const router = useRouter();
   const { profile } = useProfile();
-  const [today, setToday] = useState(() => toYmd(new Date()));
-  const [pill, setPill] = useState<ActivePill | null | undefined>(undefined);
-  const [doses, setDoses] = useState<Dose[]>([]);
-  const [periodList, setPeriodList] = useState<Awaited<ReturnType<typeof getPeriods>>>([]);
-  const [pillRanges, setPillRanges] = useState<{ from: string; to: string }[]>([]);
-  const [trackedFrom, setTrackedFrom] = useState<string | null>(null);
-  /** Days with no pill before this pack, or so far when a new one is due. Null when that is within the pack's break. */
-  const [off, setOff] = useState<number | null>(null);
-  const [answeredGap, setAnsweredGap] = useState<string | null>(null);
-  /** Days of this pack with flow logged. */
-  const [flowDays, setFlowDays] = useState<ReadonlySet<string>>(new Set());
-  const [log, setLog] = useState<DaySummary>({ flow: null, moods: [], symptoms: [], note: '' });
-  /** The day just marked as taken, and whether it was marked as skipped before, so Undo can put that back. */
-  const [undoFor, setUndoFor] = useState<{ date: string; wasSkipped: boolean } | null>(null);
-  const [undoPeriodFor, setUndoPeriodFor] = useState<string | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [data, setData] = useState<Data | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  /** The answer just given about yesterday's pill. It stays, with Undo, until the screen is left. */
+  const [answered, setAnswered] = useState<{ date: string; status: Dose['status'] } | null>(null);
 
   const load = useCallback(async () => {
-    const now = toYmd(new Date());
-    setToday(now);
-    const active = await getActivePill(db);
-    setPill(active);
-    setPeriodList(await getPeriods(db));
-    setPillRanges(await getPillRanges(db, now));
-    setLog(await getDaySummary(db, now));
-    if (active) {
-      setTrackedFrom(await getFirstDose(db, active));
-      const { schedule: s } = active;
-      const start = packStartFor(s, now) ?? now;
-      const until = pillDay(s, now).kind === 'due' ? now : start;
-      setOff(longBreak(s, await getLastTaken(db, active, until), until));
-      setDoses(await getDoses(db, addDays(start, -1), now));
-      setFlowDays((await getCalendarData(db, start, now)).bleedingDays);
-    }
+    const next = await read(db);
+    setData((d) => (d && d.turn > next.turn ? d : next));
   }, [db]);
 
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const arrive = useCallback(() => {
+    setAnswered(null);
+    void load();
+  }, [load]);
+  useFocusEffect(arrive);
   // Recompute after the phone has been asleep past midnight.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void load(); });
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') arrive(); });
     return () => sub.remove();
-  }, [load]);
+  }, [arrive]);
   // The reminder's Done button can mark today's pill while this screen is open.
   useEffect(() => onReminderDone(() => void load()), [load]);
-  useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current); }, []);
+  // Each Undo has its own 5 seconds: a new one ends the wait of the one before.
+  useEffect(() => {
+    if (!undo) return;
+    const timer = setTimeout(() => setUndo(null), 5000);
+    return () => clearTimeout(timer);
+  }, [undo]);
 
+  const today = data?.today ?? toYmd(new Date());
+  const pill = data?.pill ?? null;
+  const doses = data?.doses ?? [];
+  const periodList = data?.periods ?? [];
   const schedule = pill?.schedule;
-  const day = useMemo(() => (schedule ? pillDay(schedule, today) : null), [schedule, today]);
+  const day = schedule ? pillDay(schedule, today) : null;
   const starts = periodList.map((x) => x.startDate);
-  const lastStart = starts.length ? starts[starts.length - 1] : null;
-  const latestLength = periodList.length ? periodList[periodList.length - 1].lengthDays : null;
+  const lastStart = starts.at(-1) ?? null;
+  const latestLength = periodList.at(-1)?.lengthDays ?? null;
   const bleeding = lastStart !== null && inPeriod(lastStart, latestLength ?? profile?.periodLength ?? null, today);
   const phase: Phase = todayPhase({ schedule: schedule ?? null, lastPeriodStart: lastStart, periodLength: latestLength ?? profile?.periodLength ?? null, today });
   const p = usePalette(phase);
   const reduceMotion = useReducedMotion();
-  const doseByDate = useMemo(() => new Map(doses.map((d) => [d.date, d])), [doses]);
+  const todayDose = doses.find((d) => d.date === today);
 
-  async function take(date: string, status: 'taken' | 'skipped', at: Date | null, slot: number | null = null) {
+  /** Once something is saved: the phone confirms it, and the caller shows it, on the same frame. The rest is read after. */
+  function confirmed() {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void load();
+  }
+
+  async function mark(date: string, status: Dose['status'], at: Date | null, slot: number | null = null) {
     if (!pill) return;
     await markDose(db, pill, date, status, at, slot);
-    await load();
+    const turn = nextTurn();
+    // Shown from what was saved, without waiting for the other records.
+    setData((d) => d && { ...d, turn, doses: d.doses.some((x) => x.date === date && x.status === status) ? d.doses : [...d.doses.filter((x) => x.date !== date), { date, status, takenAt: at, slot }] });
+  }
+
+  async function unmark(date: string) {
+    await undoDose(db, date);
+    const turn = nextTurn();
+    setData((d) => d && { ...d, turn, doses: d.doses.filter((x) => x.date !== date) });
   }
 
   async function onTake(slot: number | null = null) {
-    const wasSkipped = doseByDate.get(today)?.status === 'skipped';
-    await take(today, 'taken', new Date(), slot);
-    // After the save, so the phone never confirms something that was not recorded.
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setUndoFor({ date: today, wasSkipped });
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-    undoTimer.current = setTimeout(() => setUndoFor(null), 5000);
+    const wasSkipped = todayDose?.status === 'skipped';
+    await mark(today, 'taken', new Date(), slot);
+    setUndo({ kind: 'pill', date: today, wasSkipped });
+    confirmed();
   }
 
-  async function onUndo() {
-    if (undoFor?.wasSkipped) await take(today, 'skipped', null);
-    else {
-      await undoDose(db, today);
-      await load();
-    }
-    setUndoFor(null);
+  async function onUndoPill(wasSkipped: boolean) {
+    if (wasSkipped) await mark(today, 'skipped', null);
+    else await unmark(today);
+    setUndo(null);
+    await load();
   }
 
-  const openDay = (date = today) => router.push({ pathname: '/day', params: { date } });
+  async function onAnswer(date: string, status: Dose['status']) {
+    await mark(date, status, null);
+    setAnswered({ date, status });
+    confirmed();
+  }
+
+  async function onUndoAnswer(date: string) {
+    await unmark(date);
+    setAnswered(null);
+    await load();
+  }
+
+  const openDay = (date = today, part?: DayPart) => router.push({ pathname: '/day', params: part ? { date, part } : { date } });
   const newPack = () => router.push('/new-pack');
 
   /** A tap on a full pocket takes today's pill from it, or says that today's pill came from there. */
   async function onPocket(slot: number) {
-    if (doseByDate.get(today)?.status !== 'taken') return onTake(slot);
+    if (todayDose?.status !== 'taken') return onTake(slot);
     await setPocket(db, today, slot);
     void Haptics.selectionAsync();
     await load();
   }
 
   async function onPeriodStarted() {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     await startPeriod(db, today, profile?.periodLength ?? null);
-    setUndoPeriodFor(today);
-    setTimeout(() => setUndoPeriodFor(null), 5000);
-    await load();
+    setUndo({ kind: 'period', date: today });
+    confirmed();
   }
 
   async function onPeriodUndo() {
     await undoPeriod(db, today);
-    setUndoPeriodFor(null);
     await load();
+    setUndo(null);
   }
 
   async function answerGap(date: string, answer: GapAnswer | null) {
     await setGapAnswer(db, date, answer);
-    setAnsweredGap(answer ? date : null);
-    if (answer) setTimeout(() => setAnsweredGap(null), 5000);
+    if (answer) setUndo({ kind: 'gap', date });
     await load();
+    if (!answer) setUndo(null);
   }
 
   const dateLabel = parseYmd(today).toLocaleDateString([], FULL);
 
-  function cycleContent() {
+  function cycleContent({ pillRanges, log }: Data) {
     const usual = profile?.cycleLength ?? null;
     const irregular = profile?.irregular ?? false;
     const context = { answers: Object.fromEntries(periodList.map((x) => [x.startDate, x.gapAnswer])), pill: pillRanges };
@@ -179,13 +223,13 @@ export default function Today() {
             {lines.map((l) => <T key={l} p={p} v="body" c="ink2">{l}</T>)}
           </View>
         )}
-        {answeredGap ? (
+        {undo?.kind === 'gap' ? (
           <Card p={p} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
               <T p={p} v="callout">Saved.</T>
             </View>
             <View style={{ width: 96 }}>
-              <TileButton p={p} label="Undo" onPress={() => void answerGap(answeredGap, null)} />
+              <TileButton p={p} label="Undo" onPress={() => void answerGap(undo.date, null)} />
             </View>
           </Card>
         ) : gap ? (
@@ -204,20 +248,13 @@ export default function Today() {
             <T p={p} v="headline">Today&apos;s check-in</T>
             <T p={p} v="callout" c="ink2">{bleeding && lastStart ? `Period day ${cycleDay(lastStart, today)}` : 'No period logged today'}</T>
           </View>
-          {undoPeriodFor === today ? (
-            <View style={{ flexDirection: 'row', gap: space.xs, alignItems: 'center' }} accessibilityLiveRegion="polite">
-              <View style={{ flex: 1, minHeight: 52, borderRadius: 26, padding: space.xs, backgroundColor: p.chip, borderWidth: 1.5, borderColor: p.cta, alignItems: 'center', justifyContent: 'center' }}>
-                <T p={p} v="label" style={{ textAlign: 'center' }}>Period started today</T>
-              </View>
-              <View style={{ width: 96 }}>
-                <TileButton p={p} label="Undo" onPress={() => void onPeriodUndo()} />
-              </View>
-            </View>
+          {undo?.kind === 'period' && undo.date === today ? (
+            <Marked p={p} label="Period started today" onUndo={() => void onPeriodUndo()} from={p.cta} />
           ) : !bleeding ? (
             <PrimaryButton p={p} label="Period started today" onPress={() => void onPeriodStarted()} />
           ) : null}
         </Card>
-        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={() => openDay()} />
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={(part) => openDay(today, part)} />
         {lastStart ? (
           <Card p={p}>
             <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Your cycle</T>
@@ -231,10 +268,10 @@ export default function Today() {
   }
 
   const content = (() => {
-    if (pill === undefined) return null;
-    if (!pill || !schedule || !day) return cycleContent();
-    const question = questionDate(schedule, today, new Set(doses.map((d) => d.date)));
-    const todayDose = doseByDate.get(today);
+    if (!data) return null;
+    if (!pill || !schedule || !day) return cycleContent(data);
+    const { trackedFrom, off, flowDays, log } = data;
+    const question = answered?.date ?? questionDate(schedule, today, new Set(doses.map((d) => d.date)));
     const inPack = day.kind === 'active' || day.kind === 'break' ? day : null;
     const beads = inPack && packBeads(schedule, inPack, new Map(doses.map((d) => [d.date, d.status])), today, trackedFrom, (date) => bled(date, { today, periods: periodList, bleedingDays: flowDays, defaultPeriodLength: profile?.periodLength ?? 5 }));
     const packStart = day.kind === 'before-start' ? null : day.packStart;
@@ -269,8 +306,10 @@ export default function Today() {
             p={p}
             weekday={parseYmd(question).toLocaleDateString([], WEEKDAY)}
             dateLabel={parseYmd(question).toLocaleDateString([], SHORT)}
-            onYes={() => void take(question, 'taken', null)}
-            onNo={() => void take(question, 'skipped', null)}
+            answer={answered?.status ?? null}
+            onYes={() => void onAnswer(question, 'taken')}
+            onNo={() => void onAnswer(question, 'skipped')}
+            onUndo={() => void onUndoAnswer(question)}
           />
         ) : null}
         <DoseCard
@@ -281,11 +320,11 @@ export default function Today() {
           takenAt={todayDose?.status === 'taken' ? todayDose.takenAt : undefined}
           skipped={todayDose?.status === 'skipped'}
           off={off}
-          undoVisible={undoFor?.date === today}
+          undoVisible={undo?.kind === 'pill' && undo.date === today}
           onTake={() => void onTake()}
-          onUndo={() => void onUndo()}
+          onUndo={() => void onUndoPill(undo?.kind === 'pill' && undo.wasSkipped)}
           onNewPack={newPack}
-          onLogFlow={() => openDay()}
+          onLogFlow={() => openDay(today, 'flow')}
           help={day.kind === 'due' ? longBreakHelp : <HelpButton p={p} brand={pill.brand} country={country} id="missed-one" label="What to do about a missed pill" />}>
           {strip}
         </DoseCard>
@@ -297,7 +336,7 @@ export default function Today() {
           </Card>
         ) : null}
         {needBy !== null && pill.left === 0 && runningLow(needBy, today) ? <LowStockCard p={p} needBy={needBy > today ? short(needBy) : null} onEdit={() => router.push('/edit-stock')} /> : null}
-        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={() => openDay()} />
+        <LogGrid p={p} summary={log} periodDay={bleeding && lastStart ? cycleDay(lastStart, today) : null} onOpen={(part) => openDay(today, part)} />
         {packStart ? (
           <Card p={p}>
             <T p={p} v="headline" accessibilityRole="header" style={{ marginBottom: space.xxs }}>{inPack ? 'This pack' : 'Your last pack'}</T>

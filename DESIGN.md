@@ -256,7 +256,7 @@ On iPhone the native tab bar may ignore a custom font. If it does, its labels us
 
 - Screen margin 20px. Cards 24px radius, padding 20px, 12px between cards. The day sheet has 32px top corners. Inputs 12px. Buttons and chips fully rounded.
 - Primary button 52px high, chips 40px. Every touch target is at least 44px, and targets sit 8px or more apart.
-- Header: a rounded "Jasmine" mark at the left and an "On-device" badge at the right. Under it, the date in caption, then the title.
+- Header: a rounded "Jasmine" mark at the left and, at the right, a small lock with "On-device" in caption. That is a fact, not a button, so it has no button shape. Under it, the date in caption, then the title.
 - Tab bar: the platform's native tab bar with four tabs (Today, Calendar, Insights, Settings), icon with label. It floats and is translucent on iOS and is docked and solid on Android. Pages have bottom padding to clear it.
 
 ## Surfaces and depth
@@ -287,6 +287,8 @@ The Today screen has, from the top: header, the day ring, an optional question, 
 
 - **The strip:** the pack in use, drawn as the real one: amber foil with pale yellow pills for Yasmin, silver foil with white pills for any other. It sits in the dose card while a pill is due and in the detail card on other days. A pocket emptied shows the day of the month in white, and today's has a white ring. Seven pockets to a row, or fewer when that fills every row. The picture is always paired with words: every pocket has a spoken label, and the count is in the detail card. A pack of more than 35 pills has no strip.
 - **New pack due:** no ring. The title is "New pack" with "Starts today" or "Was due 2 days ago", and the card has "Start a new pack". Past the pack's own break it adds a note with a hollow `signal` ring: the number of days without a pill, the break the pack allows, and "Check your leaflet, or ask a doctor or pharmacist." The same note stays for the first seven days of a pack started late. With it, "What to do after a long break" opens that answer.
+- **Yesterday's question:** "Did you take Saturday's pill?", with the date, Yes and No. The answer takes the place of the two buttons, "Marked as taken" or "Marked as skipped", with Undo beside it. It stays until the screen is left, so nothing below it moves under a finger.
+- **Undo:** the dose card, the period button and the missed-period question each offer it for 5 seconds. A newer one takes over, with its own 5 seconds.
 - **Marked as skipped:** under "I took it", "What to do about a missed pill" opens that answer. The Day sheet has the same button on a skipped day.
 - **Questions about Yasmin:** the last card, with one line and "Find an answer". It is there only for pills that have answers about missed pills.
 - **No unopened packs left:** a card from a week before another one is needed, only when packs are counted and none are left.
@@ -307,9 +309,9 @@ Title, then a white card holding the month (Monday first, previous and next butt
 
 ### Day sheet
 
-A full-screen modal in today's tint, titled with the day ("Today"), the date and its place ("Day 10 of your pack"). Sections in order: Pill (only on an active pill day: the pill with its imprint inside a ring, empty until it is taken; Taken or Skipped; and the time, which can be added or changed but not set later than now; on a day with no pack in use, a line says so), About day 10 (a card with what the leaflet says about that day of the pack, always with its page, and what was logged on the same day of up to six earlier packs or cycles; nothing is guessed, and with neither there is no card), Period (only on the day a period started: "Remove this period", which asks once, keeps the day's flow, symptoms and note, and closes the sheet), Flow (None, Spotting, Light, Medium, Heavy, one choice each: one small drop for spotting, then one, two and three drops, or roses; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
+A full-screen modal in today's tint, titled with the day ("Today"), the date and its place ("Day 10 of your pack"). Sections in order: Pill (only on an active pill day: the pill with its imprint inside a ring, empty until it is taken; Taken or Skipped; and the time, which can be added or changed but not set later than now; on a day with no pack in use, a line says so), About day 10 (a card with what the leaflet says about that day of the pack, always with its page, and what was logged on the same day of up to six earlier packs or cycles; nothing is guessed, and with neither there is no card), Period (only on the day a period started: "Remove this period", which asks once, keeps the day's flow, symptoms and note, and closes the sheet unless something else on it is not saved yet), Flow (None, Spotting, Light, Medium, Heavy, one choice each: one small drop for spotting, then one, two and three drops, or roses; tapping the chosen one again clears it), How I feel (Steady, Calm, Tired, Low, Irritable, Energised), Symptoms (Cramps, Headache, Bloating, Acne, Chest tenderness, and a field to add her own), Note (up to 500 characters). "Save entry" and "Cancel" sit at the bottom. A symptom typed but not added is saved too. Closing with changes that are not saved, by Cancel, Back or a swipe down, asks "Discard your changes?" with "Keep editing" and "Discard"; with nothing changed it just closes. A day with nothing selected and no note is removed on save. The fertility section (temperature, ovulation test, cervical fluid) comes with the trying-to-conceive tools.
 
-On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button.
+On Today, "Log today" is four cards (Flow, How I feel, Symptoms, Note) that open the sheet at their own part, each showing today's value or "Tap to log". During a period the Flow card reads "Period day N · add flow" until a flow is chosen. On a pill break day the dose card has a "Log flow" button, which opens the sheet at Flow.
 
 ### Questions about the pill
 
@@ -319,7 +321,7 @@ Each group is one card with a row per question: the question in bold, a chevron,
 
 ### Chips and buttons
 
-Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. Unselected chips use the card colour with a 1px `line` outline. Small buttons (Yes, No, Undo, Edit, Try it) use `tile` with the same outline. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
+Selected chips use the tint chip colour, a 1.5px outline in the button colour, a check mark and primary text. A list where only one can be picked is announced as radio buttons, and one where several can be as checkboxes. Unselected chips use the card colour with a 1px `line` outline. Small buttons (Yes, No, Undo, Edit, Try it) use `tile` with the same outline. The primary button uses the tint button colour, and the secondary button is an outlined pill. Destructive buttons use `danger`.
 
 ### Insights
 
@@ -342,7 +344,7 @@ Nothing is saved until the last step. Only the pill is offered as a method until
 
 ### Settings
 
-Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, with Edit buttons, Questions about that pill, and Stop the pill; without one: Set up the pill), Period (the picture for a period day, Drop or Rose, with Edit), Reminder (the time or "Off", with Edit), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, period picture, reminder and Set up the pill open as modals with Save and Cancel. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
+Cards on the phase tint, in order: Pill (with a pill: which pill, layout, pack start date, packs left and country, Questions about that pill, and Stop the pill; without one: Set up the pill), Period (the picture for a period day, Drop or Rose), Reminder (the time or "Off"), Privacy (app lock switch, and a line saying everything stays on the phone), Your data (Delete everything), and a line with the version and "Open source". The pill, pack start, packs left, country, period picture, reminder and Set up the pill open as modals with Save and Cancel, from a row that can be tapped anywhere along it and ends in an arrow. The one row on Today that can be changed, among rows that cannot, says "Edit" instead. The reminder screen has several settings, so it also asks before unsaved changes are dropped. Stopping the pill asks once; everything logged is kept, and Calendar draws only the current pill, so earlier pill marks are not shown after it is stopped.
 
 App lock asks for the phone's fingerprint, face or PIN when the app opens and after 5 minutes in the background. Turning it on needs the person to unlock once first, and is refused with a plain message if the phone has no screen lock. While locked, a full-screen cover hides the app, including any open sheet, and the content is hidden from screen readers.
 
@@ -350,7 +352,7 @@ The reminder screen has the on/off switch and time, then Sound (Watch beep or Ph
 
 With the watch beep on Android, the reminder is the pop-up described under Reminder pop-up. On iPhone, and with the phone's own sound, it is a plain notification that says only "Reminder" and stays off the lock screen. With a pill it has one button, "Done", which marks the pill for the day the reminder rang. On Android the app stays closed; on iPhone the button opens it.
 
-Stopping the pill and deleting everything are the only actions that ask for confirmation. Delete everything removes every log, the pill schedule and the reminder, rewrites the database file so deleted rows are gone from it, and returns the app to setup.
+In Settings, only stopping the pill and deleting everything ask for confirmation. Elsewhere, removing a period and dropping unsaved changes do. Delete everything removes every log, the pill schedule and the reminder, rewrites the database file so deleted rows are gone from it, and returns the app to setup.
 
 Not built yet: life events (Pregnancy, Pregnancy loss, Stopped contraception), changing what is tracked, other contraceptive methods, import, and encrypted export.
 
@@ -380,10 +382,12 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 
 ## Motion
 
-- Pressed controls scale to 0.97 on touch-down in 100ms.
-- Marking a dose: the label cross-fades to "Taken at 8:02 pm", the pill settles into today's ring over 300ms, and one soft success haptic fires on the same frame.
+- Pressed controls shrink to 0.97 over 100ms from the moment of touch, and darken by a tenth at once (lighten, in dark mode). With Reduce Motion on, only the shade changes.
+- A screen waits for all its records before it shows a day's state. A pill not read yet must never look missed. Calendar turns to another month at once and draws the marks when that month's records are in.
+- While a screen loads, the space behind it is in the app's own background colour, light or dark.
+- Marking a dose, once it is saved: the label cross-fades to "Taken at 8:02 pm", the pill settles into today's ring over 300ms, and one soft success haptic fires on the same frame.
 - A phase change cross-fades the tint over 600ms.
-- Sheets track the finger and follow a flick by its speed. They leave the way they came in, and can be grabbed again mid-motion.
+- On iPhone, sheets follow the finger and close with a swipe down. On Android they are full screen and close with Back.
 - Nothing loops, bounces for its own sake or moves on its own.
 - With Reduce Motion on, every movement becomes a 150ms fade.
 
@@ -397,7 +401,7 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 ## Icons and assets
 
 - The app's mark is a ring of beads in the four phase tints, with one larger bead, on the warm neutral. It says nothing about periods, so it is discreet on a home screen. `app/scripts/make-icon.mjs` draws the app icon (light, dark and tinted on iOS; adaptive and themed on Android), the splash image, and the plain white notification icon. The header uses the same ring in one colour.
-- Icons come from `expo-symbols`: SF Symbols on iOS and Material Symbols on Android, drawn by the system. The app makes no network requests, so no font, icon or image loads from a server.
+- Icons come from `expo-symbols`: SF Symbols on iOS and Material Symbols on Android, drawn by the system. Arrows, ticks, plus and minus are icons too, never text characters. The app makes no network requests, so no font, icon or image loads from a server.
 - Allo is bundled as static font files registered in `app.json`.
 
 ## Do not

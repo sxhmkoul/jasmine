@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { PeriodPicture, type PeriodLook } from '@/components/period-mark';
 import { Step } from '@/components/step';
-import { Choice, GhostButton, PrimaryButton } from '@/components/ui';
+import { Choice, Choices, GhostButton, PrimaryButton } from '@/components/ui';
 import { setPeriodLook } from '@/data/settings';
 import { useDb, useProfile } from '@/db/provider';
 import { usePalette } from '@/theme';
@@ -38,9 +38,11 @@ export default function EditPeriodLook() {
           <GhostButton p={p} label="Cancel" onPress={() => router.back()} />
         </>
       )}>
-      {LOOKS.map((l) => (
-        <Choice key={l.key} p={p} label={l.label} detail={l.detail} image={<PeriodPicture look={l.key} size={44} />} selected={look === l.key} onPress={() => setLook(l.key)} />
-      ))}
+      <Choices label="Period picture">
+        {LOOKS.map((l) => (
+          <Choice key={l.key} p={p} role="radio" label={l.label} detail={l.detail} image={<PeriodPicture look={l.key} size={44} />} selected={look === l.key} onPress={() => setLook(l.key)} />
+        ))}
+      </Choices>
     </Step>
   );
 }

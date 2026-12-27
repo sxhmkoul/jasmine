@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
-import { Choice, T } from '@/components/ui';
+import { Choice, Choices, T } from '@/components/ui';
 import { findPills, lookOf, pillsFor, type Country, type KnownPill } from '@/domain/pills';
 import { radius, space, type, type Palette } from '@/theme';
 
@@ -52,24 +52,28 @@ export function PillKindPicker({ p, country, value, onChange }: { p: Palette; co
                 : 'Check that the layout is the same as on your pack.'}
         </T>
       </View>
-      {rows.map((x) => (
+      <Choices label="Your pill">
+        {rows.map((x) => (
+          <Choice
+            key={x.name}
+            p={p}
+            role="radio"
+            label={x.name}
+            detail={x.detail}
+            image={lookOf(x.name) === 'yellow' ? <PillPicture look="yellow" size={44} /> : undefined}
+            selected={value?.brand === x.name}
+            onPress={() => onChange({ brand: x.name, activeDays: x.activeDays, breakDays: x.breakDays })}
+          />
+        ))}
         <Choice
-          key={x.name}
           p={p}
-          label={x.name}
-          detail={x.detail}
-          image={lookOf(x.name) === 'yellow' ? <PillPicture look="yellow" size={44} /> : undefined}
-          selected={value?.brand === x.name}
-          onPress={() => onChange({ brand: x.name, activeDays: x.activeDays, breakDays: x.breakDays })}
+          role="radio"
+          label="My pill isn’t listed"
+          detail="Choose the layout printed on your pack"
+          selected={unlisted}
+          onPress={() => onChange({ brand: null, activeDays: value?.activeDays ?? 21, breakDays: value?.breakDays ?? 7 })}
         />
-      ))}
-      <Choice
-        p={p}
-        label="My pill isn’t listed"
-        detail="Choose the layout printed on your pack"
-        selected={unlisted}
-        onPress={() => onChange({ brand: null, activeDays: value?.activeDays ?? 21, breakDays: value?.breakDays ?? 7 })}
-      />
+      </Choices>
       {unlisted ? <PackLayout p={p} active={value.activeDays} breakDays={value.breakDays} onChange={(activeDays, breakDays) => onChange({ brand: null, activeDays, breakDays })} /> : null}
     </>
   );

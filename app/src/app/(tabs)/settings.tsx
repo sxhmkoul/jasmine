@@ -33,7 +33,7 @@ export default function Settings() {
   const { profile, reloadProfile } = useProfile();
   const reduceMotion = useReducedMotion();
   const p = usePalette(useTint());
-  const [pill, setPill] = useState<ActivePill | null>(null);
+  const [pill, setPill] = useState<ActivePill | null | undefined>(undefined);
   const [lockMessage, setLockMessage] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => { void getActivePill(db).then(setPill); }, [db]));
@@ -93,56 +93,59 @@ export default function Settings() {
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView contentContainerStyle={{ padding: space.screen, gap: space.md, paddingBottom: 120 }}>
           <T p={p} v="title" accessibilityRole="header">Settings</T>
+          {pill === undefined ? null : (
+            <>
+              <Card p={p} style={{ gap: space.xs }}>
+                <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Pill</T>
+                {pill ? (
+                  <>
+                    <DetailRow p={p} label="Pill" value={pill.brand ?? 'Not listed'} mark="arrow" onEdit={() => router.push('/edit-pill')} />
+                    <DetailRow p={p} label="Layout" value={`${pill.schedule.activeDays} active · ${pill.schedule.breakDays} off`} />
+                    {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} mark="arrow" onEdit={() => router.push('/edit-pack')} /> : null}
+                    <DetailRow p={p} label="Packs left" value={pill.left === null ? 'Not counted' : String(pill.left)} mark="arrow" onEdit={() => router.push('/edit-stock')} />
+                    <DetailRow p={p} label="Country" value={countryName(profile?.country ?? null)} mark="arrow" onEdit={() => router.push('/edit-country')} />
+                    <HelpButton p={p} brand={pill.brand} country={profile?.country ?? null} label={`Questions about ${pill.brand}`} />
+                    <GhostButton p={p} label="Stop the pill" onPress={confirmStop} />
+                  </>
+                ) : (
+                  <>
+                    <T p={p} v="callout" c="ink2">You are not tracking a pill.</T>
+                    <PrimaryButton p={p} label="Set up the pill" onPress={() => router.push('/start-pill')} />
+                  </>
+                )}
+              </Card>
 
-          <Card p={p} style={{ gap: space.xs }}>
-            <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Pill</T>
-            {pill ? (
-              <>
-                <DetailRow p={p} label="Pill" value={pill.brand ?? 'Not listed'} onEdit={() => router.push('/edit-pill')} />
-                <DetailRow p={p} label="Layout" value={`${pill.schedule.activeDays} active · ${pill.schedule.breakDays} off`} />
-                {packStart ? <DetailRow p={p} label="Pack started" value={parseYmd(packStart).toLocaleDateString([], SHORT)} onEdit={() => router.push('/edit-pack')} /> : null}
-                <DetailRow p={p} label="Packs left" value={pill.left === null ? 'Not counted' : String(pill.left)} onEdit={() => router.push('/edit-stock')} />
-                <DetailRow p={p} label="Country" value={countryName(profile?.country ?? null)} onEdit={() => router.push('/edit-country')} />
-                <HelpButton p={p} brand={pill.brand} country={profile?.country ?? null} label={`Questions about ${pill.brand}`} />
-                <GhostButton p={p} label="Stop the pill" onPress={confirmStop} />
-              </>
-            ) : (
-              <>
-                <T p={p} v="callout" c="ink2">You are not tracking a pill.</T>
-                <PrimaryButton p={p} label="Set up the pill" onPress={() => router.push('/start-pill')} />
-              </>
-            )}
-          </Card>
+              <Card p={p}>
+                <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Period</T>
+                <DetailRow p={p} label="Picture" value={profile?.periodLook === 'rose' ? 'Rose' : 'Drop'} mark="arrow" onEdit={() => router.push('/edit-period-look')} />
+              </Card>
 
-          <Card p={p}>
-            <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Period</T>
-            <DetailRow p={p} label="Picture" value={profile?.periodLook === 'rose' ? 'Rose' : 'Drop'} onEdit={() => router.push('/edit-period-look')} />
-          </Card>
+              <Card p={p}>
+                <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Reminder</T>
+                <DetailRow p={p} label="Daily reminder" value={formatReminder(profile?.reminderTime ?? null)} mark="arrow" onEdit={() => router.push('/edit-reminder')} />
+              </Card>
 
-          <Card p={p}>
-            <T p={p} v="headline" style={{ marginBottom: space.xxs }}>Reminder</T>
-            <DetailRow p={p} label="Daily reminder" value={formatReminder(profile?.reminderTime ?? null)} onEdit={() => router.push('/edit-reminder')} />
-          </Card>
+              <Card p={p} style={{ gap: space.xs }}>
+                <T p={p} v="headline">Privacy</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+                  <View style={{ flex: 1, paddingRight: space.sm }}>
+                    <T p={p} v="bodyStrong">App lock</T>
+                    <T p={p} v="callout" c="ink2">Ask for your fingerprint, face or phone PIN. Locks again after 5 minutes away.</T>
+                  </View>
+                  <Toggle p={p} label="App lock" value={profile?.appLock === true} onChange={(v) => void toggleLock(v)} />
+                </View>
+                {lockMessage ? <T p={p} v="callout" c="ink2" accessibilityLiveRegion="polite">{lockMessage}</T> : null}
+                <T p={p} v="callout" c="ink2">Everything stays on this phone. There is no account, no cloud and no tracking.</T>
+              </Card>
 
-          <Card p={p} style={{ gap: space.xs }}>
-            <T p={p} v="headline">Privacy</T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-              <View style={{ flex: 1, paddingRight: space.sm }}>
-                <T p={p} v="bodyStrong">App lock</T>
-                <T p={p} v="callout" c="ink2">Ask for your fingerprint, face or phone PIN. Locks again after 5 minutes away.</T>
-              </View>
-              <Toggle p={p} label="App lock" value={profile?.appLock === true} onChange={(v) => void toggleLock(v)} />
-            </View>
-            {lockMessage ? <T p={p} v="callout" c="ink2" accessibilityLiveRegion="polite">{lockMessage}</T> : null}
-            <T p={p} v="callout" c="ink2">Everything stays on this phone. There is no account, no cloud and no tracking.</T>
-          </Card>
+              <Card p={p} style={{ gap: space.sm }}>
+                <T p={p} v="headline">Your data</T>
+                <GhostButton p={p} label="Delete everything" tone="danger" onPress={confirmDelete} />
+              </Card>
 
-          <Card p={p} style={{ gap: space.sm }}>
-            <T p={p} v="headline">Your data</T>
-            <GhostButton p={p} label="Delete everything" tone="danger" onPress={confirmDelete} />
-          </Card>
-
-          <T p={p} v="caption" c="ink2" style={{ textAlign: 'center' }}>Jasmine {Constants.expoConfig?.version ?? ''} · Open source</T>
+              <T p={p} v="caption" c="ink2" style={{ textAlign: 'center' }}>Jasmine {Constants.expoConfig?.version ?? ''} · Open source</T>
+            </>
+          )}
         </ScrollView>
       </SafeAreaView>
     </Animated.View>

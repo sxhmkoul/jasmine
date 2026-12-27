@@ -62,7 +62,7 @@ export function Strip({ p, look, emptied, todaySlot, onFull, onEmpty }: {
             onPress={() => (date ? onEmpty(date) : onFull?.(slot))}
             accessibilityLabel={day ? `Pocket ${slot}, taken ${day.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}` : `Pocket ${slot}, full`}
             accessibilityHint={date ? 'Opens that day' : onFull ? 'Marks today’s pill as taken from this pocket' : undefined}
-            style={[size, { alignItems: 'center', justifyContent: 'center' }]}>
+            style={[size, { borderRadius: cell / 2, alignItems: 'center', justifyContent: 'center' }]}>
             <Image source={date ? art.empty : art.full} style={[size, { position: 'absolute' }]} fadeDuration={0} />
             {day ? <T p={p} v="caption" maxFontSizeMultiplier={1.2} style={{ color: '#FFFFFF' }}>{day.getDate()}</T> : null}
             {slot === todaySlot ? <View style={{ position: 'absolute', width: cell - 6, height: cell - 6, borderRadius: cell, borderWidth: 2.5, borderColor: '#FFFFFF' }} /> : null}

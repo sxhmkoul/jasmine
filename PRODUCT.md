@@ -261,10 +261,12 @@ Navigation is a bottom tab bar with four tabs: **Today**, **Calendar**, **Insigh
 | Undo | Today | Done → pending. The record is removed |
 | Reminder notification | System | Tap → opens Today. The "Done" action marks the dose without opening the app |
 | Reminder pop-up (Android) | System | I took it or Done → marked, with Undo for 6 seconds. In 10 minutes → rings again. Skip today → marked as skipped. Picking up the phone → silent, nothing marked |
-| Missed-dose row | Today | Yes → recorded as taken on that day. No → recorded as missed. Dismiss → asked again on the next launch, up to 3 days back |
-| Flow chip | Today, Day sheet | Opens the Day sheet. Selecting a level saves immediately. Selecting the same level again clears it |
+| Missed-dose row | Today | Asks about yesterday. Yes → marked as taken. No → marked as skipped. Either way the answer is shown with Undo until the screen is left |
+| Flow, feeling, symptom and note cards | Today | Each opens the Day sheet at its own part |
+| Flow chip | Day sheet | Selecting a level replaces the one before. Selecting the same level again clears it. Nothing on the sheet is saved before "Save entry" |
+| Closing with unsaved changes | Day sheet, Reminder | "Discard your changes?" Keep editing → stays. Discard → closes without saving. With nothing changed it closes without asking |
 | Symptom chip | Day sheet | Off → intensity 1 → 2 → 3 with each tap. Long-press clears it |
-| Note field | Day sheet | Saves when the sheet closes |
+| Note field | Day sheet | Saved with "Save entry" |
 | Temperature entry | Today, Day sheet | A numeric keypad with the last value prefilled and the time set to now. Saves on Done. "Disturbed" toggles whether the reading is excluded |
 | LH / pregnancy test chips | Day sheet | Single-select. Tapping the selected value clears it. A positive pregnancy test shows "Mark as pregnant?" with Yes and Not now |
 | Cervical fluid chips | Day sheet | Single-select. Tapping the selected value clears it |

@@ -401,3 +401,19 @@
 - Why: "Or any later version" would accept terms that are not written yet, and it can be added later but not taken back.
 - Defaults chosen by Claude: The copyright line is in NOTICE.md, because the licence text may not be changed. Expo's MIT notice moved there from `app/LICENSE`, because some template files are still in the app.
 - Rests on: "Open source under GPL-3.0", 2026-12-14; LICENSE; NOTICE.md
+
+## 2026-12-27 · The day sheet keeps its Save button, and asks before unsaved changes are dropped
+- Decided by: the designer (to fix the entries that were lost without a word); Claude (default) for how
+- Why: Back on Android and a swipe down on iPhone closed the sheet and lost what was typed. The interaction map said each choice saved itself, but the sheet was built with "Save entry".
+- Defaults chosen by Claude:
+  - The question comes only when something is different from what the sheet opened with. Changing it back counts as no change.
+  - The day sheet and the reminder screen ask. Screens with a single choice do not, because there is little to lose.
+  - The interaction map in PRODUCT.md now says what was built.
+- Rejected: Saving each choice as it is tapped. A wrong tap on a health record would then be saved with no sign of it. Asking every time, because people learn to tap it away.
+- Rests on: the design review, 2026-12-27; app/src/use-discard-guard.ts
+
+## 2026-12-27 · A screen shows no pill state until all its records are read
+- Decided by: the designer (to fix it); Claude (default) for how
+- Why: For a moment after opening, Today and Calendar drew every pill taken as missed. That is a false statement about a person's contraception, even if it is short.
+- Defaults chosen by Claude: Today stays empty under its header until everything is read. Calendar turns the month at once and adds the marks after. There is no spinner, because reading takes a moment and a spinner would flash.
+- Rests on: the design review, 2026-12-27; DESIGN.md, "Motion"
