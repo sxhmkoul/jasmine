@@ -19,21 +19,21 @@ colors:
   renew-chip-dark: "#1F3328"
   renew-line: "#778D81"
   renew-line-dark: "#627369"
-  glow-bg: "#FFF2E2"
-  glow-ink: "#3A2614"
-  glow-ink2: "#6B513D"
-  glow-cta: "#8A4E12"
+  glow-bg: "#E7F2FA"
+  glow-ink: "#1B3243"
+  glow-ink2: "#4A6172"
+  glow-cta: "#256391"
   glow-on-cta: "#FFFFFF"
-  glow-chip: "#FADDB9"
-  glow-bg-dark: "#1D1610"
-  glow-card-dark: "#2A2018"
-  glow-ink-dark: "#F7EEE4"
-  glow-ink2-dark: "#CDBBA9"
-  glow-cta-dark: "#F4B26C"
-  glow-on-cta-dark: "#1D1208"
-  glow-chip-dark: "#3A2A1C"
-  glow-line: "#9A8572"
-  glow-line-dark: "#7A6D61"
+  glow-chip: "#CFE4F3"
+  glow-bg-dark: "#10171D"
+  glow-card-dark: "#18222A"
+  glow-ink-dark: "#EAF3F9"
+  glow-ink2-dark: "#B7C8D4"
+  glow-cta-dark: "#9CC9EA"
+  glow-on-cta-dark: "#0A1319"
+  glow-chip-dark: "#20313D"
+  glow-line: "#738795"
+  glow-line-dark: "#647480"
   settle-bg: "#F0ECFA"
   settle-ink: "#29234A"
   settle-ink2: "#575078"
@@ -49,39 +49,39 @@ colors:
   settle-chip-dark: "#2A2442"
   settle-line: "#8680A0"
   settle-line-dark: "#6D6880"
-  rest-bg: "#FBECE8"
-  rest-ink: "#3B2420"
-  rest-ink2: "#6B4A43"
-  rest-cta: "#8E3B2C"
+  rest-bg: "#FCEDEF"
+  rest-ink: "#3A1F2B"
+  rest-ink2: "#6B4A57"
+  rest-cta: "#A33A5B"
   rest-on-cta: "#FFFFFF"
-  rest-chip: "#F5D3CB"
-  rest-bg-dark: "#1C1110"
-  rest-card-dark: "#281918"
-  rest-ink-dark: "#FBECE8"
-  rest-ink2-dark: "#D6BAB3"
-  rest-cta-dark: "#F0A898"
-  rest-on-cta-dark: "#160B0A"
-  rest-chip-dark: "#3A2421"
-  rest-line: "#9B7F79"
-  rest-line-dark: "#7B6763"
+  rest-chip: "#F8D5DC"
+  rest-bg-dark: "#1B1115"
+  rest-card-dark: "#281A20"
+  rest-ink-dark: "#FCEDEF"
+  rest-ink2-dark: "#D8BBC4"
+  rest-cta-dark: "#F2A5B8"
+  rest-on-cta-dark: "#1A0A10"
+  rest-chip-dark: "#3C232C"
+  rest-line: "#99808A"
+  rest-line-dark: "#7C6770"
   still-bg: "#F9F3EA"
-  still-ink: "#33291F"
-  still-ink2: "#63564A"
-  still-cta: "#64493A"
+  still-ink: "#24302A"
+  still-ink2: "#54625A"
+  still-cta: "#2F6B4A"
   still-on-cta: "#FFFFFF"
-  still-chip: "#EDDFCD"
-  still-bg-dark: "#17130F"
-  still-card-dark: "#231D17"
-  still-ink-dark: "#F8F1E7"
-  still-ink2-dark: "#CDC1B2"
-  still-cta-dark: "#E6D0B8"
-  still-on-cta-dark: "#1A130C"
-  still-chip-dark: "#362C22"
-  still-line: "#90857A"
-  still-line-dark: "#746C62"
-  bleed: "#B5432F"
-  bleed-dark: "#F08A78"
-  signal: "#8A4100"
+  still-chip: "#DFEBDD"
+  still-bg-dark: "#121613"
+  still-card-dark: "#1C221E"
+  still-ink-dark: "#F1F4EC"
+  still-ink2-dark: "#BFCABF"
+  still-cta-dark: "#9BD3AE"
+  still-on-cta-dark: "#0B1410"
+  still-chip-dark: "#28332B"
+  still-line: "#7F8C84"
+  still-line-dark: "#68746C"
+  bleed: "#C2374A"
+  bleed-dark: "#F5899A"
+  signal: "#AD4B00"
   signal-dark: "#FFC38A"
   danger: "#A3221A"
   danger-dark: "#FF9A8F"
@@ -212,6 +212,8 @@ Colour marks position in a schedule, never fertility. With no method there is no
 | After a loss or after stopping a method, until the first logged period | Still |
 | No history yet | Still |
 
+Still is cream with the leaf green of the white jasmine flower. Its green is the same as Renew’s, and the page behind it tells them apart. Glow is sky blue and Rest is berry rose, so a pack runs from green through blue and lavender to rose.
+
 The tint blends over the two days around a change. It never jumps.
 
 ### Fixed colours
@@ -226,7 +228,7 @@ Every state has its own shape. Colour is secondary.
 |---|---|
 | Dose taken | The pill, as a small picture with a thin dark edge and a score line across it |
 | Dose missed or late | Hollow ring in `signal` |
-| Logged bleeding | A plump, matte drop in warm clay, as a small picture. Never dark, glossy or pointed. A rose instead, for someone who picks it in Settings |
+| Logged bleeding | A plump, matte drop in fresh rose red, as a small picture. Never dark, glossy or pointed. A rose instead, for someone who picks it in Settings |
 | Expected bleeding | Dashed outline in `bleed`: of a droplet, or a circle with the rose |
 | Break day | Short horizontal dash in secondary text colour |
 | Fertile estimate (only when trying to conceive) | Hollow diamond in secondary text colour |
@@ -411,7 +413,8 @@ The widget shows "Day 10", the subtitle line, a "Private" badge and one Take pil
 
 ## Do not
 
-- Pink as a colour of the interface, floral decoration, mascots, or gendered copy. The jasmine flower belongs to the icon, the header mark, the start of the app, the reminder pop-up and its own setting. The rose is only for someone who picks it.
+- Brown, rust or brick red for buttons, chips, marks or anything about bleeding: they look like dried blood.
+- Pink as a colour of the interface outside Rest, floral decoration, mascots, or gendered copy. The jasmine flower belongs to the icon, the header mark, the start of the app, the reminder pop-up and its own setting. The rose is only for someone who picks it.
 - Streaks, scores, badges, completion meters or loss framing.
 - A "Prediction" label on a scheduled date.
 - A fertile window or ovulation estimate while a hormonal method is active.

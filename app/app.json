@@ -43,7 +43,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 214,
           "dark": {
-            "backgroundColor": "#17130F",
+            "backgroundColor": "#121613",
             "image": "./assets/images/splash-icon.png"
           }
         }
@@ -119,7 +119,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#64493A",
+          "color": "#2F6B4A",
           "sounds": [
             "./assets/sounds/watch_beep.wav"
           ],

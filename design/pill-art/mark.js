@@ -26,7 +26,7 @@ function drop() {
   for (let i = 0; i < 60; i++) { const a = Math.PI / 2 - (Math.PI / 2 - lean) * i / 60; pts.push(new THREE.Vector2(Math.max(1e-5, ball * Math.cos(a)), top + ball * Math.sin(a))); }
   for (let i = 0; i <= N; i++) { const [x, y] = side(T + (Math.PI - T) * i / N); pts.push(new THREE.Vector2(Math.max(1e-5, x), y)); }
   const geo = new THREE.LatheGeometry(pts.reverse(), 360); geo.computeVertexNormals();
-  group.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: q.get('color') || (DARK ? '#dd6f5b' : '#a5402f'), roughness: .85, specularIntensity: .25, sheen: .3, sheenRoughness: .7, sheenColor: '#ffd9cc', envMapIntensity: 0 })));
+  group.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: q.get('color') || (DARK ? '#e0657a' : '#ad3149'), roughness: .85, specularIntensity: .25, sheen: .3, sheenRoughness: .7, sheenColor: '#ffd6da', envMapIntensity: 0 })));
 }
 
 function rose() {
@@ -55,7 +55,7 @@ group.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = SHAPE ===
 const cam = new THREE.OrthographicCamera(-V, V, V, -V, .1, 30), tilt = +(q.get('tilt') || 0) * Math.PI / 180;
 cam.position.set(0, -10 * Math.sin(tilt), 10 * Math.cos(tilt)); cam.lookAt(0, 0, 0); 
 const cy = +(q.get('cy') || 0); cam.position.y += cy;
-scene.add(SHAPE === 'rose' ? new THREE.HemisphereLight('#fffdf6', '#8a6a58', .85) : new THREE.HemisphereLight('#fffdf6', '#e2b3a4', 2));
+scene.add(SHAPE === 'rose' ? new THREE.HemisphereLight('#fffdf6', '#8a6a58', .85) : new THREE.HemisphereLight('#fffdf6', '#e6b0b4', 2));
 const key = new THREE.DirectionalLight('#fffaf0', SHAPE === 'rose' ? 2.3 : 1.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 20 }); key.shadow.bias = -.002; key.shadow.normalBias = .01; scene.add(key);
 
 // A soft window light: many shadowed passes with the light moved a little, averaged.

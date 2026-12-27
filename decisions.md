@@ -441,3 +441,16 @@
 - Rejected: The ring of beads as the icon. One flower for everyone. The choice on iPhone for now, because it needs an iPhone build to try.
 - Risk: Some people find pink, flowery period apps embarrassing to open, and the default icon is now both. The white flower on green is the answer for them, but it has to be found in Settings.
 - Rests on: Designer's instruction, 2026-12-27; [Washington.edu, 2017](https://washington.edu/news/2017/05/02/period-tracking-apps-failing-users-in-basic-ways-study-finds); DESIGN.md, "Icons and assets"
+
+## 2026-12-27 · No brown in the interface
+- Decided by: the designer (brown goes, and the new colours, after seeing before and after pictures); Claude (default) for the exact shades
+- Why: A tester said the brown looks like dried period blood and makes them uncomfortable.
+- Defaults chosen by Claude:
+  - Still: cream with the leaf green of the white jasmine flower, in place of brown.
+  - Rest: berry rose in place of brick red.
+  - Glow: sky blue in place of apricot with burnt brown.
+  - Bleeding marks and the drop: fresh rose red in place of rust.
+  - The dark sets lose their brown tone in the same way.
+- Rejected: Only changing Still, because the brick red and rust on period days look the same way. A dark orange for Glow, because a button dark enough for white text still looks like rust.
+- Rests on: Contrast checked in all ten sets against the limits in DESIGN.md.
+- Risk: Rest is now closer to pink than before, on break and period days only.
